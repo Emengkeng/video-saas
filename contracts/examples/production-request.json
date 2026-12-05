@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "tenant_id": "tenant_example",
+  "project_id": "project_example",
+  "episode_id": "episode_example",
+  "scene_id": "scene_example",
+  "operation_id": "operation_example",
+  "attempt_id": "attempt_example",
+  "lease_epoch": 1,
+  "plan_version": 1,
+  "engine_revision": "adopted-baseline",
+  "mode": "full_motion",
+  "operation": "render_scene"
+}

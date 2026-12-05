@@ -1,0 +1,24 @@
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+**/*.local.yaml
+**/*.local.json
+apps/saas/backend/config/dev.yaml
+apps/saas/backend/config/prod.yaml
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/node_modules/
+**/dist/
+**/coverage/
+**/coverage.out
+**/.working_dir/
+**/.vimax/
+runtime/
+artifacts/
+backups/
+*.log
+*.zip
+.DS_Store

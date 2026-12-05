@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-05",
+  "stage": "scaffold_prepared",
+  "selected_task": "T00",
+  "product_integration_implemented": false,
+  "runtime_baseline_verified": false,
+  "paid_generation_verified": false,
+  "deployment_performed": false,
+  "policy": "Adopted code may be edited; upstream maintenance is not required.",
+  "tasks": [
+    {
+      "id": "T00",
+      "title": "Reproduce the local baseline",
+      "depends_on": [],
+      "status": "ready",
+      "file": "docs/implementation/tasks/T00.md"
+    },
+    {
+      "id": "T01",
+      "title": "Make payment grants recoverable",
+      "depends_on": [
+        "T00"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T01.md"
+    },
+    {
+      "id": "T02A",
+      "title": "Define credit grants and ledger",
+      "depends_on": [
+        "T01"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T02A.md"
+    },
+    {
+      "id": "T02B",
+      "title": "Reserve production credits atomically",
+      "depends_on": [
+        "T02A"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T02B.md"
+    },
+    {
+      "id": "T02C",
+      "title": "Settle and release reservations",
+      "depends_on": [
+        "T02B"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T02C.md"
+    },
+    {
+      "id": "T02D",
+      "title": "Migrate existing balances safely",
+      "depends_on": [
+        "T02C"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T02D.md"
+    },
+    {
+      "id": "T03",
+      "title": "Add tenant-owned product records and quotes",
+      "depends_on": [
+        "T02D"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T03.md"
+    },
+    {
+      "id": "T04",
+      "title": "Add private assets and validated cache",
+      "depends_on": [
+        "T03"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T04.md"
+    },
+    {
+      "id": "T05",
+      "title": "Wire an established durable queue with fake work",
+      "depends_on": [
+        "T04"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T05.md"
+    },
+    {
+      "id": "T06",
+      "title": "Connect the isolated ViMax adapter offline",
+      "depends_on": [
+        "T05"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T06.md"
+    },
+    {
+      "id": "T07",
+      "title": "Qualify one real video provider",
+      "depends_on": [
+        "T06"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T07.md"
+    },
+    {
+      "id": "T08",
+      "title": "Expose storyboard and quote review UI",
+      "depends_on": [
+        "T07"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T08.md"
+    },
+    {
+      "id": "T09",
+      "title": "Finish paid render pause/resume and repair",
+      "depends_on": [
+        "T08"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T09.md"
+    },
+    {
+      "id": "T10",
+      "title": "Add recurring series identities",
+      "depends_on": [
+        "T09"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T10.md"
+    },
+    {
+      "id": "T11",
+      "title": "Add illustrated and narrated production",
+      "depends_on": [
+        "T10"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T11.md"
+    },
+    {
+      "id": "T12",
+      "title": "Validate progressively longer assembly",
+      "depends_on": [
+        "T11"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T12.md"
+    },
+    {
+      "id": "T13A",
+      "title": "Add current Agnes adapter",
+      "depends_on": [
+        "T12"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T13A.md"
+    },
+    {
+      "id": "T13B",
+      "title": "Add MiniMax video route",
+      "depends_on": [
+        "T13A"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T13B.md"
+    },
+    {
+      "id": "T13C",
+      "title": "Add cost-aware compatible routing",
+      "depends_on": [
+        "T13B"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T13C.md"
+    },
+    {
+      "id": "T14",
+      "title": "Harden operations and prepare deployment",
+      "depends_on": [
+        "T13C"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T14.md"
+    },
+    {
+      "id": "T15",
+      "title": "Run a measured paid beta and set allowances",
+      "depends_on": [
+        "T14"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/T15.md"
+    }
+  ]
+}

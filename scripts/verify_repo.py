@@ -1,0 +1,45 @@
+"""Offline repository checks; no app execution, credentials or network."""
+from pathlib import Path
+import hashlib,json,re,sys
+ROOT=Path(__file__).resolve().parents[1]
+errors=[]
+state=json.loads((ROOT/'PROJECT_STATE.json').read_text())
+tasks=state['tasks'];seen=set()
+for task in tasks:
+    if task['id'] in seen:errors.append('duplicate task '+task['id'])
+    if not set(task['depends_on']).issubset(seen):errors.append('unordered dependency '+task['id'])
+    if not (ROOT/task['file']).is_file():errors.append('missing task '+task['file'])
+    seen.add(task['id'])
+if state['selected_task'] not in seen:errors.append('unknown selected task')
+for f in [ROOT/'README.md',ROOT/'docs/START_HERE.md',ROOT/'docs/implementation/ROADMAP.md']:
+    for link in re.findall(r'\]\(([^)]+)\)',f.read_text()):
+        if '://' in link or link.startswith('#'):continue
+        if not (f.parent/link.split('#')[0]).exists():errors.append('broken link '+str(f.relative_to(ROOT))+': '+link)
+manifest=json.loads((ROOT/'provenance/source-manifest.json').read_text())
+changed=[]
+for src in manifest['sources']:
+    for name,digest in src['sha256'].items():
+        p=ROOT/src['path']/name
+        if not p.is_file():errors.append('missing adopted file '+str(p.relative_to(ROOT)));continue
+        if hashlib.sha256(p.read_bytes()).hexdigest()!=digest:changed.append(str(p.relative_to(ROOT)))
+# Initial documentation change is intentional. Future source edits must be recorded by task,
+# not prevented by a requirement to remain upstream-compatible.
+expected={'apps/saas/CLAUDE.md'}
+unexpected=set(changed)-expected
+if unexpected:print('Recorded source changes to review against task log:',', '.join(sorted(unexpected)))
+for p in ROOT.rglob('*'):
+    if not p.is_file() or '.git' in p.parts:continue
+    rel=p.relative_to(ROOT)
+    if any(x in p.parts for x in ['node_modules','.venv','.working_dir']):errors.append('runtime directory bundled: '+str(rel))
+    if p.name.startswith('.env') and not p.name.endswith('.example'):errors.append('local environment file: '+str(rel))
+    if p.stat().st_size<1500000:
+        try:s=p.read_text()
+        except UnicodeDecodeError:continue
+        # Detect long provider-style credentials, not short test placeholders or documentation markers.
+        if re.search(r'\bsk-[A-Za-z0-9]{35,}\b',s):errors.append('possible embedded provider credential: '+str(rel))
+for p in ['AGENTS.md','deploy.md','docs/specifications/PROVIDERS.md','docs/testing/EDGE_CASES.md','contracts/README.md']:
+    if not (ROOT/p).is_file():errors.append('missing required file '+p)
+if errors:
+    print('\n'.join(errors));sys.exit(1)
+print(f'PASS: {len(tasks)} ordered tasks, key links, source files and basic credential hygiene. Intentional imported-document change: apps/saas/CLAUDE.md.')
+print('Runtime app, MongoDB, Stripe, provider and duration gates are not exercised by this command.')

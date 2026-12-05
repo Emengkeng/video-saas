@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "operation_id": "operation_example",
+  "attempt_id": "attempt_example",
+  "lease_epoch": 1,
+  "status": "succeeded",
+  "assets": [
+    {
+      "object_key": "tenant_example/project_example/operation_example/output.mp4",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size_bytes": 1024
+    }
+  ]
+}
