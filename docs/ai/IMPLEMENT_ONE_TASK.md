@@ -4,6 +4,7 @@
 Read AGENTS.md, docs/START_HERE.md, PROJECT_STATE.json and docs/implementation/ROADMAP.md.
 Implement only the selected_task ID in PROJECT_STATE.json unless I name a different ID. An integration check has its own scope. Never combine all prerequisite tasks into one run. Read its task file and listed specifications before edits.
 Confirm prerequisite evidence. Inspect the current source functions named in CODE_MAP.md; do not rely on stale line numbers.
+For UI work, read docs/design/README.md, REFERENCES.md and EVIDENCE.md in that directory. Follow the build workflow and attach the completed review record.
 First state the bounded scope and acceptance checks. Reuse the adopted LastSaaS and 2D animation code and established libraries.
 Implement the smallest coherent change for this task. Do not begin the next task or include unrelated refactoring.
 Run meaningful checks for changed behavior. Distinguish executed, failed, skipped and unavailable checks.
@@ -15,6 +16,7 @@ Finish with behavior changed, files, verification, limitations and the suggested
 ## Review prompt
 
 ```text
+For a UI review, follow audit mode in docs/design/README.md and report findings without editing.
 Review only TASK_ID against its acceptance criteria, specifications and edge-case IDs.
 Inspect implementation and tests, including transaction/retry boundaries. Do not expand scope.
 Report concrete defects with file/function references. Separate blockers from optional improvements.

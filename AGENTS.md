@@ -9,6 +9,10 @@
 
 Do not treat this chat, copied source READMEs or archived research as a replacement for current project state.
 
+## Frontend and UX
+
+For any user-facing change or review, read [the frontend workflow](docs/design/README.md), [reference board](docs/design/REFERENCES.md) and [evidence template](docs/design/EVIDENCE.md) before editing. Follow build or audit mode and record visual and interaction evidence. Keep required unverified checks open.
+
 ## Product and ownership
 
 Build AI-directed 2D series with reusable rigs, versioned world state and eventually measured 50-minute episodes. LastSaaS supplies the business application. services/animation supplies the local CharAI runtime. archive/vimax is historical only. Never execute model-supplied scripts or load customer JavaScript. Reuse before adding another framework. We own and may edit these source copies. There is no obligation to keep upstream compatibility or merge upstream releases. Preserve attribution. Do not replace React/Vite or MongoDB without a recorded decision and the user's authorization.

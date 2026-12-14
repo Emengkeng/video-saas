@@ -1,6 +1,7 @@
 {
   "schema_version": 2,
   "updated_at": "2026-12-14",
+  "frontend_workflow": "docs/design/README.md",
   "stage": "local_animation_pilot",
   "selected_task": "BEAT01",
   "product_integration_implemented": false,

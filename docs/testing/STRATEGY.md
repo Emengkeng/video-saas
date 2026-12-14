@@ -23,3 +23,7 @@ Live sandbox Stripe and paid AI smoke tests are separate explicit gates; require
 Duration gates: short scene -> multi-scene -> 5 -> 15 -> 30 -> 50 minutes. Capture CPU/RAM/disk/PIDs, queue age, p50/p95, accepted-minute cost, failure/repair ratios and continuity defects. Load-test registered users, active Web sessions, paying customers and concurrent generation operations independently.
 
 Review EDGE_CASES.md per task. Update evidence and project state; never represent proposed acceptance criteria as passed tests.
+
+## Visual and interaction checks
+
+Apply the [frontend audit](../design/README.md) and [evidence record](../design/EVIDENCE.md) to changed screens. Separate visual inspection from component tests, browser behavior and server integration.

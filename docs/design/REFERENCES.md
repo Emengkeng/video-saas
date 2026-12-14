@@ -1,0 +1,35 @@
+# Studio reference board
+
+Selected 14 December 2026. Start with the original study below. It works offline and shows the intended hierarchy. The silhouettes, condensed layouts, sample quote, scene timings and revision are illustrative. The study uses fallback type. It is neither a functioning screen nor evidence of product pricing.
+
+![A desktop and phone study of the Borrowed Light storyboard](storyboard.svg)
+
+[Open the full study](storyboard.svg)
+
+## Why this layout
+
+| Direction considered | Strength | Decision |
+| --- | --- | --- |
+| Prompt and output gallery | Quickly start a new story | Use for initial direction only. It hides continuity during revision. |
+| Full multitrack editor | Precise manual timing | Defer advanced tracks. They distract from scene approval and suggest unsupported editing. |
+| Frame with scene list and review details | Check a shot against its neighbors and cost | Default for storyboard review. On phones bring scene selection below the frame and retain a visible route to the quote. |
+
+## External references by decision
+
+These are public product descriptions and linked previews. The downloadable Figma files have not been purchased, inspected or tested. Use the links to study decisions. No third-party assets, components, fonts or templates are included.
+
+| Reference | Study | Apply here | Leave out |
+| --- | --- | --- | --- |
+| [Vigo on UI8](https://ui8.net/podro-supply/products/vigo--ai-video-editor-ui-kit-web--mobile) | Web and mobile editor controls and theme variants | Primary reference for T08. Keep selection and action names stable as panels collapse. | Template marketplace and unrelated creator tools |
+| [Cutline on UI8](https://ui8.net/mozmahstudio/products/cutline---ai-video-creator-studio-ui-kit) | Transcript, scene and timeline relationship | Pair the selected beat with its spoken line and position. | Podcast workflow and advanced tracks |
+| [DuoVid on UI8](https://ui8.net/jmj-studio/products/duovid---ai-video-generator-dashboard-light--dark) | Gallery and creation workspace | For cast browsing use consistent crops with name, revision, rights and approval. | Prompt-first navigation for returning directors |
+| [Rive editor](https://rive.app/editor) | Stage and animation timeline | Keep the film dominant and selection synchronized. | Keyframe authoring, graph editor and a second engine |
+| [Frame.io review](https://help.frame.io/en/articles/9105251-commenting-on-your-media) | Comments attached to a frame or range | Anchor a repair request to the exact revision and time range. | New collaboration or public sharing features |
+
+## Walk the design
+
+Start on the lantern handoff. Opening scene details preserves the playhead. Changing a relevant input invalidates the old quote. Review shows the affected episode or scene, revision, quality, cost and balance before a separate confirmation. Returning restores the selection. If the version changes elsewhere, show what changed and request a fresh quote. A viewer can inspect permitted work without a paid action.
+
+For phones, replace the wide sequence with an accessible scene picker and previous/next controls when needed. Preserve playback position while inspecting details. Keep focused content clear of any sticky controls or virtual keyboard.
+
+When the user provides a new reference, record the surface, source, pattern, deliberate differences, usage rights and decision date. Replace only the relevant choice. If a link expires, use the local study and document the gap. Never send private projects to a design service or assume a preview grants reuse rights.

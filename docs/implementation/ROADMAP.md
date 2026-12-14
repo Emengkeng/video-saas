@@ -4,6 +4,8 @@ Use [project state](../../PROJECT_STATE.json) for the selected ID and evidence. 
 
 The original animation IDs now verify integration at the end of each group. Earlier tasks use local fixtures. Live services, spending and deployment remain separate approvals. Quality and repair checks precede long renders.
 
+For every user-facing task apply the [frontend workflow](../design/README.md) and [record evidence](../design/EVIDENCE.md) within the same task.
+
 ## Director input and compiler
 
 | Task | Deliverable | Requires |

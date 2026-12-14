@@ -11,7 +11,14 @@ for task in tasks:
     if not (ROOT/task['file']).is_file():errors.append('missing task '+task['file'])
     seen.add(task['id'])
 if state['selected_task'] not in seen:errors.append('unknown selected task')
-for f in [ROOT/'README.md',ROOT/'docs/START_HERE.md',ROOT/'docs/implementation/ROADMAP.md']:
+workflow=ROOT/'docs/design/README.md'
+if state.get('frontend_workflow')!='docs/design/README.md':errors.append('missing frontend workflow in project state')
+guides=['AGENTS.md','CLAUDE.md','apps/saas/frontend/AGENTS.md','docs/START_HERE.md',
+        'docs/implementation/ROADMAP.md','docs/testing/STRATEGY.md']
+guides.extend('docs/implementation/tasks/'+i+'.md' for i in ['T08','T09','T14','SHOW04','ART04'])
+for name in guides:
+    if workflow.resolve() not in [(ROOT/name).parent.joinpath(link).resolve() for link in re.findall(r'\]\(([^)]+)\)',(ROOT/name).read_text())]:errors.append('missing frontend guidance in '+name)
+for f in [ROOT/'README.md',*(ROOT/name for name in guides),*(ROOT/'docs/design').glob('*.md')]:
     for link in re.findall(r'\]\(([^)]+)\)',f.read_text()):
         if '://' in link or link.startswith('#'):continue
         if not (f.parent/link.split('#')[0]).exists():errors.append('broken link '+str(f.relative_to(ROOT))+': '+link)

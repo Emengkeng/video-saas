@@ -7,3 +7,5 @@ A00 completed the repository pivot. The local short runs with make animation-ins
 The [roadmap](ROADMAP.md) now contains 79 individual assignments. Existing animation IDs are integration checks. QA and selective repair run before the duration trials. Treat model replies as recorded test data until a live service is explicitly authorized. A profile-only result is acceptable for a feasibility study when unsupported views are documented and safely rejected.
 
 No database, ledger or account migration. v2 is a draft, with v1 retained for reference. SaaS integration, live payments, autonomous direction, deployment and feature-length output are unverified. Do not activate archive/vimax.
+
+For UI work start with the [design workflow](../design/README.md) and [storyboard study](../design/REFERENCES.md). The study is illustrative. No UI implementation or visual acceptance has been completed.

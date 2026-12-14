@@ -16,3 +16,7 @@
 ## 2026-12-14 — Animation task breakdown
 
 Expanded 23 tasks to 79. Added 56 individual assignments, kept every original ID, and narrowed the broad animation tasks to integration checks. Quality and repair checks now precede 5, 15, 30 and 50 minute trials. BEAT01 is selected and unstarted. Updated the roadmap, handoff, source map and state together. No implementation, runtime verification, payment or deployment is claimed by this planning change.
+
+## 2026-12-14 — Frontend design guidance
+
+Added the build and audit workflow, reference selection, original desktop and mobile study and evidence requirements. Connected them to agent instructions and relevant tasks. No runtime or task status changes.
