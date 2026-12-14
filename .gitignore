@@ -22,3 +22,9 @@ backups/
 *.log
 *.zip
 .DS_Store
+
+# Local animation workspaces, helper binaries and media
+/services/animation/outputs/
+/services/animation/.tools/
+/services/animation/proof-of-concept/*.wav
+/services/animation/test-scenes/*.html

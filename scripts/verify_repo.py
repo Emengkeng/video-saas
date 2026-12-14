@@ -1,6 +1,6 @@
 """Offline repository checks; no app execution, credentials or network."""
 from pathlib import Path
-import hashlib,json,re,sys
+import hashlib,json,re,sys,subprocess
 ROOT=Path(__file__).resolve().parents[1]
 errors=[]
 state=json.loads((ROOT/'PROJECT_STATE.json').read_text())
@@ -21,16 +21,25 @@ for src in manifest['sources']:
     for name,digest in src['sha256'].items():
         p=ROOT/src['path']/name
         if not p.is_file():errors.append('missing adopted file '+str(p.relative_to(ROOT)));continue
-        if hashlib.sha256(p.read_bytes()).hexdigest()!=digest:changed.append(str(p.relative_to(ROOT)))
+        actual=hashlib.sha256(p.read_bytes()).hexdigest()
+        if actual!=digest:changed.append(str(p.relative_to(ROOT)))
+        if src['name']=='CharAI' and actual!=src['local_changes'].get(name,digest):
+            errors.append('unrecorded animation source change '+name)
 # Initial documentation change is intentional. Future source edits must be recorded by task,
 # not prevented by a requirement to remain upstream-compatible.
-expected={'apps/saas/CLAUDE.md'}
+expected={'apps/saas/CLAUDE.md','services/animation/vendor/char/src/stage.js'}
 unexpected=set(changed)-expected
 if unexpected:print('Recorded source changes to review against task log:',', '.join(sorted(unexpected)))
+tracked=set()
+if (ROOT/'.git').exists():
+    tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=ROOT,text=True).split('\0'))
 for p in ROOT.rglob('*'):
     if not p.is_file() or '.git' in p.parts:continue
     rel=p.relative_to(ROOT)
-    if any(x in p.parts for x in ['node_modules','.venv','.working_dir']):errors.append('runtime directory bundled: '+str(rel))
+    if any(x in rel.parts for x in ['node_modules','.venv','.tools','outputs','__pycache__']):
+        if not tracked or rel.as_posix() in tracked:errors.append('runtime directory bundled: '+str(rel))
+        continue
+    if any(x in p.parts for x in ['.working_dir']):errors.append('runtime directory bundled: '+str(rel))
     if p.name.startswith('.env') and not p.name.endswith('.example'):errors.append('local environment file: '+str(rel))
     if p.stat().st_size<1500000:
         try:s=p.read_text()
@@ -41,5 +50,5 @@ for p in ['AGENTS.md','deploy.md','docs/specifications/PROVIDERS.md','docs/testi
     if not (ROOT/p).is_file():errors.append('missing required file '+p)
 if errors:
     print('\n'.join(errors));sys.exit(1)
-print(f'PASS: {len(tasks)} ordered tasks, key links, source files and basic credential hygiene. Intentional imported-document change: apps/saas/CLAUDE.md.')
+print(f'PASS: {len(tasks)} ordered tasks, key links, source files and basic credential hygiene. See provenance for imported sources and the local prop fix.')
 print('Runtime app, MongoDB, Stripe, provider and duration gates are not exercised by this command.')

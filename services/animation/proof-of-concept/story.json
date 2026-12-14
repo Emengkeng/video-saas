@@ -1,0 +1,12 @@
+{
+ "title":"Borrowed Light",
+ "cast":{"Tess":["tess","slt"],"Kai":["kai","rms"]},
+ "scenes":[
+ {"id":"B","duration":18,"set":"forest night","holder":"Tess","x":[280,815],
+ "beats":[[0,"cam","cut(to=590, zoom=1.34)"],[0.2,"Tess","walk(to=620, speed=1.3)"],[1,"Kai","face(scared)"],[3.7,"cam","frame(on=Kai, bottom=waist, x=0.63, over=0.65)"],[6.6,"cam","frame(on=Tess, bottom=waist, x=0.35, over=0.65)"],[7,"Tess","face(happy)"],[10,"cam","frame(on=Tess+Kai, over=0.65)"],[10.6,"Kai","shrug()"],[13.5,"Tess","give(with=Kai, prop=lantern, speed=1.4)"],[16.8,"Kai","face(happy)"],[17.3,"cam","fade(dir=out)"]],
+ "lines":[[1,"Tess","There you are!"],[4.2,"Kai","I lost the path in the dark."],[7.2,"Tess","Take my lantern. It knows the way."],[10.7,"Kai","But what about you?"],[13.2,"Tess","I have a plan."]]},
+ {"id":"F","duration":16,"set":"hillside dawn","holder":"Kai","x":[460,665],
+ "beats":[[0,"cam","cut(to=590, zoom=1.25)"],[0,"cam","fade(dir=in)"],[0.7,"cam","frame(on=Tess+Kai, over=1.2)"],[1,"Kai","face(surprised)"],[4,"Tess","face(proud)"],[4.3,"Tess","look(at=up)"],[7,"cam","home(over=1.5)"],[8,"Kai","face(happy)"],[9.4,"Kai","turn()"],[10.1,"Tess","walk(to=880, speed=1.15)"],[10.1,"Kai","walk(to=1085, speed=1.15)"],[10.3,"cam","pan(to=990, over=4.6)"],[15.3,"cam","fade(dir=out)"]],
+ "lines":[[1.6,"Kai","Where is your light?"],[4,"Tess","Look up. I borrowed the sun."],[7.5,"Kai","That is a very big lantern."],[11,"Tess","Come on. We can share it."]]}
+ ]
+}

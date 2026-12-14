@@ -42,18 +42,18 @@ Target acceptance criteria, not passed tests. Each task references its relevant 
 | R02 | 429/5xx/outage: bounded retries, shared quota coordination, circuit breaker. |
 | R03 | Known remote task completes after restart: poll/download rather than recreate. |
 | R04 | Model price/capability/availability changes: revalidate quote and approval. |
-| R05 | Agnes task_id versus video_id and mode-specific polling: correct receipt persisted. |
+| R05 | Keep optional service task and asset IDs distinct. |
 | R06 | Image hosting via img2img changes image or is billed: validate identity/hash policy and account for cost. |
-| R07 | MiniMax LLM vs Hailuo / direct vs gateway: correct keys/contracts/prices. |
+| R07 | Separate text, voice, art and optional video credentials, contracts and prices. |
 | R08 | Fallback requires unsupported frame/audio/privacy setting: block instead of downgrade. |
 | R09 | Two providers billed after uncertain first submit: prevent via reconciliation and incident handling. |
 | K01 | Multi-character identity swap across scenes: reference-role mapping and review. |
 | K02 | Character wardrobe/voice update mid-episode: immutable bible pin. |
 | K03 | Previous-frame drift across many shots: canonical re-anchoring and bounded repair. |
 | K04 | Reference deletion/consent withdrawal: dependency tombstones and access/deletion policy. |
-| M01 | Illustrated narration and subtitles drift: explicit timed tracks. |
-| M02 | Still mode charged as continuous motion or inverse: separate tariff/mode verification. |
-| M03 | Optional animated scene exceeds allowance: new bounded quote. |
+| M01 | Dialogue and subtitles drift: explicit timed tracks. |
+| M02 | Preview charged as export or inverse: verify tier and tariff. |
+| M03 | Optional generated insert exceeds allowance: new bounded quote. |
 | L01 | Disk/RAM/PID exhaustion at assembly: bounded resources and resumable manifest. |
 | L02 | Mixed codecs/frame rates/audio layouts: normalize or validated stream copy. |
 | L03 | Corrupt scene in long episode: repair scene without re-rendering accepted others. |
@@ -69,3 +69,7 @@ Target acceptance criteria, not passed tests. Each task references its relevant 
 | O03 | Provider wallet drained vs customer credits present: queue/pause and operator alert. |
 | O04 | Promotion ends or full subscription allowance consumed: sustainable tariff sensitivity. |
 | O05 | Refund/support/repair/CAC/churn higher than assumed: revise pricing based on observed cohorts. |
+| D01 | Reject unknown actors, unbounded durations, arbitrary executable content, overlapping exclusive channels and unreachable contacts. |
+| D02 | Preserve a single prop through overlapping hand grips and cross-scene cuts. |
+| D03 | A changed voice take invalidates dependent timings without disturbing unrelated scenes. |
+| D04 | Check step order, replay hashes, planted feet, frame boundaries and camera coverage. |

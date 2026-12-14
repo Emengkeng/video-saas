@@ -1,0 +1,9 @@
+film "Threshold" 20s
+stage width=1280 ground=600 scale=60
+actor Tess = skin tess at 230
+prop door at 870
+prop lantern at 590
+0 Tess: knock(on=door)
++0.2 Tess: pickup(prop=lantern)
++0.5 Tess: putdown()
++0 Tess: drop(quiet=1)

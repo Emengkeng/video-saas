@@ -2,7 +2,7 @@
 
 Status: target design. MongoDB state is authoritative; Asynq delivers operation references at least once. A queue task is not the business operation and retry does not authorize new provider spending.
 
-Operation states: planned -> reserved -> queued -> running -> submitted -> validating -> succeeded. Additional states: paused_credit, paused_user, cancel_requested, cancelled, failed_retryable, failed_terminal, submission_unknown, reconciliation_required. Distinguish a scene, its operation, an execution attempt and provider task identifiers.
+Operation states: planned -> reserved -> queued -> running -> validating -> succeeded. Paid remote tasks insert submitted before validating. Additional states: paused_credit, paused_user, cancel_requested, cancelled, failed_retryable, failed_terminal, submission_unknown, reconciliation_required. Distinguish a scene, its operation, an execution attempt and provider task identifiers.
 
 Allowed control rules:
 - paused_credit resumes only after balance/entitlement/budget recheck; paused_user requires explicit user resume.
@@ -18,6 +18,7 @@ stateDiagram-v2
   paused_credit --> reserved: approved funds available
   reserved --> queued
   queued --> running
+  running --> validating: local render
   running --> submitted
   running --> submission_unknown: response lost
   submission_unknown --> reconciliation_required

@@ -1,9 +1,7 @@
-# Current handoff
+# Handoff · 14 December 2026
 
-Date: 5 December 2026.
+A00 completed the repository pivot. The local short runs with make animation-install, make animation-test and make demo. Nine fixtures passed replay checks. The film decoded at 1280 × 720 with 816 frames and 34 seconds of synchronized stream duration. Structural checks cover both contract drafts. The demo still trusts authored actions, uses approximate visemes and permits temporary shared grips.
 
-Repository preparation is complete. Actual LastSaaS and ViMax sources are included. Their integration is not implemented. No deployment or paid generation was performed. The adopted source is ours to modify; no upstream maintenance commitment.
+**Next task — A01.** Read [the task](tasks/A01.md), then build a restricted director input with validation and deterministic compilation. No live LLM or paid provider required. T00 remains the separate LastSaaS runtime and database verification gate.
 
-Next selected task: T00, runtime baseline. Read docs/audits/BASELINE.md and the T00 task before edits. No runtime task is claimed complete. Root offline verification is available, separate from Go/Mongo/Stripe/provider validation.
-
-After each task replace this current handoff with: task id; changed behavior; files; commands/results; skipped checks; ledger/schema/contract changes; unresolved risks; exact next task. Preserve history in CHANGELOG.md. Do not leave multiple contradictory current plans.
+No database, ledger or account migration. v2 is a draft, with v1 retained for reference. SaaS integration, live payments, autonomous direction, deployment and feature-length output are unverified. Do not activate archive/vimax.

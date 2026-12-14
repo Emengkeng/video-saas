@@ -1,0 +1,65 @@
+[
+ [
+  1,
+  0.98,
+  "There you are!",
+  "Tess",
+  "B0"
+ ],
+ [
+  4.2,
+  2.185,
+  "I lost the path in the dark.",
+  "Kai",
+  "B1"
+ ],
+ [
+  7.2,
+  2.635,
+  "Take my lantern. It knows the way.",
+  "Tess",
+  "B2"
+ ],
+ [
+  10.7,
+  1.555,
+  "But what about you?",
+  "Kai",
+  "B3"
+ ],
+ [
+  13.2,
+  1.135,
+  "I have a plan.",
+  "Tess",
+  "B4"
+ ],
+ [
+  19.6,
+  1.475,
+  "Where is your light?",
+  "Kai",
+  "F0"
+ ],
+ [
+  22,
+  2.16,
+  "Look up. I borrowed the sun.",
+  "Tess",
+  "F1"
+ ],
+ [
+  25.5,
+  1.965,
+  "That is a very big lantern.",
+  "Kai",
+  "F2"
+ ],
+ [
+  29,
+  2.015,
+  "Come on. We can share it.",
+  "Tess",
+  "F3"
+ ]
+]

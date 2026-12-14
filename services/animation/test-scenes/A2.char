@@ -1,0 +1,8 @@
+film "Rest" 24s
+set studio
+actor Tess = skin tess at 0
+prop chair at 685
+0 cam: cut(to=710)
+0 Tess: sit(on=chair)
++1 Tess: standup()
++0 Tess: walk(to=1390)

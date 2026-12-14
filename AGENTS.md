@@ -11,7 +11,7 @@ Do not treat this chat, copied source READMEs or archived research as a replacem
 
 ## Product and ownership
 
-Build both illustrated/narrated and full-motion modes, with series continuity and eventual 50-minute episodes. LastSaaS supplies the business application; ViMax supplies the generation core. Reuse before adding another framework. We own and may edit these source copies. There is no obligation to keep upstream compatibility or merge upstream releases. Preserve attribution. Do not replace React/Vite or MongoDB without a recorded decision and the user's authorization.
+Build AI-directed 2D series with reusable rigs, versioned world state and eventually measured 50-minute episodes. LastSaaS supplies the business application. services/animation supplies the local CharAI runtime. archive/vimax is historical only. Never execute model-supplied scripts or load customer JavaScript. Reuse before adding another framework. We own and may edit these source copies. There is no obligation to keep upstream compatibility or merge upstream releases. Preserve attribution. Do not replace React/Vite or MongoDB without a recorded decision and the user's authorization.
 
 ## One task at a time
 

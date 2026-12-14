@@ -1,7 +1,7 @@
-# Draft internal contracts v1
+# Draft internal contracts
 
-These schemas and examples specify planned worker messages, not implemented HTTP endpoints. T03/T06 validate and refine them together with persistence. Change incompatible contracts through a new version and migration; never silently reinterpret a saved job.
+**v2** describes one local 2D scene render. The .v2.json examples pin a trusted manifest digest, expected frame count and FPS. An attempt must resolve the approved tenant manifest containing the timeline, entry state, asset hashes, dimensions, versioned runtime and voice cues. Never accept arbitrary code, local paths, price or credentials. Validate incoming data with a full Draft 2020-12 validator before T06 execution.
 
-A request contains server-created references, not customer-provided credentials, credit amounts, arbitrary local paths or class imports. Load the approved plan, tariff, tenant assets and limits from trusted state. The operation/attempt/lease tuple scopes result acceptance. A worker's tenant id echo is not proof of authorization; verify against the current DB lease.
+Server acceptance must match the operation, current attempt and lease epoch, digest and timing. Validate actual media, scoped object keys and checksums. For failure the timing fields echo the requested timeline, with no published assets. The demo does not expose an API.
 
-Output objects must be validated inside the tenant's assigned storage prefix, with exact hashes, dimensions and duration checked before publishing. Provider receipts live in protected operation records, not public UI error strings. References in examples are dummy values.
+The original unversioned examples and v1 schemas are historical. Never route a legacy job to the animation worker or reinterpret old approvals. A future migration must generate a new plan and obtain fresh approval.

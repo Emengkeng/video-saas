@@ -1,43 +1,12 @@
-# System architecture
+# Production design
 
-## Existing and planned components
+The current local path compiles authored scenes, evaluates CharAI poses into SVG, rasterizes on CPU using Sharp and streams frames to FFmpeg. A master PCM track and Rhubarb cues align dialogue. The application below is planned.
 
-| Component | Location | Status / responsibility |
-| --- | --- | --- |
-| Business server | apps/saas/backend | Adopted Go application; auth, tenants, Stripe, plans, credit buckets and admin exist |
-| Customer/admin UI | apps/saas/frontend | Adopted React/Vite; production screens planned |
-| Generation engine | services/vimax | Adopted Python; planning, references, images, video and assembly exist |
-| Job consumer | apps/saas/backend/cmd/production-worker | Planned Go process using an existing queue library |
-| Render adapter | services/production-worker | Planned private Python process / child container |
-| Business truth | MongoDB replica set | Existing application data; planned projects, reservations, operation state and outbox |
-| Queue transport | Redis + Asynq | Planned dependency, not yet installed; durable queue delivery is at least once |
-| Assets | Private S3-compatible storage, initially R2 | Planned validated assets, manifests and checkpoints |
+1. React/Vite submits an episode brief through the existing tenant-scoped Go application. Resolve the show version, allowed actions, voice consent, budget and approved assets in MongoDB.
+2. A director proposes high-level typed beats. Validate a closed schema and capability list. Reject unknown actors, executable code, free-form paths and unsupported contact. Lock speech takes before final timing. Convert scene clocks to integer sample ticks.
+3. Compile state transitions in narrative order. Freeze entry and exit snapshots, including ownership, wardrobe, positions and environment changes. Plans and approvals are immutable. A changed exit state invalidates dependants until state and timing converge.
+4. Reuse existing credit and job specifications. Reserve against approved quotes, write an outbox in the same transaction, enqueue opaque references through Redis/Asynq. Use attempt leases and fencing. Local rendering runs directly from running to validating. Optional external providers require durable receipts and reconciliation.
+5. A private worker stages pinned assets, starts a bounded Node process per isolated workspace and streams to FFmpeg. No arbitrary user JavaScript. Schedule independent shots in parallel after planning. Cache by tenant, inputs, renderer, asset hashes, cues, state, seed, frame rate and resolution. Validate bytes, frame count and duration before committing.
+6. Compose in edit order, mix audio once, track progress by validated frames and publish private signed downloads. Redo only changed shots and transition handles. Meter authorized output once and measure total worker cost including retries.
 
-Redis is justified here by reusing Asynq rather than writing our own queue. MongoDB remains authoritative. Pin a compatible Asynq/Redis version in T05 and review deployment licenses; no queue implementation has been imported yet. Reference: https://github.com/hibiken/asynq
-
-```mermaid
-flowchart TD
-  UI["React production UI"] --> API["LastSaaS Go API"]
-  API --> DB["MongoDB: ledger and product state"]
-  DB --> OUT["Transactional outbox"]
-  OUT --> Q["Redis / Asynq"]
-  Q --> GO["Go job consumer"]
-  GO --> PY["Isolated Python adapter"]
-  PY --> V["ViMax engine"]
-  V --> P["Approved AI provider"]
-  PY --> S["Private assets and manifests"]
-  GO --> DB
-  S --> API
-```
-
-## Request lifecycle
-
-Authorize tenant -> validate source and limits -> create immutable plan version -> compute server-side quote -> explicit customer approval -> reserve credits and write job/outbox in one short Mongo transaction -> enqueue reference -> consumer claims current lease/fencing token -> isolated adapter executes -> validate/upload output -> atomically publish asset, settle reservation and advance operation.
-
-Never hold a database transaction across a provider/network operation. An outbox retry may enqueue twice; consumer idempotency must tolerate it. Worker claims require a version/lease condition. Late callbacks/results from old attempts are recorded but cannot overwrite current accepted output.
-
-Keep product handlers in the existing Go server; do not build a second auth or billing backend. Workers obtain short-lived scoped credentials, never the customer's JWT or broad database/cloud admin credentials. Browser traffic never reaches ViMax's Web/MCP interfaces directly.
-
-One active render owns its writable workspace. Stable container mount paths preserve existing absolute artifact references. Multiple scenes may run independently only after dependency/reference constraints are satisfied. Scene assembly is distinct from whole-episode assembly.
-
-The initial adapter can invoke existing pipeline classes. Expose structured scene operations as the engine is refactored; do not require an LLM to decide whether to charge or launch a job. Asynq is Go-only; the Go consumer supervises the Python adapter and reconciles durable state.
+Start with CPU workers. Scale by queue work and tenant caps. Add GPU capacity only after measured benefit. Keep one animation runtime per production. The original business database remains MongoDB to avoid dual ownership and unnecessary migration.

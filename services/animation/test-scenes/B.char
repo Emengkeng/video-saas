@@ -1,0 +1,22 @@
+film "Borrowed Light" 18s
+set forest night
+actor Tess = skin tess at 280
+actor Kai = skin kai at 815 facing left
+prop lantern
+0 Tess: hold(lantern, quick=1)
+0 cam: cut(to=590, zoom=1.34)
+0.2 Tess: walk(to=620, speed=1.3)
+1 Kai: face(scared)
+1 Tess: say("There you are!", for=0.98000, track="B0")
+3.7 cam: frame(on=Kai, bottom=waist, x=0.63, over=0.65)
+4.2 Kai: say("I lost the path in the dark.", for=2.18500, track="B1")
+6.6 cam: frame(on=Tess, bottom=waist, x=0.35, over=0.65)
+7 Tess: face(happy)
+7.2 Tess: say("Take my lantern. It knows the way.", for=2.63500, track="B2")
+10 cam: frame(on=Tess+Kai, over=0.65)
+10.6 Kai: shrug()
+10.7 Kai: say("But what about you?", for=1.55500, track="B3")
+13.2 Tess: say("I have a plan.", for=1.13500, track="B4")
+13.5 Tess: give(with=Kai, prop=lantern, speed=1.4)
+16.8 Kai: face(happy)
+17.3 cam: fade(dir=out)

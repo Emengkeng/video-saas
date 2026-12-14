@@ -1,0 +1,9 @@
+film "Trade" 22s
+stage width=1280 ground=600 scale=60
+actor Tess = skin tess at 160
+actor Kai = skin kai at 1100 facing left
+prop lantern at 540
+0 Kai: walk(to=800)
+0 Tess: walk(to=500)
+4.2 Tess: handshake(with=Kai)
++0.1 Tess: give(with=Kai, prop=lantern)

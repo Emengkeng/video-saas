@@ -6,13 +6,13 @@ Run python3 scripts/verify_repo.py and python3 scripts/check_contracts.py. They 
 
 ## Runtime baseline (T00)
 
-Use a real Go compiler matching apps/saas/backend/go.mod, Node matching the app's chosen supported version, Python >=3.12, uv, FFmpeg and a local MongoDB replica set. Install from go.sum, package-lock.json and uv.lock. Record exact tool versions and all commands.
+Use a real Go compiler matching apps/saas/backend/go.mod, Node matching the app's chosen supported version, Python 3.12, FFmpeg and a local MongoDB replica set. Install from go.sum, package-lock.json. Record exact tool versions and all commands.
 
 Backend: from apps/saas/backend run go build ./... and LASTSAAS_ENV=test go test -short ./.... Run database-backed suites with an isolated DATABASE_NAME containing test and MONGODB_URI for a replica set; confirm nonzero executed integration tests, not just skips. Never point tests at production.
 
 Frontend: from apps/saas/frontend run npm ci, npm run build, npm test and npm run lint. Add product component/e2e tests only for behavior implemented in the selected task. E2E auth/billing needs the actual local server and test-mode dependencies.
 
-Engine: from services/vimax establish uv sync --locked and bounded offline tests. Some existing tests stub providers and some MCP tests need the optional extra. Record skipped tests and do not infer real provider support. Do not import Agnes example scripts with embedded credentials.
+Engine: run make animation-install, make animation-test and make demo. Check FFmpeg decoding and matching audio/video duration. Review hand contact, mouth timing and camera crops. No live providers.
 
 ## Meaningful integration tests
 

@@ -1,0 +1,11 @@
+film "Water break" 19s
+set studio
+actor Tess = skin tess at 330
+prop mug at 720
+0 cam: cut(to=640,zoom=1.45)
+1.8 Tess: reach(at=385, for=1.4)
+3.8 Tess: pickup(prop=mug)
+10 Tess: sip()
+13 Tess: walk(to=825)
+16 Tess: drop(quiet=1)
+16.4 Tess: stepback()

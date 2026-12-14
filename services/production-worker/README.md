@@ -1,7 +1,5 @@
-# Private production worker adapter
+# Private production worker (planned)
 
-Planned implementation location; no runnable server exists here yet.
+T05 owns durable dispatch. T06 connects a leased operation to the 2D renderer in ../animation. The demo scripts have fixed filenames and require trusted local inputs. Do not expose them as a public API.
 
-T06 builds a bounded Python adapter around ../vimax after fake execution, storage and durable dispatch are verified. Read ../../contracts/README.md and ../../docs/specifications/JOBS.md. The Go job consumer supervises the adapter. The browser must never invoke this service directly.
-
-Do not install a second independent ViMax copy or expose its local Web/MCP server. Run isolated workspaces, explicit approved model config, scoped storage access and bounded resources. Paid provider access remains disabled until the authorized smoke-test gate.
+Load the approved v2 scene manifest and verify its digest, tenant, budget, current lease and allowed actions. Stage only referenced assets under a unique attempt root. Restrict CPU, memory, disk, subprocesses and networking. Use a pinned engine and server-controlled arguments, validate output media, then conditionally commit the result. Stale attempts cannot publish. See ../../contracts/README.md.

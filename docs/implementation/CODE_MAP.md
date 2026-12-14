@@ -17,13 +17,11 @@ All paths below are relative to repository root. Existing files were inspected; 
 | Product domain | apps/saas/backend/internal/production (planned) | Models, authorization, quote and operation services; T03 |
 | Credit service | apps/saas/backend/internal/credits (planned) | Grants, reservations, immutable ledger and migration; T02A-T02D |
 | Durable dispatch | apps/saas/backend/internal/jobs and cmd/production-worker (planned) | Asynq adapter, outbox dispatcher, reconciler; T05 |
-| Existing scene engine | services/vimax/pipelines/script2video_pipeline.py, Script2VideoPipeline | Extract scene/shot operations, validated cache and bounded execution; T06/T09 |
-| Existing global references | services/vimax/pipelines/idea2video_pipeline.py | Reuse cast/portrait registry across scenes; T10 |
-| Novel scene outputs | services/vimax/pipelines/novel2movie_pipeline.py | Explicit scene output manifest and whole-episode assembly; T12 |
-| Provider creation/polling | services/vimax/tools/video_generator_*.py | Persist task receipts and uncertain submission states; T07/T13 |
-| Provider selection | services/vimax/agent_runtime/vimax_adapters.py | Remove narrow automatic selection where needed; use approved explicit routing; T13 |
-| Config factory | services/vimax/tools/render_backend.py | Keep server-owned config; no customer-provided class imports |
-| Engine adapter | services/production-worker (planned) | Validate versioned request/result; run isolated, bounded Python jobs; T06 |
-| Narration / illustrated mode | services/vimax (planned mode modules) | Reuse planned scenes and reference images; add deterministic composition and explicit voice tracks; T11 |
+| Local runtime | services/animation/scripts/runtime.cjs and render.cjs | Pinned CharAI, SVG sampling and Sharp raster |
+| Authoring | services/animation/proof-of-concept/compile.py | A01 replaces trusted action strings at the public boundary |
+| Speech and timing | services/animation/scripts/audio.py and proof-of-concept/cues.json | Explicit takes and mouth timing |
+| Output validation | services/animation/scripts/probe.py and verify.cjs | Check frame count, audio, ownership and replay |
+| Private adapter | services/production-worker | T06 isolated execution from v2 manifests |
+| World state | planned show registry | T10 lock show versions, item ownership and selective invalidation |
 
-Do not rename all adopted packages before the baseline is reproducible. Change only task-related files. Every Go model change also updates MongoDB schema/indexes and validation tests. Source line numbers in old audits may move; locate current functions first.
+Keep Go model validation, indexes, migrations and MongoDB schemas in sync. Never import the historical engine as a default backend.

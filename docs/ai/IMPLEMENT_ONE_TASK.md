@@ -2,9 +2,9 @@
 
 ```text
 Read AGENTS.md, docs/START_HERE.md, PROJECT_STATE.json and docs/implementation/ROADMAP.md.
-Implement only TASK_ID (start with T00). Read its task file and listed specifications before edits.
+Implement only TASK_ID (use selected_task from PROJECT_STATE.json). Read its task file and listed specifications before edits.
 Confirm prerequisite evidence. Inspect the current source functions named in CODE_MAP.md; do not rely on stale line numbers.
-First state the bounded scope and acceptance checks. Reuse the adopted LastSaaS/ViMax code and established libraries.
+First state the bounded scope and acceptance checks. Reuse the adopted LastSaaS and 2D animation code and established libraries.
 Implement the smallest coherent change for this task. Do not begin the next task or include unrelated refactoring.
 Run meaningful checks for changed behavior. Distinguish executed, failed, skipped and unavailable checks.
 Update PROJECT_STATE.json, CHANGELOG.md and HANDOFF.md with changes, evidence and remaining blockers.
