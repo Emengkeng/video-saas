@@ -12,3 +12,7 @@
 - Adopted the CharAI subset, isolated local prop-drawing fix, working short, test scenes, benchmark data and research. Moved ViMax to archive with its license, snapshot and provenance intact.
 - Retained the LastSaaS application, tenant boundaries, recovery, credits and cache design. Replaced the active product plan and introduced draft v2 scene messages. No database change.
 - Ran the local install, nine scene replay checks, audio reconstruction, two parallel scene renders, FFmpeg export and full decoding. Verified 34 seconds and 816 frames. No paid calls or deployed integration. See HANDOFF.md for limits.
+
+## 2026-12-14 — Animation task breakdown
+
+Expanded 23 tasks to 79. Added 56 individual assignments, kept every original ID, and narrowed the broad animation tasks to integration checks. Quality and repair checks now precede 5, 15, 30 and 50 minute trials. BEAT01 is selected and unstarted. Updated the roadmap, handoff, source map and state together. No implementation, runtime verification, payment or deployment is claimed by this planning change.

@@ -2,7 +2,7 @@
 
 Read [project state](../PROJECT_STATE.json), [current handoff](implementation/HANDOFF.md), [roadmap](implementation/ROADMAP.md) and the selected task before edits.
 
-The project now creates episodic 2D animation. Use [the local renderer](../services/animation/README.md) to reproduce the pilot. Work next on the restricted director input before integrating customers, billing or paid models. Keep the existing application and MongoDB as business truth. Historical ViMax code and v1 drafts are reference only.
+The project now creates episodic 2D animation. Use [the local renderer](../services/animation/README.md) to reproduce the pilot. Start with [BEAT01](implementation/tasks/BEAT01.md) for the initial director schema. See the current selection in PROJECT_STATE.json when returning later. Keep the existing application and MongoDB as business truth. Historical ViMax code and v1 drafts are reference only.
 
 - [Product](product/PRODUCT.md) and [architecture](architecture/SYSTEM.md)
 - [Source map](implementation/CODE_MAP.md) and [baseline gaps](audits/BASELINE.md)

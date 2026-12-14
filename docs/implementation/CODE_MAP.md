@@ -18,10 +18,24 @@ All paths below are relative to repository root. Existing files were inspected; 
 | Credit service | apps/saas/backend/internal/credits (planned) | Grants, reservations, immutable ledger and migration; T02A-T02D |
 | Durable dispatch | apps/saas/backend/internal/jobs and cmd/production-worker (planned) | Asynq adapter, outbox dispatcher, reconciler; T05 |
 | Local runtime | services/animation/scripts/runtime.cjs and render.cjs | Pinned CharAI, SVG sampling and Sharp raster |
-| Authoring | services/animation/proof-of-concept/compile.py | A01 replaces trusted action strings at the public boundary |
+| Authoring | services/animation/proof-of-concept/compile.py | BEAT01–BEAT05 define the restricted compiler. A01 verifies the local pilot |
 | Speech and timing | services/animation/scripts/audio.py and proof-of-concept/cues.json | Explicit takes and mouth timing |
 | Output validation | services/animation/scripts/probe.py and verify.cjs | Check frame count, audio, ownership and replay |
 | Private adapter | services/production-worker | T06 isolated execution from v2 manifests |
 | World state | planned show registry | T10 lock show versions, item ownership and selective invalidation |
 
 Keep Go model validation, indexes, migrations and MongoDB schemas in sync. Never import the historical engine as a default backend.
+
+## Animation task groups
+
+| IDs | Starting area | Output |
+| --- | --- | --- |
+| BEAT01–05, A01 | services/animation/proof-of-concept and scripts | Typed beats, role validation, schedules, trusted compilation and ownership |
+| WORK01–03, T06 | contracts and services/production-worker | Leased scene execution with validated results |
+| PLAN01–05, CAM01–03, T07 | Story, takes and B/F/G fixtures | Cast, dialogue, shots, camera motion and offline director |
+| SHOW01–04, T10 | Tenant application and series specification | Immutable bible, world snapshots, character knowledge and consent |
+| ART01–04, RIG01–09 | Approved art, skins, skeleton and speech mappings | Reusable kits with measured import limits |
+| ACT01–08, SET01–03, T11 | Action catalogue and A2/C/D/E2 fixtures | Coordinated actions, environmental state and recovery |
+| QA01–03, EDIT01–02, T13A–B | Review checks and shot manifests | Defects, dependencies and selective rebuilds |
+| CUT01–02, RUN05/15/30, T12 | Assembly and probe scripts | Bounded export and duration evidence |
+| COST01–02, T13C | Benchmarks and operation records | Cost per accepted minute and measured throughput |
