@@ -20,3 +20,7 @@ Expanded 23 tasks to 79. Added 56 individual assignments, kept every original ID
 ## 2026-12-14 — Frontend design guidance
 
 Added the build and audit workflow, reference selection, original desktop and mobile study and evidence requirements. Connected them to agent instructions and relevant tasks. No runtime or task status changes.
+
+## 2026-12-14 — Frontend task breakdown
+
+Added UI01–UI20 with individual prerequisites, scopes and acceptance evidence. T08 integrates quote approval, T09 owns job behavior and UI13 exposes it. UI20 precedes the T15 beta. BEAT01 remains selected. No product screens implemented.

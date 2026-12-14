@@ -12,7 +12,7 @@ All paths below are relative to repository root. Existing files were inspected; 
 | Plan limits | apps/saas/backend/internal/models/plan.go | Reuse entitlements; add production-mode/duration/concurrency limits through validated settings; T03 |
 | Schema / indexes | apps/saas/backend/internal/db/schema.go and mongodb.go | Add schemas, tenant-scoped indexes, unique operation/grant keys with each model change |
 | Purchase event | apps/saas/backend/internal/events/emitter.go, EventCreditsPurchased | Transactional resume intent; no reliance on in-memory webhook delivery; T09 |
-| Customer UI | apps/saas/frontend/src/App.tsx and pages/app | Reuse layout/contexts; add production workspace incrementally; T08/T09 |
+| Customer UI | apps/saas/frontend/src/App.tsx and pages/app | Reuse layout/contexts; see [screen ownership](FRONTEND.md) for UI01–UI20 and T08/T09 integration |
 | Admin UI | apps/saas/frontend/src/pages/admin | Add cost/operation/reconciliation views after actual services exist; T14 |
 | Product domain | apps/saas/backend/internal/production (planned) | Models, authorization, quote and operation services; T03 |
 | Credit service | apps/saas/backend/internal/credits (planned) | Grants, reservations, immutable ledger and migration; T02A-T02D |

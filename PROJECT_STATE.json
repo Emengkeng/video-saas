@@ -276,10 +276,133 @@
       "file": "docs/implementation/tasks/T07.md"
     },
     {
-      "id": "T08",
-      "title": "Expose storyboard and quote review UI",
+      "id": "UI01",
+      "title": "Brand identity and visual direction",
       "depends_on": [
         "T07"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI01.md"
+    },
+    {
+      "id": "UI02",
+      "title": "Shared design system and controls",
+      "depends_on": [
+        "UI01"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI02.md"
+    },
+    {
+      "id": "UI03",
+      "title": "Public landing page",
+      "depends_on": [
+        "UI02"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI03.md"
+    },
+    {
+      "id": "UI04",
+      "title": "Authentication and onboarding",
+      "depends_on": [
+        "UI03"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI04.md"
+    },
+    {
+      "id": "UI05",
+      "title": "Project dashboard",
+      "depends_on": [
+        "UI04",
+        "T03"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI05.md"
+    },
+    {
+      "id": "UI06",
+      "title": "Project and episode creation wizard",
+      "depends_on": [
+        "UI05"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI06.md"
+    },
+    {
+      "id": "UI08",
+      "title": "Environment and asset library",
+      "depends_on": [
+        "UI06",
+        "T04"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI08.md"
+    },
+    {
+      "id": "UI09",
+      "title": "Screenplay editor",
+      "depends_on": [
+        "UI08",
+        "PLAN01"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI09.md"
+    },
+    {
+      "id": "UI10",
+      "title": "Storyboard workspace",
+      "depends_on": [
+        "UI09"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI10.md"
+    },
+    {
+      "id": "UI11",
+      "title": "Movie preview and timeline",
+      "depends_on": [
+        "UI10"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI11.md"
+    },
+    {
+      "id": "UI12",
+      "title": "AI director controls",
+      "depends_on": [
+        "UI11",
+        "PLAN05"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI12.md"
+    },
+    {
+      "id": "UI16",
+      "title": "Billing and subscriptions",
+      "depends_on": [
+        "UI05",
+        "T02D"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI16.md"
+    },
+    {
+      "id": "UI17",
+      "title": "Settings and team management",
+      "depends_on": [
+        "UI05"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI17.md"
+    },
+    {
+      "id": "T08",
+      "title": "Integrate storyboard review and quote approval",
+      "depends_on": [
+        "UI12",
+        "UI16"
       ],
       "status": "planned",
       "file": "docs/implementation/tasks/T08.md"
@@ -292,6 +415,16 @@
       ],
       "status": "planned",
       "file": "docs/implementation/tasks/T09.md"
+    },
+    {
+      "id": "UI13",
+      "title": "Render progress and job controls",
+      "depends_on": [
+        "T09",
+        "UI16"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI13.md"
     },
     {
       "id": "SHOW01",
@@ -338,6 +471,16 @@
       ],
       "status": "planned",
       "file": "docs/implementation/tasks/T10.md"
+    },
+    {
+      "id": "UI15",
+      "title": "Series and episode management",
+      "depends_on": [
+        "T10",
+        "UI13"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI15.md"
     },
     {
       "id": "ART01",
@@ -461,6 +604,16 @@
       ],
       "status": "planned",
       "file": "docs/implementation/tasks/ART04.md"
+    },
+    {
+      "id": "UI07",
+      "title": "Reusable character library",
+      "depends_on": [
+        "ART04",
+        "UI15"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI07.md"
     },
     {
       "id": "ACT01",
@@ -643,6 +796,17 @@
       "file": "docs/implementation/tasks/T13B.md"
     },
     {
+      "id": "UI14",
+      "title": "Scene correction and regeneration",
+      "depends_on": [
+        "T13B",
+        "UI13",
+        "UI15"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI14.md"
+    },
+    {
       "id": "CUT01",
       "title": "Normalize a timed edit manifest",
       "depends_on": [
@@ -733,10 +897,43 @@
       "file": "docs/implementation/tasks/T14.md"
     },
     {
+      "id": "UI18",
+      "title": "Production admin dashboard",
+      "depends_on": [
+        "T14",
+        "UI02"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI18.md"
+    },
+    {
+      "id": "UI19",
+      "title": "Responsive and accessibility regression review",
+      "depends_on": [
+        "UI03",
+        "UI07",
+        "UI14",
+        "UI17",
+        "UI18"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI19.md"
+    },
+    {
+      "id": "UI20",
+      "title": "End-to-end visual and usability audit",
+      "depends_on": [
+        "UI19"
+      ],
+      "status": "planned",
+      "file": "docs/implementation/tasks/UI20.md"
+    },
+    {
       "id": "T15",
       "title": "Run a measured paid beta and set allowances",
       "depends_on": [
-        "T14"
+        "T14",
+        "UI20"
       ],
       "status": "planned",
       "file": "docs/implementation/tasks/T15.md"

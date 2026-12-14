@@ -4,7 +4,7 @@ Use [project state](../../PROJECT_STATE.json) for the selected ID and evidence. 
 
 The original animation IDs now verify integration at the end of each group. Earlier tasks use local fixtures. Live services, spending and deployment remain separate approvals. Quality and repair checks precede long renders.
 
-For every user-facing task apply the [frontend workflow](../design/README.md) and [record evidence](../design/EVIDENCE.md) within the same task.
+See the [20 frontend tasks](FRONTEND.md) for screen ownership and execution order. For every user-facing task apply the [frontend workflow](../design/README.md) and [record evidence](../design/EVIDENCE.md) within the same task.
 
 ## Director input and compiler
 
@@ -55,12 +55,31 @@ For every user-facing task apply the [frontend workflow](../design/README.md) an
 | [PLAN05](tasks/PLAN05.md) | Validate model-generated plans offline | PLAN04 |
 | [T07](tasks/T07.md) | Review one directed minute | CAM03, PLAN05 |
 
+## Studio foundations and review screens
+
+| Task | Deliverable | Requires |
+| --- | --- | --- |
+| [UI01](tasks/UI01.md) | Brand identity and visual direction | T07 |
+| [UI02](tasks/UI02.md) | Shared design system and controls | UI01 |
+| [UI03](tasks/UI03.md) | Public landing page | UI02 |
+| [UI04](tasks/UI04.md) | Authentication and onboarding | UI03 |
+| [UI05](tasks/UI05.md) | Project dashboard | UI04, T03 |
+| [UI06](tasks/UI06.md) | Project and episode creation wizard | UI05 |
+| [UI08](tasks/UI08.md) | Environment and asset library | UI06, T04 |
+| [UI09](tasks/UI09.md) | Screenplay editor | UI08, PLAN01 |
+| [UI10](tasks/UI10.md) | Storyboard workspace | UI09 |
+| [UI11](tasks/UI11.md) | Movie preview and timeline | UI10 |
+| [UI12](tasks/UI12.md) | AI director controls | UI11, PLAN05 |
+| [UI16](tasks/UI16.md) | Billing and subscriptions | UI05, T02D |
+| [UI17](tasks/UI17.md) | Settings and team management | UI05 |
+
 ## Review and paid job controls
 
 | Task | Deliverable | Requires |
 | --- | --- | --- |
-| [T08](tasks/T08.md) | Expose storyboard and quote review UI | T07 |
+| [T08](tasks/T08.md) | Integrate storyboard review and quote approval | UI12, UI16 |
 | [T09](tasks/T09.md) | Finish paid render pause/resume and repair | T08 |
+| [UI13](tasks/UI13.md) | Render progress and job controls | T09, UI16 |
 
 ## Series continuity
 
@@ -71,6 +90,7 @@ For every user-facing task apply the [frontend workflow](../design/README.md) an
 | [SHOW03](tasks/SHOW03.md) | Separate story facts from character knowledge | SHOW02 |
 | [SHOW04](tasks/SHOW04.md) | Review cast changes and revoked assets | SHOW01 |
 | [T10](tasks/T10.md) | Verify continuity over three episodes | SHOW03, SHOW04 |
+| [UI15](tasks/UI15.md) | Series and episode management | T10, UI13 |
 
 ## Character generation and automatic rigging
 
@@ -89,6 +109,7 @@ For every user-facing task apply the [frontend workflow](../design/README.md) an
 | [RIG08](tasks/RIG08.md) | Retarget motion across body proportions | RIG04 |
 | [RIG09](tasks/RIG09.md) | Check non-human template compatibility | RIG08 |
 | [ART04](tasks/ART04.md) | Approve and publish a reusable character kit | RIG05, RIG06, RIG07, RIG09 |
+| [UI07](tasks/UI07.md) | Reusable character library | ART04, UI15 |
 
 ## Procedural actions and world interactions
 
@@ -118,6 +139,7 @@ For every user-facing task apply the [frontend workflow](../design/README.md) an
 | [EDIT01](tasks/EDIT01.md) | Trace dependencies after an edit | T13A |
 | [EDIT02](tasks/EDIT02.md) | Render replacements under editorial locks | EDIT01 |
 | [T13B](tasks/T13B.md) | Verify selective repair against a full rebuild | EDIT02 |
+| [UI14](tasks/UI14.md) | Scene correction and regeneration | T13B, UI13, UI15 |
 
 ## Assembly and progressive duration tests
 
@@ -138,4 +160,7 @@ For every user-facing task apply the [frontend workflow](../design/README.md) an
 | [COST02](tasks/COST02.md) | Calculate cost per accepted minute | COST01 |
 | [T13C](tasks/T13C.md) | Publish reproducible production economics | COST02 |
 | [T14](tasks/T14.md) | Harden operations and prepare deployment | T13C |
-| [T15](tasks/T15.md) | Run a measured paid beta and set allowances | T14 |
+| [UI18](tasks/UI18.md) | Production admin dashboard | T14, UI02 |
+| [UI19](tasks/UI19.md) | Responsive and accessibility regression review | UI03, UI07, UI14, UI17, UI18 |
+| [UI20](tasks/UI20.md) | End-to-end visual and usability audit | UI19 |
+| [T15](tasks/T15.md) | Run a measured paid beta and set allowances | T14, UI20 |

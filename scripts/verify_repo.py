@@ -16,6 +16,14 @@ if state.get('frontend_workflow')!='docs/design/README.md':errors.append('missin
 guides=['AGENTS.md','CLAUDE.md','apps/saas/frontend/AGENTS.md','docs/START_HERE.md',
         'docs/implementation/ROADMAP.md','docs/testing/STRATEGY.md']
 guides.extend('docs/implementation/tasks/'+i+'.md' for i in ['T08','T09','T14','SHOW04','ART04'])
+frontend='docs/implementation/FRONTEND.md'
+guides.append(frontend)
+ui_tasks=[t for t in tasks if t['id'].startswith('UI')]
+guides.extend(t['file'] for t in ui_tasks)
+for path,expected in [('docs/implementation/ROADMAP.md',tasks),(frontend,ui_tasks)]:
+    rows=re.findall(r'^\| \[([A-Z0-9]+)\]\(tasks/[^)]+\) \| ([^|]+) \| ([^|]+) \|$',(ROOT/path).read_text(),re.M)
+    if rows!=[(t['id'],t['title'],', '.join(t['depends_on']) or 'none') for t in expected]:
+        errors.append('task order, titles or dependencies differ from project state in '+path)
 for name in guides:
     if workflow.resolve() not in [(ROOT/name).parent.joinpath(link).resolve() for link in re.findall(r'\]\(([^)]+)\)',(ROOT/name).read_text())]:errors.append('missing frontend guidance in '+name)
 for f in [ROOT/'README.md',*(ROOT/name for name in guides),*(ROOT/'docs/design').glob('*.md')]:
