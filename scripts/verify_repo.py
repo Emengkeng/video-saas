@@ -10,7 +10,17 @@ for task in tasks:
     if not set(task['depends_on']).issubset(seen):errors.append('unordered dependency '+task['id'])
     if not (ROOT/task['file']).is_file():errors.append('missing task '+task['file'])
     seen.add(task['id'])
-if state['selected_task'] not in seen:errors.append('unknown selected task')
+review=state['quality_review']
+for field in ('evidence','research_plan'):
+    if not (ROOT/review[field]).is_file():errors.append('missing quality document '+field)
+if state['implementation_paused']:
+    if state['selected_task'] is not None:errors.append('paused project cannot select implementation work')
+    if state['stage']!='animation_quality_research':errors.append('unexpected stage during pause')
+    if any(t['status'] in ('ready','in_progress') for t in tasks):errors.append('active task during pause')
+else:
+    if state['selected_task'] not in seen:errors.append('unknown selected task')
+    if review['decision']!='accepted' or not review['approval_record']:errors.append('missing user acceptance and resumption record')
+subprocess.run([sys.executable,ROOT/'scripts/verify_films.py','--hash-only'],check=True)
 workflow=ROOT/'docs/design/README.md'
 if state.get('frontend_workflow')!='docs/design/README.md':errors.append('missing frontend workflow in project state')
 guides=['AGENTS.md','CLAUDE.md','apps/saas/frontend/AGENTS.md','docs/START_HERE.md',
@@ -26,7 +36,7 @@ for path,expected in [('docs/implementation/ROADMAP.md',tasks),(frontend,ui_task
         errors.append('task order, titles or dependencies differ from project state in '+path)
 for name in guides:
     if workflow.resolve() not in [(ROOT/name).parent.joinpath(link).resolve() for link in re.findall(r'\]\(([^)]+)\)',(ROOT/name).read_text())]:errors.append('missing frontend guidance in '+name)
-for f in [ROOT/'README.md',*(ROOT/name for name in guides),*(ROOT/'docs/design').glob('*.md')]:
+for f in [ROOT/'README.md',ROOT/'docs/implementation/HANDOFF.md',*(ROOT/'docs/research/quality').rglob('*.md'),*(ROOT/name for name in guides),*(ROOT/'docs/design').glob('*.md')]:
     for link in re.findall(r'\]\(([^)]+)\)',f.read_text()):
         if '://' in link or link.startswith('#'):continue
         if not (f.parent/link.split('#')[0]).exists():errors.append('broken link '+str(f.relative_to(ROOT))+': '+link)

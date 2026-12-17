@@ -24,3 +24,7 @@ Added the build and audit workflow, reference selection, original desktop and mo
 ## 2026-12-14 — Frontend task breakdown
 
 Added UI01–UI20 with individual prerequisites, scopes and acceptance evidence. T08 integrates quote approval, T09 owns job behavior and UI13 exposes it. UI20 precedes the T15 beta. BEAT01 remains selected. No product screens implemented.
+
+## 2026-12-17 — Pause product work for animation research
+
+The user judged Moonfall below target. Cleared the selected task and deferred BEAT01. A00 remains the only completed assignment. Added the [five original clips and research notes](../research/quality/README.md), isolated source snapshots for the handoff and duel, and [review criteria](../research/quality/PLAN.md). No product code, deployment or billing changes.

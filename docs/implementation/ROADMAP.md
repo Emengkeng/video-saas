@@ -1,5 +1,7 @@
 # Ordered implementation roadmap
 
+**Paused.** These 99 assignments are preserved for later. Follow the [quality research plan](../research/quality/PLAN.md) until the user accepts the result and directs resumption.
+
 Use [project state](../../PROJECT_STATE.json) for the selected ID and evidence. Each row is one assignment. Follow the listed order by default. Dependencies identify the evidence required for that task. They do not authorize running several tasks together.
 
 The original animation IDs now verify integration at the end of each group. Earlier tasks use local fixtures. Live services, spending and deployment remain separate approvals. Quality and repair checks precede long renders.

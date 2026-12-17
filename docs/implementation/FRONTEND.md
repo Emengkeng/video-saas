@@ -1,6 +1,6 @@
 # Frontend implementation plan
 
-The [roadmap](ROADMAP.md) sets the order. IDs identify screens and reviews. Work on one selected task at a time. The first frontend task follows the one-minute T07 pilot. BEAT01 remains the next engineering task at the time of this split.
+The [roadmap](ROADMAP.md) sets the order. IDs identify screens and reviews. Work on one selected task at a time. The first frontend task follows the one-minute T07 pilot. All implementation, including UI01 and BEAT01, is paused for [quality research](../research/quality/PLAN.md).
 
 | Task | Deliverable | Requires |
 | --- | --- | --- |

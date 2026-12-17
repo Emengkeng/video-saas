@@ -1,5 +1,9 @@
 # AI-directed 2D movie studio
 
+**Research only • 17 December 2026.** The latest duel fell well short of the desired animation quality. Product development is paused pending explicit user acceptance and direction to resume. No implementation task is selected.
+
+Watch [Moonfall](docs/research/quality/videos/Moonfall.mp4) and [the lantern handoff](docs/research/quality/videos/Lantern-Handoff.mp4). The [five-video gallery](docs/research/quality/README.md) covers the production methods and limitations. New sessions should start with [the research plan](docs/research/quality/PLAN.md).
+
 Build recurring animated series from reusable characters, actions, sets and voices. The director plans shots and performances. A deterministic runtime evaluates them at frame time. Generative video is optional and outside the core path.
 
 **Working today** — a local 34-second short, nine scene fixtures, reusable characters, timed dialogue, a lantern exchange, camera control, CPU rendering and FFmpeg assembly. The story and direction are authored. Automatic story direction, arbitrary image rigging, SaaS integration and 50-minute production remain unverified.
@@ -19,7 +23,7 @@ Watch `services/animation/outputs/Borrowed-Light.mp4`. See [renderer setup](serv
 
 ## Development
 
-Start at [the handoff](docs/START_HERE.md). Follow [one task](docs/ai/IMPLEMENT_ONE_TASK.md) from [the roadmap](docs/implementation/ROADMAP.md). [Project state](PROJECT_STATE.json) tracks evidence and dependencies.
+Start at [the handoff](docs/START_HERE.md). After resumption, follow [one task](docs/ai/IMPLEMENT_ONE_TASK.md) from [the roadmap](docs/implementation/ROADMAP.md). [Project state](PROJECT_STATE.json) tracks evidence and dependencies.
 
 | Component | Responsibility |
 | --- | --- |

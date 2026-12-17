@@ -1,6 +1,6 @@
 # BEAT01 — Define the versioned beat schema
 
-Status — ready. Requires [A00](A00.md).
+Status — planned and deferred during the [implementation pause](../../research/quality/PLAN.md). Requires [A00](A00.md).
 
 ## Implementation boundary
 

@@ -12,3 +12,7 @@ animation-test:
 	npm --prefix services/animation test
 demo:
 	npm --prefix services/animation run movie
+
+.PHONY: verify-films
+verify-films:
+	python3 scripts/verify_films.py

@@ -1,10 +1,16 @@
 # Working agreement
 
+## Research only • 17 December 2026
+
+Read PROJECT_STATE.json first. While implementation_paused is true, selected_task is null. Keep all roadmap work paused, including BEAT01, SaaS, UI and production engine changes. A generic “continue” or “next task” refers to the [quality investigation](docs/research/quality/PLAN.md). Review [the experiments](docs/research/quality/README.md) and the user's assessment before proposing or running one isolated test. Never claim visual review from metadata alone.
+
+Record the outcome, media, reproducible steps, manual work and remaining defects. Only resume product implementation after the user accepts the visual result and directs resumption. Record that decision in the handoff and project state before selecting an implementation ID. Technical checks alone cannot authorize this change.
+
 ## Required reading order
 
 1. This file.
 2. `docs/START_HERE.md` and `PROJECT_STATE.json`.
-3. `docs/implementation/ROADMAP.md` and the single selected task file.
+3. During the pause, use the research plan above. Otherwise read `docs/implementation/ROADMAP.md` and the single selected task file.
 4. That task's prerequisite specifications and applicable local instructions.
 
 Do not treat this chat, copied source READMEs or archived research as a replacement for current project state.

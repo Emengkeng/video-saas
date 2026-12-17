@@ -1,9 +1,18 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-17",
   "frontend_workflow": "docs/design/README.md",
-  "stage": "local_animation_pilot",
-  "selected_task": "BEAT01",
+  "stage": "animation_quality_research",
+  "selected_task": null,
+  "implementation_paused": true,
+  "quality_review": {
+    "decision": "below_target",
+    "evidence": "docs/research/quality/README.md",
+    "research_plan": "docs/research/quality/PLAN.md",
+    "next_experiment": "Q01",
+    "resume_candidate": "BEAT01",
+    "approval_record": null
+  },
   "product_integration_implemented": false,
   "runtime_baseline_verified": false,
   "paid_generation_verified": false,
@@ -28,7 +37,7 @@
       "depends_on": [
         "A00"
       ],
-      "status": "ready",
+      "status": "planned",
       "file": "docs/implementation/tasks/BEAT01.md"
     },
     {
