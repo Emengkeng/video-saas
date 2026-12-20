@@ -33,6 +33,7 @@ Add a second route with another id, model flux-schnell, credits 8 and quality 60
 | plan | OpenAI gpt-4o-mini, Google gemini-3.5-flash | script | JSON for storyboard submission |
 | image | Google gemini-3.1-flash-image (Nano Banana 2), fal flux-schnell | frame | PNG |
 | video | fal veo-3.1-lite, Runway gen4.5 | requested second | MP4 |
+| lipsync | fal sync-lipsync-v2 | requested second | MP4 |
 | voice | ElevenLabs eleven_multilingual_v2, OpenAI gpt-4o-mini-tts | Unicode code point | MP3 |
 
 Voice routes require a voices map such as `{"voice1":"alloy"}` mapping the approved series voice reference to an authorized provider voice. These aliases are shared across tenants. Only register voices authorized for all customers. Commercial requests require a route marked commercial with a license note and future verifiedUntil. Operators are responsible for verifying terms, consent, attribution and platform disclosure. This field records their assessment. Recheck before publication.
@@ -55,7 +56,7 @@ For a plan use an approved series revision. The planner receives the script, set
 - The server returns ranked routes, reservationCredits and expiresAt. Display the full hold and fallback list before approval. The hold covers the most expensive eligible option among up to eight candidates. Use a fresh key after the ten-minute expiry. A quote alone incurs no charge.
 - POST /{id}/confirm with `{"credits":15}` matching reservationCredits. Repeating confirmation is safe. Insufficient funds return 402. Live holds debit purchasedCredits only. Subscription credits remain untouched.
 - GET /{id} shows status, history, selected route, chargedCredits and releasedCredits. GET /{id}/output downloads a settled artifact if present. A missing file returns 404 and never triggers another provider purchase.
-- Submit reviewed plan JSON directly to POST /api/series/{series}/storyboards with a new key. Review and approve the resulting board before generating media. Generated takes are separate downloads. Use the existing trusted import for assembly. Automated audio alignment and chapter assembly are future work.
+- Submit reviewed plan JSON directly to POST /api/series/{series}/storyboards with a new key. Review and approve the resulting board before generating media. Generated takes remain separate downloads. Use [episode assembly](EPISODES.md) for dialogue batches, lip-sync and chapter exports.
 
 ## Recovery
 

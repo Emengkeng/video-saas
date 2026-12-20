@@ -19,6 +19,7 @@ func (s *Service) generationRoutes(router *mux.Router, auth *middleware.AuthMidd
 	r.Use(auth.RequireAuth, tenant.RequireTenant)
 	r.HandleFunc("/{action:routes}", s.generate).Methods("GET", "POST")
 	r.HandleFunc("/{action:reviews}", s.generate).Methods("GET")
+	r.HandleFunc("/{action:dialogue|reserve}", s.generate).Methods("POST")
 	r.HandleFunc("/{action:quotes}", s.generate).Methods("POST")
 	r.HandleFunc("/{id}", s.generate).Methods("GET")
 	r.HandleFunc("/{id}/{action:output}", s.generate).Methods("GET")
@@ -66,6 +67,13 @@ func (s *Service) generate(w http.ResponseWriter, r *http.Request) {
 				respond(w, 200, saved)
 				return
 			}
+		}
+	case "dialogue", "reserve":
+		var response any
+		response, err = s.dialogue(w, r, action, t.ID, u.ID)
+		if err == nil {
+			respond(w, 200, response)
+			return
 		}
 	case "quotes":
 		var in Request

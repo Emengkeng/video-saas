@@ -63,6 +63,7 @@ async function setup(page: Page, role = 'owner', theme = 'dark') {
         logoMode: 'text',
         primaryColor: '#cc4400',
       });
+    if (path === '/exports') return send([]);
     if (path === '/series') {
       expect(req.headers()['x-tenant-id']).toBe('a');
       if (events.deny) return send({}, 403);

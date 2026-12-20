@@ -57,7 +57,7 @@ func (s *Service) studio(w http.ResponseWriter, r *http.Request) {
 		} else if seriesID := r.URL.Query().Get("series"); seriesID != "" {
 			f["request.series"] = seriesID
 		}
-		cursor, err = g.ops.Find(ctx, f, opts(bson.M{"state": 1, "request.kind": 1, "request.shot": 1, "request.board": 1, "request.series": 1, "charged": 1, "released": 1, "ceiling": 1, "selected.model": 1, "output": 1, "started": 1}))
+		cursor, err = g.ops.Find(ctx, f, opts(bson.M{"state": 1, "request.video": 1, "request.audio": 1, "request.kind": 1, "request.shot": 1, "request.board": 1, "request.series": 1, "charged": 1, "released": 1, "ceiling": 1, "selected.model": 1, "output": 1, "started": 1}).SetLimit(1000))
 		if err != nil || cursor.All(ctx, &takes) != nil {
 			fail()
 			return

@@ -11,14 +11,17 @@
     "P02",
     "P03",
     "P04",
-    "P05"
+    "P05",
+    "P06",
+    "P07"
   ],
-  "selected_task": "P06",
+  "selected_task": "P08",
   "roadmap": "docs/implementation/ROADMAP.md",
   "evidence": "docs/implementation/HANDOFF.md",
   "frontend_workflow": "docs/design/README.md",
   "product_integration_implemented": true,
   "paid_generation_verified": false,
   "deployment_performed": false,
-  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. Quick Create and Studio support storyboard review, quoting, individual takes and downloads."
+  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. Quick Create and Studio support storyboard review, quoting, individual takes and downloads. P06 and P07 cover local engineering and simulated validation. Real pilot, quality, costs and staging rollback remain open.",
+  "longform_evidence": "docs/implementation/LONGFORM.md"
 }

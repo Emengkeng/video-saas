@@ -332,3 +332,8 @@
 .studio .rail button:hover {
   border-color: var(--edge);
 }
+@media (max-width: 600px) {
+  .studio .pair.sources {
+    grid-template-columns: 1fr;
+  }
+}

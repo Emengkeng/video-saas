@@ -118,6 +118,7 @@ func tenantsSchema() CollectionSchema {
 				"required": bson.A{"name", "slug", "createdAt", "updatedAt"},
 				"properties": bson.M{
 					"simulationCredits": bson.M{"bsonType": "long", "minimum": 0},
+					"exportBytes":       bson.M{"bsonType": "long", "minimum": 0},
 					"name": bson.M{
 						"bsonType":  "string",
 						"minLength": 1,

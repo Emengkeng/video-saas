@@ -25,7 +25,12 @@ See the [generation contract](../../contracts/GENERATION.md) and local test evid
 | ID | Deliverable | Evidence required |
 | --- | --- | --- |
 | P05 (complete) | Quick Create and Studio in React/Vite | Review script, revise cast, approve price, follow progress, regenerate one shot and download |
-| P06 (selected) | Automated dialogue production, lip-sync provider, captions and chapter assembly | Review a 10-minute original pilot for continuity, sync, usable footage cost and recovery |
-| P07 | Long-form production | Validate 30 and 60 minutes, multiple episodes, rights, storage quotas, cleanup, access controls and deployment rollback |
+| P06 (engineering complete) | Automated dialogue, lip-sync routing, captions and explicit chapter edits | [Simulation results](LONGFORM.md) and [screens](../design/P06-P07.md) |
+| P07 (engineering complete) | Up to 60 minutes, episode identity, rights checks, export quota, cleanup, access controls, recovery and rollback controls | [Local 10/30/60-minute timing and failure tests](LONGFORM.md) |
+| P08 (selected) | Real provider trials, output quality and cost optimization | Approved ceiling, real invoices and accepted-footage review |
+| P09 | Plans, payments and profitability | Verify LastSaaS billing, refunds, regional payment support, credit pricing and margins including retakes |
+| P10 | Security, infrastructure, monitoring and launch | Staging restore and rollback drill, media isolation, quotas for source media, alerting, abuse prevention and release review |
 
-Run an actual paid pilot only with an approved ceiling. Price the service from measured costs including retakes. Release claims must match reviewed outputs.
+## P08 acceptance
+
+Start with 30 seconds to verify each provider contract. Review voice, acting and lip movement at one minute. Check cross-scene identity at five minutes. Review an original 10-minute story, then 30 and 60 minutes and multiple episodes. Measure retries and cost per usable minute at each stage. Keep commercial distribution and production deployment blocked until rights, operating limits and release evidence have been reviewed. Obtain approval before incurring charges.

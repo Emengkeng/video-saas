@@ -26,4 +26,8 @@ Local tests exercised eight mocked adapters, MongoDB transactions, competing bud
 
 ## P05 · 20 December 2026
 
-[Quick Create and Studio](../../contracts/STUDIO.md) now support creating, reviewing, pricing, tracking and downloading individual takes. [Evidence](../design/P05.md) includes browser screenshots, test coverage, existing frontend failures and unverified accessibility checks. Go tests, production package vet, command build, make verify, frontend build and scoped ESLint passed. No live calls or deployment. P06 is selected. Preserve the distinction between selecting a take for preview and choosing approved assets for chapter assembly.
+[Quick Create and Studio](../../contracts/STUDIO.md) now support creating, reviewing, pricing, tracking and downloading individual takes. [Evidence](../design/P05.md) includes browser screenshots, test coverage, existing frontend failures and unverified accessibility checks. Go tests, production package vet, command build, make verify, frontend build and scoped ESLint passed. No live calls or deployment. P06 followed. Preserve the distinction between selecting a take for preview and choosing approved assets for chapter assembly.
+
+## P06 and P07 · 20 December 2026
+
+Local engineering is complete for [episode exports](../../contracts/EPISODES.md). See [timing and recovery evidence](LONGFORM.md) and [UI review](../design/P06-P07.md). Studio uses the existing billing system for voices and lip-sync. FFmpeg assembly does not trigger provider calls. P08 owns live verification and cost measurement. No external generation, spending, cloud deployment or film publishing occurred.

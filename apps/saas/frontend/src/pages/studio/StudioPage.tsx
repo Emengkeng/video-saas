@@ -1,3 +1,4 @@
+import { Assembly, Exports } from './Assembly';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -104,6 +105,11 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
             shots · {stamp(board.seconds)} · {job.id.slice(-6)}
           </p>
         </div>
+        {job.approved && studio.owner && studio.index.environment !== 'off' && (
+          <Link className="btn" to={'/studio?board=' + job.id + '&cut'}>
+            Assemble episode
+          </Link>
+        )}
         <Link className="btn" to={'/studio?edit=' + job.id}>
           Revise story
         </Link>
@@ -254,6 +260,9 @@ function Library({ studio }: { studio: Studio }) {
           Quick Create
         </Link>
       </div>
+      {studio.owner && studio.index.environment !== 'off' && (
+        <Exports studio={studio} />
+      )}
       {!jobs.length && !series.length && (
         <section className="creation panel">
           <figure>
@@ -440,6 +449,11 @@ function Workspace({
             </Link>
           )}
         </section>
+      ) : params.has('cut') &&
+        job.data?.approved &&
+        studio.owner &&
+        studio.index.environment !== 'off' ? (
+        <Assembly key={board} studio={studio} job={job.data} />
       ) : params.has('board') && job.data?.board ? (
         <Stage
           key={board}

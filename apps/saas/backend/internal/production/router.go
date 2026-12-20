@@ -45,6 +45,7 @@ type deployment struct {
 type modelSpec struct{ Provider, Kind, Unit string }
 
 var catalog = map[string]modelSpec{
+	"sync-lipsync-v2":        {"fal", "lipsync", "second"},
 	"gpt-4o-mini":            {"openai", "plan", "script"},
 	"gemini-3.5-flash":       {"google", "plan", "script"},
 	"gemini-3.1-flash-image": {"google", "image", "frame"},
@@ -86,6 +87,8 @@ type choice struct {
 	ValidUntil time.Time          `json:"verifiedUntil"`
 }
 type Request struct {
+	Video      string `json:"video,omitempty"`
+	Audio      string `json:"audio,omitempty"`
 	Kind       string `json:"kind"`
 	Board      string `json:"board,omitempty"`
 	Shot       int    `json:"shot"`
@@ -98,15 +101,17 @@ type Request struct {
 	Pin        string `json:"pinnedModel,omitempty"`
 }
 type payload struct {
-	Prompt  string
-	Voice   string
-	Seconds int
-	Series  *seriesRevision
+	VideoData string `bson:"-"`
+	AudioData string `bson:"-"`
+	Prompt    string
+	Voice     string
+	Seconds   int
+	Series    *seriesRevision
 }
 
 func units(kind string, p payload) int64 {
 	switch kind {
-	case "video":
+	case "video", "lipsync":
 		return int64(p.Seconds)
 	case "voice":
 		return int64(utf8.RuneCountInString(p.Prompt))
@@ -122,6 +127,9 @@ var noFunds = errors.New("insufficient credits")
 func (s *Service) input(ctx context.Context, tenant primitive.ObjectID, r Request) (payload, error) {
 	var p payload
 	if r.Max < 1 || r.Max > 2000000000 || r.Minimum < 0 || r.Minimum > 100 || (r.Mode != "economy" && r.Mode != "balanced" && r.Mode != "cinematic") {
+		return p, rejected
+	}
+	if r.Kind != "lipsync" && (r.Video != "" || r.Audio != "") {
 		return p, rejected
 	}
 	if r.Kind == "plan" {
@@ -169,6 +177,16 @@ func (s *Service) input(ctx context.Context, tenant primitive.ObjectID, r Reques
 		}
 	}
 	switch r.Kind {
+	case "lipsync":
+		if sh.Speaker == "" {
+			return p, rejected
+		}
+		if _, err := s.source(ctx, tenant, r.Video, r.Board, r.Shot, "video", r.Commercial); err != nil {
+			return p, err
+		}
+		if _, err := s.source(ctx, tenant, r.Audio, r.Board, r.Shot, "voice", r.Commercial); err != nil {
+			return p, err
+		}
 	case "voice":
 		if sh.Speaker == "" || p.Voice == "" || strings.TrimSpace(sh.Line) == "" {
 			return p, rejected

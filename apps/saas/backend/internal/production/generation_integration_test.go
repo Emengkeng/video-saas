@@ -159,6 +159,8 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 	wallet(9990)
 	// A process exits after POST acceptance. Recover the remote ID and only poll.
 	d.ID = "MOVIE"
+	d.Daily = 100
+	d.Monthly = 100
 	d.Model = "gen4.5"
 	d.Credits = 2
 	api(b, routes, encode(d), "", 200)
@@ -180,6 +182,125 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 		t.Fatal("poll failed")
 	}
 	wallet(9982)
+	// A real local chapter from a specifically selected video, dialogue and sync.
+	g.engine = simulator{}
+	videoID := id
+	d.Daily = 1000
+	d.Monthly = 1000
+	d.ID = "DIALOGUE"
+	d.Model = "gpt-4o-mini-tts"
+	d.Credits = 1
+	api(b, routes, encode(d), "", 200)
+	d.ID = "SYNC"
+	d.Model = "sync-lipsync-v2"
+	api(b, routes, encode(d), "", 200)
+	r = Request{Kind: "voice", Board: boardID, Mode: "balanced", Max: 50, Pin: "gpt-4o-mini-tts"}
+	batch := api(a, "generation/dialogue", encode(r), "all-lines", 200)
+	delete(batch, "items")
+	voiceID := batch["ids"].([]any)[0].(string)
+	batch["credits"] = 6
+	api(a, "generation/reserve", encode(batch), "", 409)
+	batch["credits"] = 5
+	for range 2 {
+		api(a, "generation/reserve", encode(batch), "", 200)
+	}
+	wallet(9977)
+	tick()
+	r = Request{Kind: "lipsync", Board: boardID, Mode: "balanced", Max: 5, Audio: voiceID, Video: videoID}
+	syncID := quote("sync", 200)["id"].(string)
+	api(a, "generation/"+syncID+"/confirm", `{"credits":4}`, "", 200)
+	tick()
+	wallet(9973)
+	in := exportRequest{Title: "Rain", Episode: 1, RightsConfirmed: true, Chapters: []chapter{{Board: boardID, Shots: []pick{{Video: videoID, Voice: voiceID, Sync: syncID}}}}}
+	api(b, "exports", encode(in), "x", 404)
+	in.Commercial = true
+	api(a, "exports", encode(in), "rights", 409)
+	in.Commercial = false
+	quota := g.quota
+	g.quota = 1
+	// Use the same instance as the worker to check a restrictive configured cap.
+	if _, e := s.queueFilm(ctx, a, a, "tiny", in); !errors.Is(e, noFunds) {
+		t.Fatal(e)
+	}
+	g.quota = quota
+	t.Setenv("STUDIO_EXPORTS_PAUSED", "true")
+	api(a, "exports", encode(in), "paused", 503)
+	t.Setenv("STUDIO_EXPORTS_PAUSED", "false")
+	job := api(a, "exports", encode(in), "my-cut", 200)
+	exportID := job["id"].(string)
+	if exportID != api(a, "exports", encode(in), "my-cut", 200)["id"] {
+		t.Fatal("duplicate export")
+	}
+	pathExport := "exports/" + exportID
+	api(b, pathExport, "", "", 404)
+	in.Episode = 2
+	api(a, "exports", encode(in), "my-cut", 409)
+	must(t, s.filmTick(ctx, time.Now()))
+	if got := api(a, pathExport, "", "", 200); got["done"] != float64(1) {
+		t.Fatal(got)
+	}
+	t.Setenv("GENERATION_MODE", "off")
+	disabled, e := Open(ctx, g.db, s.client, s.root)
+	must(t, e)
+	if disabled.gen != nil {
+		t.Fatal("generation rollback")
+	}
+	t.Setenv("GENERATION_MODE", "simulate")
+	must(t, os.Remove(s.root+"/"+a.Hex()+"/exports/"+exportID+"/"+part(0)))
+	for range 3 {
+		must(t, restarted.filmTick(ctx, time.Now()))
+	}
+	if got := api(a, pathExport, "", "", 200); got["state"] != "completed" {
+		t.Fatal(got)
+	}
+	oidExport, _ := primitive.ObjectIDFromHex(exportID)
+	var finished film
+	must(t, g.films.FindOne(ctx, bson.M{"_id": oidExport}).Decode(&finished))
+	dir, e := s.filmDir(finished, false)
+	must(t, e)
+	data, e := os.ReadFile(dir + "/captions.srt")
+	must(t, e)
+	if string(data) != "1\n00:00:00,000 --> 00:00:04,000\nlea: Wait.\n\n" {
+		t.Fatal(string(data))
+	}
+	must(t, verifyDuration(ctx, dir+"/movie.mp4", 4))
+	must(t, s.filmTick(ctx, time.Now().Add(8*24*time.Hour)))
+	if _, e = os.Stat(dir); !os.IsNotExist(e) {
+		t.Fatal("cleanup failed")
+	}
+	if e = g.db.Collection("tenants").FindOne(ctx, bson.M{"_id": a, "exportBytes": 0}).Err(); e != nil {
+		t.Fatal("quota release", e)
+	}
+	if api(a, "generation/"+syncID, "", "", 200)["status"] != "settled" {
+		t.Fatal("ledger deleted")
+	}
+	// A second episode reuses the cast revision and a new silent chapter.
+	var second Job
+	must(t, s.jobs.FindOne(ctx, scoped(a, boardID)).Decode(&second))
+	second.ID = primitive.NewObjectID()
+	second.Key = "silent"
+	second.Board.Shots[0].Speaker = ""
+	second.Board.Shots[0].Line = ""
+	_, e = s.jobs.InsertOne(ctx, second)
+	must(t, e)
+	r = Request{Kind: "video", Board: second.ID.Hex(), Mode: "economy", Max: 8}
+	nextVideo := quote("nextVideo", 200)["id"].(string)
+	api(a, "generation/"+nextVideo+"/confirm", `{"credits":8}`, "", 200)
+	tick()
+	in.Chapters = append(in.Chapters, chapter{Board: second.ID.Hex(), Shots: []pick{{Video: videoID}}})
+	api(a, "exports", encode(in), "wrong-source", 409)
+	in.Chapters[1].Shots[0].Video = nextVideo
+	two := api(a, "exports", encode(in), "episode-two", 200)
+	if two["count"] != float64(2) || two["seconds"] != float64(8) {
+		t.Fatal(two)
+	}
+	for range 3 {
+		must(t, s.filmTick(ctx, time.Now()))
+	}
+	if api(a, "exports/"+two["id"].(string), "", "", 200)["state"] != "completed" {
+		t.Fatal("chapter join")
+	}
+	must(t, s.filmTick(ctx, time.Now().Add(8*24*time.Hour)))
 	// A process exits after acquiring the lease without recording a response.
 	r = Request{Kind: "plan", Series: seriesID, Script: "Night.", Max: 2, Mode: "balanced"}
 	id = quote("crash", 200)["id"].(string)
@@ -193,7 +314,7 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 		t.Fatal("resubmitted after crash")
 	}
 	api(b, "generation/"+id+"/reconcile", `{"tenantId":"`+a.Hex()+`","decision":"charged","evidence":"test receipt"}`, "", 200)
-	wallet(9980)
+	wallet(9963)
 	if os.Getenv("STUDIO_BROWSER_TEST") == "1" {
 		d.ID = "STUDIO"
 		d.Model = "flux-schnell"
@@ -203,7 +324,7 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 		api(b, routes, encode(d), "", 200)
 	}
 	index := api(a, "series", "", "", 200)
-	if index["available"] != float64(9980) || len(index["takes"].([]any)) < 4 || len(index["series"].([]any)) == 0 || len(index["jobs"].([]any)) == 0 {
+	if index["available"] != float64(9963) || len(index["takes"].([]any)) < 4 || len(index["series"].([]any)) == 0 || len(index["jobs"].([]any)) == 0 {
 		t.Fatal("missing studio history")
 	}
 	foreign := api(b, "series", "", "", 200)

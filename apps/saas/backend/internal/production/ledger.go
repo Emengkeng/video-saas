@@ -61,6 +61,8 @@ func (o *operation) log(event string, credits int64, note string) {
 }
 
 type generation struct {
+	films                   *mongo.Collection
+	quota                   int64
 	env                     string
 	db                      *mongo.Database
 	ops, providers, budgets *mongo.Collection
@@ -109,7 +111,10 @@ func openGeneration(ctx context.Context, db *mongo.Database) (*generation, error
 		return nil, err
 	}
 	_, err = g.providers.Indexes().CreateOne(ctx, mongo.IndexModel{Keys: bson.D{{Key: "environment", Value: 1}, {Key: "id", Value: 1}}, Options: options.Index().SetUnique(true)})
-	return g, err
+	if err != nil {
+		return nil, err
+	}
+	return g, g.openExports(ctx)
 }
 func (g *generation) quote(ctx context.Context, s *Service, t, u primitive.ObjectID, key string, r Request) (operation, error) {
 	var o operation

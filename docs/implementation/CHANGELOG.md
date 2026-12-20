@@ -23,3 +23,7 @@ Added managed generation with eight model adapters, route controls, private outp
 ## 2026-12-20 · P05
 
 Added the Studio workspace index, Quick Create, storyboard review, per-shot generation approvals, private previews, downloads and browser coverage. Added a browser option to the isolated production lifecycle test.
+
+## 2026-12-20 · P06 and P07
+
+Added combined dialogue holds, a fal lip-sync adapter, explicit shot selection, resumable multi-chapter assembly, SRT downloads, export capacity reservations, cleanup and rollback controls. Added opt-in long-duration checks. Expanded the roadmap through launch and separated live pilot acceptance from simulation.

@@ -27,6 +27,8 @@ func TestProviderContracts(t *testing.T) {
 	for model, spec := range catalog {
 		t.Run(model, func(t *testing.T) {
 			o := operation{Request: Request{Kind: spec.Kind}, Selected: &choice{ID: "TEST", Model: model, Provider: spec.Provider}, Input: in, AccountVoice: "alloy"}
+			o.Input.VideoData = "Hello"
+			o.Input.AudioData = "voice"
 			posts := 0
 			transport := mockHTTP(func(r *http.Request) *http.Response {
 				if r.URL.Host == "v3.fal.media" || r.URL.Host == "cdn.runwayml.com" {
@@ -51,6 +53,9 @@ func TestProviderContracts(t *testing.T) {
 					return reply(200, `{"video":{"url":"https://v3.fal.media/file"},"images":[{"url":"https://v3.fal.media/file"}]}`)
 				}
 				posts++
+				if spec.Kind == "lipsync" && r.URL.Path != "/fal-ai/sync-lipsync/v2" {
+					t.Fatal(r.URL)
+				}
 				raw, _ := io.ReadAll(r.Body)
 				if !json.Valid(raw) || strings.Contains(string(raw), "private") || !strings.Contains(string(raw), "Hello") {
 					t.Fatal(string(raw))

@@ -25,6 +25,7 @@ var keyPattern = regexp.MustCompile("^[A-Za-z0-9_-]{1,128}$")
 func (s *Service) Routes(router *mux.Router, auth *middleware.AuthMiddleware, tenant *middleware.TenantMiddleware) {
 	if s.gen != nil {
 		s.generationRoutes(router, auth, tenant)
+		s.exportRoutes(router, auth, tenant)
 	}
 	series := router.PathPrefix("/series").Subrouter()
 	series.Use(auth.RequireAuth, tenant.RequireTenant)

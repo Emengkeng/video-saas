@@ -11,3 +11,12 @@ For directed jobs, run all [three stage workers](docs/architecture/ENGINES.md) a
 P03 adds seriesRevisions and updates the productionJobs validator on opt-in startup. Run the [storyboard worker](contracts/STORYBOARDS.md) for planning. Keep OPENAI_PLANNING_TENANT, ALLOW_PAID_TAKE and provider keys unset for local development. Before downgrading, stop new submissions and drain storyboard jobs. Previous validators cannot process those records.
 
 P04 adds [managed generation](contracts/GENERATION.md). Leave GENERATION_MODE off or use simulate with a replica set. The Go service creates three generation collections on opt-in startup. It owns the wallet and dispatcher. Remove legacy provider keys from the storyboard worker. Drain active jobs and reconcile holds before rollback. Preserve operation and budget records even if media is removed.
+
+## P06 and P07 rollback
+
+The new studioExports collection, tenant exportBytes counter and generation model entry are additive. Use an isolated replica set, FFmpeg and a private filesystem shared by the Go replicas. STUDIO_EXPORT_BYTES limits reserved export capacity per tenant. Budget original media and backups separately. Run the server with restricted filesystem access, disk limits and a sandboxed media toolchain before staging.
+
+1. Set STUDIO_EXPORTS_PAUSED=true on every instance. Drain export work while existing downloads remain available. Disable new live routes, finish polling and reconcile outstanding holds. Record export counts, tenant capacity and credit balances.
+2. Snapshot MongoDB and the media volume together. Stop dispatchers. Revert the UI and API as a pair to P05 with GENERATION_MODE=off. Keep the new records and files intact. Do not requeue paid requests through legacy paths.
+3. Restore the matching code, credentials and environment to resume. Check outstanding operation IDs, permissions, quota counters and file availability before removing the pause. Cleanup runs only for the active environment. Check expired exports after a prolonged shutdown.
+4. The disposable test covers feature shutdown and recovery. A real staging backup restore and deployment rollback rehearsal remain required before launch.

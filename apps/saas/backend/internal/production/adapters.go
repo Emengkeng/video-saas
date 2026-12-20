@@ -29,6 +29,12 @@ func newExecutor(env string) executor {
 func (simulator) Execute(ctx context.Context, o operation) outcome {
 	var buf bytes.Buffer
 	switch o.Request.Kind {
+	case "lipsync":
+		data, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(o.Input.VideoData, "data:video/mp4;base64,"))
+		if err != nil {
+			return outcome{declined: true}
+		}
+		return media("video", data)
 	case "plan":
 		b, _ := json.Marshal(StoryInput{Provider: "manual", Script: o.Input.Prompt, Shots: []Shot{{Setting: o.Input.Series.Settings[0].ID, Cast: []string{}, Action: "Simulation establishing shot", Framing: "wide", Seconds: 4}}})
 		return outcome{data: b}
@@ -115,7 +121,7 @@ func checkedPlan(in payload, b []byte) []byte {
 }
 func media(kind string, b []byte) outcome {
 	switch kind {
-	case "video":
+	case "video", "lipsync":
 		if len(b) > 12 && string(b[4:8]) == "ftyp" {
 			return outcome{data: b}
 		}
@@ -184,7 +190,10 @@ func (p providers) Execute(ctx context.Context, o operation) (out outcome) {
 	case "fal":
 		h.Set("Authorization", "Key "+key)
 		endpoint = "https://queue.fal.run/fal-ai/"
-		if kind == "image" {
+		if kind == "lipsync" {
+			endpoint += "sync-lipsync"
+			body = obj{"video_url": in.VideoData, "audio_url": in.AudioData, "sync_mode": "silence", "model": "lipsync-2"}
+		} else if kind == "image" {
 			endpoint += "flux"
 			body = obj{"prompt": in.Prompt, "image_size": "landscape_16_9", "num_images": 1, "output_format": "png"}
 		} else {
@@ -194,7 +203,9 @@ func (p providers) Execute(ctx context.Context, o operation) (out outcome) {
 		if o.Remote != "" {
 			return p.poll(ctx, o, endpoint+"/requests/"+o.Remote, h)
 		}
-		if kind == "image" {
+		if kind == "lipsync" {
+			endpoint += "/v2"
+		} else if kind == "image" {
 			endpoint += "/schnell"
 		} else {
 			endpoint += "/lite"

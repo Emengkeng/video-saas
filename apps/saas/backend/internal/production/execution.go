@@ -72,7 +72,13 @@ func (s *Service) generationTick(ctx context.Context, now time.Time) error {
 	}
 	call, cancel := context.WithTimeout(ctx, 3*time.Minute)
 	defer cancel()
-	result := g.engine.Execute(call, o)
+	var result outcome
+	if o.Request.Kind == "lipsync" && o.Remote == "" {
+		if err := s.syncInputs(call, &o); err != nil {
+			return g.complete(ctx, o, outcome{declined: true}, "")
+		}
+	}
+	result = g.engine.Execute(call, o)
 	name := ""
 	if len(result.data) > 0 {
 		name = s.saveResult(o, result.data)
@@ -111,7 +117,7 @@ func (g *generation) complete(ctx context.Context, claimed operation, result out
 	return err
 }
 
-var outputNames = map[string]string{"plan": "plan.json", "image": "image.png", "video": "clip.mp4", "voice": "speech.mp3"}
+var outputNames = map[string]string{"lipsync": "synced.mp4", "plan": "plan.json", "image": "image.png", "video": "clip.mp4", "voice": "speech.mp3"}
 
 func (s *Service) saveResult(o operation, b []byte) string {
 	dir, err := directory(s.root, true, o.Tenant.Hex(), o.ID.Hex())

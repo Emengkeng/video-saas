@@ -268,7 +268,7 @@ func TestProductionLifecycle(t *testing.T) {
 		go func() { defer close(done); service.Run(runCtx) }()
 		cmd := exec.CommandContext(ctx, "npx", "--no-install", "playwright", "test", "e2e/studio-flow.spec.ts", "--workers=1", "--retries=0")
 		cmd.Dir = "../../../frontend"
-		cmd.Env = append(os.Environ(), "CI=1", "VITE_API_URL="+server.URL, "TEST_STUDIO_TOKEN="+token, "TEST_STUDIO_TENANT="+a.Hex())
+		cmd.Env = append(os.Environ(), "CI=1", "VITE_API_URL="+server.URL, "TEST_STUDIO_TOKEN="+token, "TEST_STUDIO_TENANT="+a.Hex(), "TEST_STUDIO_BOARD="+first)
 		output, runErr := cmd.CombinedOutput()
 		stop()
 		<-done

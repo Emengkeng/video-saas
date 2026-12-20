@@ -202,6 +202,9 @@ func (s *Service) Run(ctx context.Context) {
 	if s.gen != nil {
 		done := make(chan struct{})
 		go func() { defer close(done); s.generationLoop(ctx) }()
+		filmsDone := make(chan struct{})
+		go func() { defer close(filmsDone); s.filmLoop(ctx) }()
+		defer func() { <-filmsDone }()
 		defer func() { <-done }()
 	}
 	for ctx.Err() == nil {

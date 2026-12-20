@@ -6,6 +6,8 @@ A studio for recurring drama series and 10–60 minute films. Go coordinates pro
 
 Open [Quick Create and Studio](contracts/STUDIO.md) from the dashboard. See the [desktop and phone screenshots](docs/design/P05.md).
 
+[Assemble episodes](contracts/EPISODES.md) with selected takes. View the [editor screenshots](docs/design/P06-P07.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. P08 covers real production quality and costs.
+
 ## Run the local pipeline
 
 Use Linux, Go 1.25.5+, Node 24, npm, Redis 7 with redis-cli, FFmpeg with libx264 and AAC, ffprobe, Python 3.10+, Bash, Make and GNU timeout.
@@ -49,4 +51,4 @@ Keep inputs immutable. Give each edit a new job ID. The CLI is for trusted local
 
 ## Run a directed cut with ViMax, AIDrama and Toonflow
 
-Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. The provider adapters cover planning, images, motion and speech. Automated dialogue assembly and facial lip sync are pending.
+Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. The provider adapters cover planning, images, motion and speech. [Episode assembly](contracts/EPISODES.md) supports batch dialogue, optional lip-sync and subtitled exports with separate SRT files.

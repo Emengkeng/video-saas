@@ -32,7 +32,14 @@ export type Board = {
 export type Take = {
   _id: string;
   state: string;
-  request: { kind: string; shot: number; series?: string; board?: string };
+  request: {
+    video?: string;
+    audio?: string;
+    kind: string;
+    shot: number;
+    series?: string;
+    board?: string;
+  };
   selected?: { model: string };
   charged: number;
   released: number;
@@ -79,6 +86,8 @@ export function message(e: unknown) {
   switch (e.response?.status) {
     case 400:
       return 'Check the references and text lengths. Each shot field allows up to 2,000 UTF-8 bytes.';
+    case 507:
+      return 'Export storage is full. Delete an old export or wait for cleanup.';
     case 402:
       return 'Insufficient credits. Check your balance before trying again.';
     case 403:
@@ -96,6 +105,7 @@ export function message(e: unknown) {
 export function client(tenant: string) {
   const headers = { 'X-Tenant-ID': tenant };
   return {
+    remove: (path: string) => api.delete(path, { headers }),
     get: <T>(path: string, signal?: AbortSignal) =>
       api.get<T>(path, { headers, signal }).then((r) => r.data),
     post: <T>(path: string, data: unknown, key?: string) =>
