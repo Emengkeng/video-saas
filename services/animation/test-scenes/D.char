@@ -1,8 +1,0 @@
-film "Rehearsal" 14s
-stage width=1280 ground=600 scale=60
-actor Tess = skin tess at 485
-actor Kai = skin kai at 760 facing left
-0.4 Tess: punchblock(with=Kai)
-+0 Kai: stepback()
-6.9 Tess: punchfall(with=Kai)
-+0.5 Kai: getup()

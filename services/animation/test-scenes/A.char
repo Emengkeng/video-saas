@@ -1,8 +1,0 @@
-film "Rest" 22s
-stage width=1500 ground=600 scale=60
-actor Tess = skin tess at 0
-prop chair at 590
-0 cam: cut(to=710)
-0 Tess: sit(on=chair)
-+1 Tess: standup()
-+0 Tess: walk(to=1390)

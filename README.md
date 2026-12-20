@@ -1,37 +1,44 @@
-# AI-directed 2D movie studio
+# Video SaaS
 
-**Research only • 17 December 2026.** The latest duel fell well short of the desired animation quality. Product development is paused pending explicit user acceptance and direction to resume. No implementation task is selected.
+A studio for recurring drama series and 10–60 minute films. Go coordinates production through Redis Streams. The first working feature joins local MP4 shots into a chapter using a TypeScript worker adapted from Toonflow and FFmpeg.
 
-Watch [Moonfall](docs/research/quality/videos/Moonfall.mp4) and [the lantern handoff](docs/research/quality/videos/Lantern-Handoff.mp4). The [five-video gallery](docs/research/quality/README.md) covers the production methods and limitations. New sessions should start with [the research plan](docs/research/quality/PLAN.md).
+**Current status** — local assembly and recovery work. The studio UI, customer billing and AI generation are still separate from the worker. Long-form continuity, publishing rights and cost per usable minute remain open.
 
-Build recurring animated series from reusable characters, actions, sets and voices. The director plans shots and performances. A deterministic runtime evaluates them at frame time. Generative video is optional and outside the core path.
+## Run the local pipeline
 
-**Working today** — a local 34-second short, nine scene fixtures, reusable characters, timed dialogue, a lantern exchange, camera control, CPU rendering and FFmpeg assembly. The story and direction are authored. Automatic story direction, arbitrary image rigging, SaaS integration and 50-minute production remain unverified.
+Use Linux, Go 1.25.5+, Node 24, npm, Redis 7 with redis-cli, FFmpeg with libx264 and AAC, ffprobe, Python 3, Bash, Make and GNU timeout.
 
-## Render Borrowed Light
-
-Use Linux, Node 24, Python 3.12, Bash and FFmpeg with Flite, libx264, AAC and ffprobe. No model keys or database needed.
-
-~~~sh
+```sh
+make install
 make verify
-make animation-install
-make animation-test
-make demo
-~~~
+make smoke
+```
 
-Watch `services/animation/outputs/Borrowed-Light.mp4`. See [renderer setup](services/animation/README.md) for story editing, voice regeneration and benchmarks. Use only trusted local fixtures.
+The smoke test uses a private temporary Redis server, two generated clips and no API keys. It simulates an abandoned job, checks duplicate requests and verifies that a different tenant cannot reuse the first tenant's input.
 
-## Development
+## Assemble your own clips
 
-Start at [the handoff](docs/START_HERE.md). After resumption, follow [one task](docs/ai/IMPLEMENT_ONE_TASK.md) from [the roadmap](docs/implementation/ROADMAP.md). [Project state](PROJECT_STATE.json) tracks evidence and dependencies.
+Use a dedicated local Redis instance on 127.0.0.1:6379. From the repo root, start the worker in one terminal.
 
-| Component | Responsibility |
-| --- | --- |
-| apps/saas | Adopted LastSaaS Go, React/Vite and MongoDB application. Account and billing foundation |
-| services/animation | Pinned CharAI runtime, demo compiler, local speech and rendering |
-| services/production-worker | Private worker design. No live queue consumer yet |
-| contracts | Versioned draft worker messages |
-| docs/research | Source snapshots, performance evidence and action design |
-| archive/vimax | Historical source only. No runtime dependency or required provider account |
+```sh
+MEDIA_ROOT="$PWD/runtime" node services/toonflow/worker.ts
+```
 
-[Architecture](docs/architecture/SYSTEM.md) · [Tests](docs/testing/STRATEGY.md) · [Attribution](THIRD_PARTY_NOTICES.md) · [Deployment status](deploy.md)
+In another terminal, copy trusted clips into a fresh job directory and submit the clip count.
+
+```sh
+mkdir -p runtime/studio/episode01
+cp /path/to/first.mp4 runtime/studio/episode01/0.mp4
+cp /path/to/second.mp4 runtime/studio/episode01/1.mp4
+(cd services/orchestrator && go run . studio episode01 2)
+ffprobe runtime/studio/episode01/movie.mp4
+```
+
+Keep inputs immutable. Give each edit a new job ID. The CLI is for trusted local operators. Never expose it to customers.
+
+## Project map
+
+- [Start here](docs/START_HERE.md) · [Roadmap](docs/implementation/ROADMAP.md) · [Handoff](docs/implementation/HANDOFF.md)
+- [Architecture](docs/architecture/SYSTEM.md) · [Redis messages](contracts/README.md) · [Operations](deploy.md)
+- [LastSaaS application](apps/saas) · [Go submitter](services/orchestrator) · [Toonflow worker](services/toonflow)
+- [Third-party notices](THIRD_PARTY_NOTICES.md) · [Previous research and films](https://github.com/Emengkeng/video-saas/tree/bc23870425b9140ff8bf2a01d7872d72efd0469b/docs/research/quality)

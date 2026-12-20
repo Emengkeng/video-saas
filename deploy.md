@@ -1,11 +1,7 @@
-# Deployment status
+# Local operation only
 
-No deployment configuration for the combined product exists yet, and no deployment is authorized by repository setup.
+Follow the [root setup](README.md). Use standalone Redis 7 on loopback with a dedicated data directory and no other tenants. The CLI reads REDIS_ADDR (host:port) and the worker reads REDIS_URL. Both default to loopback port 6379. MEDIA_ROOT defaults to runtime relative to the worker process. Use an absolute path on one filesystem supporting hard links. Only operators may write trusted clips there. Never expose Redis or the worker publicly.
 
-The adopted `apps/saas/Dockerfile` describes the original application only. Its build context is apps/saas, and it expects a local backend/config/prod.yaml that is not tracked. It does not start the Node animation worker, MongoDB, Redis or private object storage. The inherited Fly files are examples, not a configured destination. Never deploy them blindly.
+A stopped worker can be restarted with the same Redis and media root. Pending entries become reclaimable after 60 seconds. A terminal failure needs a new job ID after correcting the inputs. Do not run FLUSHDB. The smoke script creates and removes its own temporary instance.
 
-The old LastSaaS CLAUDE.md referred to Dockerfile.saas and a two-backend Caddy/supervisord architecture; those files are not present in this adopted snapshot. This project instead plans product handlers inside the existing LastSaaS Go server and a private Node/FFmpeg render worker. Do not invent a second account/billing backend to satisfy obsolete instructions.
-
-T00 establishes local setup and test mode. T14 creates an explicit combined deployment package after the integration and recovery gates pass. Separate app, queue consumer and isolated render workers; use a MongoDB replica set, Redis persistence for Asynq, private S3-compatible storage, secret injection, backups and per-provider budget/quota caps. Production topology and actual prices must be verified at that task.
-
-Before any deployment, document exact services, build contexts, health checks, migration/rollback plan, backup restore proof, private network boundaries and environment variables. Obtain the user's deployment instruction for the concrete target; do not auto-publish this scaffold.
+Production is pending. Before rollout implement P02, restrict worker permissions, sandbox media decoding, configure authenticated encrypted Redis with persistence and no eviction, bound retention and CPU/disk usage, reconcile stale jobs and balances, test backups and replace local paths with authorized object storage. No cloud deployment or paid accounts are required for the local checks.

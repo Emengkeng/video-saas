@@ -1,4 +1,0 @@
-CharSets.studio={name:'studio',width:1500,height:720,ground:600,actorScale:60,camera:{x:710},anchors:{},palette:{},layers:[{depth:1,draw({t}){
- const open=Math.min(1,Math.max(0,(t-2.8)/.8))
- return '<rect width="1500" height="720" fill="#f4debc"/><path d="M0 460H1500V600H0Z" fill="#b1cbc0"/><path d="M0 600H1500V720H0Z" fill="#bc7752"/><path d="M0 575H1500" stroke="#385857" stroke-width="12"/><rect x="940" y="154" width="240" height="210" rx="8" fill="#95ccdc" stroke="#fff4d5" stroke-width="18"/><circle cx="1090" cy="225" r="38" fill="#ffe09e"/><path d="M1060 154V364M940 260H1180" stroke="#fff4d5" stroke-width="10"/><rect x="360" y="260" width="195" height="340" fill="#384862"/><g transform="translate(555 260) scale('+(1-.95*open)+' 1)"><rect x="-195" width="195" height="340" fill="#407a7b"/><circle cx="-170" cy="218" r="9" fill="#fab65b"/></g><path d="M845 515H1030V530H845ZM856 530H870V600H856ZM1004 530H1018V600H1004Z" fill="#683f37"/>'
-}}]}

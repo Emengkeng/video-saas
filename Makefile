@@ -1,18 +1,12 @@
-.PHONY: verify package
+.PHONY: install verify smoke
+install:
+	cd services/orchestrator && go mod download
+	npm --prefix services/toonflow ci --ignore-scripts --no-audit --no-fund
+
 verify:
 	python3 scripts/verify_repo.py
-	python3 scripts/check_contracts.py
-package: verify
-	python3 scripts/package_repo.py
+	cd services/orchestrator && go test ./... && go vet ./...
+	npm --prefix services/toonflow test
 
-.PHONY: animation-install animation-test demo
-animation-install:
-	npm --prefix services/animation ci --no-audit --no-fund
-animation-test:
-	npm --prefix services/animation test
-demo:
-	npm --prefix services/animation run movie
-
-.PHONY: verify-films
-verify-films:
-	python3 scripts/verify_films.py
+smoke:
+	bash scripts/smoke.sh

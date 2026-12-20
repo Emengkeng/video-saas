@@ -1,15 +1,7 @@
 # Start here
 
-Read [project state](../PROJECT_STATE.json), [current handoff](implementation/HANDOFF.md), [roadmap](implementation/ROADMAP.md) and the [quality plan](research/quality/PLAN.md) before edits.
+Read [project state](../PROJECT_STATE.json), [handoff](implementation/HANDOFF.md), [roadmap](implementation/ROADMAP.md) and [architecture](architecture/SYSTEM.md). Run the [local checks](../README.md). P02 is the next implementation task.
 
-The project now creates episodic 2D animation. Use [the local renderer](../services/animation/README.md) to reproduce the pilot. **Implementation is paused.** Review the [five experiments](research/quality/README.md). BEAT01 is deferred. See the current selection in PROJECT_STATE.json when returning later. Keep the existing application and MongoDB as business truth. Historical ViMax code and v1 drafts are reference only.
+The product supports two planned experiences. Quick Create guides a creator through a story, cast, style, budget approval and export. Studio exposes the same project as scenes with editable shots, voices, alternate takes and a visible price for each regeneration. A series shares versioned character and setting references. Revisions preserve previously approved episodes.
 
-- [Frontend task breakdown](implementation/FRONTEND.md)
-- [Frontend workflow](design/README.md), [visual references](design/REFERENCES.md) and [review evidence](design/EVIDENCE.md) for every UI change
-- [Product](product/PRODUCT.md) and [architecture](architecture/SYSTEM.md)
-- [Source map](implementation/CODE_MAP.md) and [baseline gaps](audits/BASELINE.md)
-- [Animation research](research/README.md) and [worker contract](../contracts/README.md)
-- [Series](specifications/SERIES.md), [jobs](specifications/JOBS.md), [assets](specifications/ASSETS.md) and [credits](specifications/CREDITS.md)
-- [Acceptance cases](testing/EDGE_CASES.md) and [one-task prompt](ai/IMPLEMENT_ONE_TASK.md)
-
-Do not infer that the original SaaS is integrated or that a paid provider, automated director, deployment or 50-minute movie has passed verification.
+Keep the [frontend workflow](design/README.md), [reference board](design/REFERENCES.md) and [evidence template](design/EVIDENCE.md). The [original LastSaaS notes](reference/LastSaaS-original-CLAUDE.md) are historical context. Use the root [deployment notes](../deploy.md) for this project.

@@ -1,12 +1,23 @@
-# Production design
+# Production architecture
 
-The current local path compiles authored scenes, evaluates CharAI poses into SVG, rasterizes on CPU using Sharp and streams frames to FFmpeg. A master PCM track and Rhubarb cues align dialogue. The application below is planned.
+## Implemented locally
 
-1. React/Vite submits an episode brief through the existing tenant-scoped Go application. Resolve the show version, allowed actions, voice consent, budget and approved assets in MongoDB.
-2. A director proposes high-level typed beats. Validate a closed schema and capability list. Reject unknown actors, executable code, free-form paths and unsupported contact. Lock speech takes before final timing. Convert scene clocks to integer sample ticks.
-3. Compile state transitions in narrative order. Freeze entry and exit snapshots, including ownership, wardrobe, positions and environment changes. Plans and approvals are immutable. A changed exit state invalidates dependants until state and timing converge.
-4. Reuse existing credit and job specifications. Reserve against approved quotes, write an outbox in the same transaction, enqueue opaque references through Redis/Asynq. Use attempt leases and fencing. Local rendering runs directly from running to validating. Optional external providers require durable receipts and reconciliation.
-5. A private worker stages pinned assets, starts a bounded Node process per isolated workspace and streams to FFmpeg. No arbitrary user JavaScript. Schedule independent shots in parallel after planning. Cache by tenant, inputs, renderer, asset hashes, cues, state, seed, frame rate and resolution. Validate bytes, frame count and duration before committing.
-6. Compose in edit order, mix audio once, track progress by validated frames and publish private signed downloads. Redo only changed shots and transition handles. Meter authorized output once and measure total worker cost including retries.
+The Go CLI writes immutable assembly requests to a Redis stream. A private Node 24 worker runs a small TypeScript adaptation of Toonflow's timeline code. It probes numbered files, sizes frames to the first clip, converts to 24 fps, pads missing audio with silence and renders an H.264/AAC MP4. Redis holds local request and result keys. The [message contract](../../contracts/README.md) specifies retry behavior.
 
-Start with CPU workers. Scale by queue work and tenant caps. Add GPU capacity only after measured benefit. Keep one animation runtime per production. The original business database remains MongoDB to avoid dual ownership and unnecessary migration.
+Only the timeline subset runs here. The complete Bun editor, AI agent and provider services are absent. The supplied LastSaaS Go server and React/Vite frontend remain unchanged. There is no customer endpoint or tenant authentication in the local CLI.
+
+## Target application
+
+1. The authenticated Go API verifies project membership, resolves immutable scene assets, quotes integer credits and stores the job and outbox entry in one MongoDB transaction. Keep LastSaaS and MongoDB to avoid an unrelated database migration.
+2. An outbox relay publishes a job reference. Separate consumer groups by capability. Use Redis Streams for durable handoff with redelivery and use HTTP for short control requests. Pub/Sub can carry disposable UI hints. The UI reloads state from Go after reconnect.
+3. Private adapters fetch authorized inputs. Use versioned object storage in production and local scratch per attempt. Keep raw video, secrets and prompts out of queues. No worker needs public inbound access.
+4. Go records results and schedules dependencies. Bound concurrency by provider and tenant. Persist the provider operation ID before polling. Reconcile uncertain submissions before trying another provider. A retry cannot authorize a second customer charge.
+5. Render chapters independently, then assemble approved chapters. Cache by content digest, model, voice, settings and asset revisions. Invalidate dependent shots when inputs change. Preserve approved takes and allow individual retakes.
+
+## Engine boundaries
+
+Start with Toonflow for storyboard planning and media operations. Add one supported provider behind an adapter. Use ViMax only if a measured directing gap warrants a Python worker. Consider AIDrama for a specific missing lip-sync feature. Avoid a second billing system or shared engine database. No model weights are bundled. Review model terms for worldwide output distribution before use.
+
+## Release evidence
+
+Measure generation time, rejected takes, API cost per usable minute, audio drift and completion after interruption. Human review covers voice, acting, framing and continuity across scene cuts. Export duration alone cannot establish production quality.

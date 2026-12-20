@@ -3,13 +3,17 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  scaffold:
-    runs-on: ubuntu-latest
+  production-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-go@v5
         with:
-          python-version: '3.12'
-      - run: python3 scripts/verify_repo.py
-      - run: python3 scripts/check_contracts.py
-# Runtime CI is a T00 deliverable. This workflow makes no payment/provider calls and deploys nothing.
+          go-version-file: services/orchestrator/go.mod
+          cache-dependency-path: services/orchestrator/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg redis-server redis-tools
+      - run: make install verify smoke

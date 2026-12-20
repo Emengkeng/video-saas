@@ -8,7 +8,7 @@ Respect the user’s brief and the selected task. Record a requested stylistic e
 
 ## Build a screen
 
-1. **Write the brief first.** Name the role, entry point, user goal, next action, exit and one observable definition of quality. For T08, a returning director can find the lantern handoff and check the episode cost without losing the selected scene.
+1. **Write the brief first.** Name the role, entry point, user goal, next action, exit and one observable definition of quality. For example, a returning director can find a saved shot and check the episode cost without losing the selected scene.
 2. **Map the journey.** Sketch the shortest path from entry to confirmation and recovery. Write actual labels and realistic content before choosing components. Give each region one purpose. Identify the server record behind every amount, status and permission. Remove duplicate decisions.
 3. **Choose evidence.** Read the [reference board](REFERENCES.md). Prefer supplied references for the requested surface. Otherwise select the closest entry and document one pattern to borrow and one to omit. For a genuinely new surface, compare three distinct layouts in a short sketch or table and choose the strongest against the brief. Reuse settled choices for small changes.
 4. **Sketch both widths.** Decide what receives attention first, what collapses, and how a user returns. Include the most consequential failure state. Capture the existing screen before modifying it. Use a written layout delta for a small fix.
