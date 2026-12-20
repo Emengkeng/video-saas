@@ -4,6 +4,8 @@ A studio for recurring drama series and 10–60 minute films. Go coordinates pro
 
 **Current status** — the [authenticated production API](contracts/PRODUCTIONS.md) accepts approved revisions, tracks assembly in MongoDB and serves completed films to current tenant members. [Series and storyboard planning](contracts/STORYBOARDS.md) supports manual edits and [managed generation](contracts/GENERATION.md) with quotes, caps and credit settlement. Live calls are off by default. Long-form continuity, publishing rights and cost per usable minute remain open.
 
+Open [Quick Create and Studio](contracts/STUDIO.md) from the dashboard. See the [desktop and phone screenshots](docs/design/P05.md).
+
 ## Run the local pipeline
 
 Use Linux, Go 1.25.5+, Node 24, npm, Redis 7 with redis-cli, FFmpeg with libx264 and AAC, ffprobe, Python 3.10+, Bash, Make and GNU timeout.
@@ -47,4 +49,4 @@ Keep inputs immutable. Give each edit a new job ID. The CLI is for trusted local
 
 ## Run a directed cut with ViMax, AIDrama and Toonflow
 
-Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. The provider adapters cover planning, images, motion and speech. Facial lip sync and the studio UI are pending.
+Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. The provider adapters cover planning, images, motion and speech. Automated dialogue assembly and facial lip sync are pending.

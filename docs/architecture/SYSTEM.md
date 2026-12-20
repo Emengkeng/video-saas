@@ -23,3 +23,5 @@ The [directed workflow](ENGINES.md) uses ViMax for camera planning, AIDrama for 
 ## Release evidence
 
 Measure generation time, rejected takes, API cost per usable minute, audio drift and completion after interruption. Human review covers voice, acting, framing and continuity across scene cuts. Export duration alone cannot establish production quality.
+
+[Studio](../../contracts/STUDIO.md) uses React Router and TanStack Query inside LastSaaS. The authenticated client loads summaries before individual revisions. Go remains responsible for all pricing, holds and media access. The browser can select and download takes. Operator import still connects them to assembly.

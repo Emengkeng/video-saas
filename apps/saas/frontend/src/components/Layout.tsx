@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, Settings, LogOut, Shield, ChevronDown, Bell, CreditCard, Zap,
+  Clapperboard, LayoutDashboard, Users, Settings, LogOut, Shield, ChevronDown, Bell, CreditCard, Zap,
   FileText, Image, Globe, Star, Heart, BookOpen, MessageCircle, HelpCircle, Sun, Moon, Megaphone,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -86,6 +86,7 @@ export default function Layout() {
   // Build nav items from branding config or fallback to defaults
   const defaultNavItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: "/studio", icon: Clapperboard, label: "Studio" },
     ...(showTeam ? [{ path: '/team', icon: Users, label: 'Team' }] : []),
     { path: '/plan', icon: CreditCard, label: 'Plan' },
     { path: '/settings', icon: Settings, label: 'Settings' },
@@ -132,7 +133,7 @@ export default function Layout() {
                   </div>
                 )}
                 {(logoMode === 'text' || logoMode === 'both') && (
-                  <span className="font-semibold text-white hidden sm:block">{appName}</span>
+                  <span className="font-semibold text-dark-50 hidden sm:block">{appName}</span>
                 )}
               </Link>
 
@@ -141,15 +142,17 @@ export default function Layout() {
                   {navItems.map((item) => (
                     <Link
                       key={item.path}
+                      title={item.label}
+                      aria-current={isActive(item.path) ? "page" : undefined}
                       to={item.path}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         isActive(item.path)
-                          ? 'bg-primary-500/20 text-primary-400'
-                          : 'text-dark-400 hover:text-white hover:bg-dark-800/50'
+                          ? 'bg-dark-800 text-dark-50'
+                          : 'text-dark-400 hover:text-dark-50 hover:bg-dark-800/50'
                       }`}
                     >
                       <item.icon className="w-4 h-4" />
-                      <span>{item.label}</span>
+                      <span className="sr-only lg:not-sr-only">{item.label}</span>
                     </Link>
                   ))}
                   {memberships.some(m => m.isRoot) && (
@@ -158,7 +161,7 @@ export default function Layout() {
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         location.pathname.startsWith('/last')
                           ? 'bg-accent-purple/20 text-accent-purple'
-                          : 'text-dark-400 hover:text-white hover:bg-dark-800/50'
+                          : 'text-dark-400 hover:text-dark-50 hover:bg-dark-800/50'
                       }`}
                     >
                       <Shield className="w-4 h-4" />

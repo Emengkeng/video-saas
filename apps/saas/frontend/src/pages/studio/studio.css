@@ -1,0 +1,334 @@
+.studio {
+  --sheet: var(--color-dark-900);
+  --base: var(--color-dark-950);
+  --raised: var(--color-dark-800);
+  --ink: var(--color-dark-50);
+  --secondary: var(--color-dark-300);
+  --edge: var(--color-dark-400);
+  --action: #7dd3fc;
+  --on-action: #0f172a;
+  --danger: #fda4af;
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+[data-theme='light'] .studio {
+  --action: #075985;
+  --on-action: #fff;
+  --danger: #9f1239;
+  color-scheme: light;
+}
+.studio * {
+  min-width: 0;
+  scroll-margin-top: 96px;
+}
+.studio h1,
+.studio h2,
+.studio h3 {
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.studio h1 {
+  font-size: 2rem;
+}
+.studio h2 {
+  font-size: 1.5rem;
+}
+.studio h3,
+.studio blockquote {
+  font-size: 1.25rem;
+}
+.studio p,
+.studio small,
+.studio figcaption {
+  color: var(--secondary);
+  max-width: 65ch;
+}
+.studio small,
+.studio figcaption,
+.studio .take p {
+  font-size: 0.875rem;
+  display: block;
+}
+.studio figcaption {
+  margin-top: 8px;
+}
+.studio [role='alert'] {
+  color: var(--danger);
+}
+.studio.stack,
+.studio .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.studio .wide,
+.studio.wide {
+  gap: 32px;
+}
+.studio :is(.spread, .wrap, .row, .take) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.studio .row {
+  align-items: end;
+  flex-wrap: nowrap;
+}
+.studio .row label,
+.studio .row select {
+  flex: 1;
+}
+.studio :is(.spread, .take) {
+  justify-content: space-between;
+}
+.studio :is(.panel, .record, .take) {
+  background: var(--sheet);
+  padding: 24px;
+  border-radius: 12px;
+}
+.studio .take {
+  padding: 0;
+}
+.studio .take + .take,
+.studio .panel section + section {
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+.studio :is(.creation, .sequence, .pair) {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  grid-template-columns: 1fr 1fr;
+}
+.studio .creation {
+  gap: 48px;
+}
+.studio .pair {
+  gap: 12px;
+}
+.studio .sequence {
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) minmax(300px, 1.6fr);
+}
+.studio .rail {
+  max-height: 70vh;
+  overflow: auto;
+  padding: 8px;
+  gap: 8px;
+}
+.studio .rail button {
+  justify-content: start;
+  text-align: left;
+  border-color: transparent;
+}
+.studio .rail [aria-current] {
+  border-color: var(--edge);
+  background: var(--raised);
+}
+.studio .stage {
+  display: grid;
+  place-items: center;
+  background: var(--sheet);
+  border-radius: 8px;
+  aspect-ratio: 16/9;
+  overflow: auto;
+  width: 100%;
+}
+.studio .stage > * {
+  grid-area: 1/1;
+}
+.studio .stage :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.studio .stage audio {
+  max-width: 100%;
+}
+.studio figure img {
+  width: 100%;
+  border-radius: 8px;
+}
+.studio .direction {
+  padding: 24px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.studio .direction h2 {
+  max-height: 5lh;
+  overflow: auto;
+}
+.studio .direction svg {
+  width: 32px;
+  height: 32px;
+}
+.studio svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.studio .script {
+  white-space: pre-wrap;
+  margin-block: 16px;
+}
+.studio label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.studio :is(input, textarea, select, button, a.btn) {
+  background: var(--base);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 1rem;
+  font-weight: 400;
+  min-height: 44px;
+}
+.studio :is(input, textarea, select) {
+  width: 100%;
+}
+.studio :is(input, textarea)::placeholder {
+  color: var(--secondary);
+}
+.studio textarea {
+  resize: vertical;
+}
+.studio .check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.studio input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: none;
+  accent-color: var(--action);
+}
+.studio :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.studio summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 8px;
+}
+.studio :is(a, button, summary):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.studio :is(a, button):active {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.studio button:disabled {
+  cursor: not-allowed;
+  color: var(--secondary);
+  background: var(--raised);
+  border-style: dashed;
+  text-decoration: none;
+}
+.studio :is(button, a).primary {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
+}
+.studio button.primary:disabled {
+  background: var(--raised);
+  color: var(--secondary);
+  border-color: var(--edge);
+}
+.studio :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--base);
+}
+.studio dialog {
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  width: min(480px, 100% - 32px);
+  padding: 24px;
+  margin: auto;
+}
+.studio dialog::backdrop {
+  background: rgb(0 0 0/0.7);
+}
+@media (max-width: 1050px) {
+  .studio .sequence {
+    grid-template-columns: 1fr 320px;
+  }
+  .studio .rail {
+    display: none;
+  }
+  .studio .creation {
+    gap: 24px;
+  }
+}
+@media (max-width: 767px) {
+  .studio .creation,
+  .studio .sequence {
+    grid-template-columns: 1fr;
+  }
+  .studio .panel,
+  .studio .record,
+  .studio dialog {
+    padding: 16px;
+  }
+  .studio .wide,
+  .studio.wide {
+    gap: 24px;
+  }
+  .studio h1 {
+    font-size: 1.5rem;
+  }
+  .studio h2 {
+    font-size: 1.25rem;
+  }
+  .studio .direction {
+    padding: 16px;
+    gap: 8px;
+  }
+}
+@media (max-width: 350px) {
+  .studio .pair {
+    grid-template-columns: 1fr;
+  }
+  .studio .row:not(.transport) {
+    display: grid;
+  }
+}
+.studio dialog li.spread {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding-block: 4px;
+}
+.studio .rail [aria-current] {
+  border-width: 2px;
+}
+.studio .rail button:not([aria-current]):not(:hover) {
+  border-color: transparent;
+}
+.studio .rail button:hover {
+  border-color: var(--edge);
+}

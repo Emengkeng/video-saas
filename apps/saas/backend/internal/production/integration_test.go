@@ -259,6 +259,24 @@ func TestProductionLifecycle(t *testing.T) {
 	}
 
 	testGeneration(t, service, a, b, first, rev1, studio)
+	if os.Getenv("STUDIO_BROWSER_TEST") == "1" {
+		service.gen.engine = simulator{}
+		server := httptest.NewServer(router)
+		defer server.Close()
+		runCtx, stop := context.WithCancel(ctx)
+		done := make(chan struct{})
+		go func() { defer close(done); service.Run(runCtx) }()
+		cmd := exec.CommandContext(ctx, "npx", "--no-install", "playwright", "test", "e2e/studio-flow.spec.ts", "--workers=1", "--retries=0")
+		cmd.Dir = "../../../frontend"
+		cmd.Env = append(os.Environ(), "CI=1", "VITE_API_URL="+server.URL, "TEST_STUDIO_TOKEN="+token, "TEST_STUDIO_TENANT="+a.Hex())
+		output, runErr := cmd.CombinedOutput()
+		stop()
+		<-done
+		if runErr != nil {
+			t.Fatalf("browser test %v: %s", runErr, output)
+		}
+		t.Log("Studio browser simulation passed")
+	}
 	_, err = database.TenantMemberships().DeleteOne(ctx, bson.M{"tenantId": a, "userId": user})
 	must(t, err)
 	request(a, loc+"/output", "", "", 403)

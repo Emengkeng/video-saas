@@ -194,4 +194,20 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 	}
 	api(b, "generation/"+id+"/reconcile", `{"tenantId":"`+a.Hex()+`","decision":"charged","evidence":"test receipt"}`, "", 200)
 	wallet(9980)
+	if os.Getenv("STUDIO_BROWSER_TEST") == "1" {
+		d.ID = "STUDIO"
+		d.Model = "flux-schnell"
+		d.Daily = 1000
+		d.Monthly = 1000
+		d.Credits = 8
+		api(b, routes, encode(d), "", 200)
+	}
+	index := api(a, "series", "", "", 200)
+	if index["available"] != float64(9980) || len(index["takes"].([]any)) < 4 || len(index["series"].([]any)) == 0 || len(index["jobs"].([]any)) == 0 {
+		t.Fatal("missing studio history")
+	}
+	foreign := api(b, "series", "", "", 200)
+	if len(foreign["takes"].([]any)) != 0 || len(foreign["series"].([]any)) != 0 {
+		t.Fatal("cross-tenant history")
+	}
 }

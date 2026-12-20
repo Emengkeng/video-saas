@@ -24,8 +24,8 @@ See the [generation contract](../../contracts/GENERATION.md) and local test evid
 
 | ID | Deliverable | Evidence required |
 | --- | --- | --- |
-| P05 (selected) | Quick Create and Studio in React/Vite | Review script, revise cast, approve price, follow progress, regenerate one shot and download |
-| P06 | Automated dialogue production, lip-sync provider, captions and chapter assembly | Review a 10-minute original pilot for continuity, sync, usable footage cost and recovery |
+| P05 (complete) | Quick Create and Studio in React/Vite | Review script, revise cast, approve price, follow progress, regenerate one shot and download |
+| P06 (selected) | Automated dialogue production, lip-sync provider, captions and chapter assembly | Review a 10-minute original pilot for continuity, sync, usable footage cost and recovery |
 | P07 | Long-form production | Validate 30 and 60 minutes, multiple episodes, rights, storage quotas, cleanup, access controls and deployment rollback |
 
 Run an actual paid pilot only with an approved ceiling. Price the service from measured costs including retakes. Release claims must match reviewed outputs.

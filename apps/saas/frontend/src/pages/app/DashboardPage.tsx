@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Settings, Shield } from 'lucide-react';
+import { Clapperboard, Users, Settings, Shield } from 'lucide-react';
 import { Link, useOutletContext } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { useAuth } from '../../contexts/AuthContext';
@@ -27,14 +27,14 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Link
-          to="/dashboard"
+          to="/studio"
           className="bg-dark-900/50 backdrop-blur-sm border border-dark-800 rounded-2xl p-6 hover:border-dark-700 transition-colors"
         >
           <div className="w-12 h-12 rounded-xl bg-primary-500/20 flex items-center justify-center mb-4">
-            <LayoutDashboard className="w-6 h-6 text-primary-400" />
+            <Clapperboard className="w-6 h-6 text-primary-400" />
           </div>
-          <h3 className="text-lg font-semibold text-white mb-1">Dashboard</h3>
-          <p className="text-sm text-dark-400">View your organization's activity and metrics.</p>
+          <h3 className="text-lg font-semibold text-white mb-1">Studio</h3>
+          <p className="text-sm text-dark-400">Start a story or review your latest shots.</p>
         </Link>
 
         {showTeam && (

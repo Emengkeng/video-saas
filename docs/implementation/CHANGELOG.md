@@ -19,3 +19,7 @@ Added series revisions, storyboard jobs, review and approval, OpenAI structured 
 ## 2026-12-20 · P04
 
 Added managed generation with eight model adapters, route controls, private outputs, credit reservations, UTC spending limits and operator reconciliation. Closed the direct planning bypass. Live generation remains off by default.
+
+## 2026-12-20 · P05
+
+Added the Studio workspace index, Quick Create, storyboard review, per-shot generation approvals, private previews, downloads and browser coverage. Added a browser option to the isolated production lifecycle test.
