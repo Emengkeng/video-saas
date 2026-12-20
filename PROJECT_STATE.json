@@ -9,14 +9,15 @@
     "P01",
     "P01b",
     "P02",
-    "P03"
+    "P03",
+    "P04"
   ],
-  "selected_task": "P04",
+  "selected_task": "P05",
   "roadmap": "docs/implementation/ROADMAP.md",
   "evidence": "docs/implementation/HANDOFF.md",
   "frontend_workflow": "docs/design/README.md",
   "product_integration_implemented": true,
   "paid_generation_verified": false,
   "deployment_performed": false,
-  "integration_scope": "Authenticated assembly, series revisions, storyboard review and opt-in OpenAI planning. Operator-only fal and ElevenLabs takes. Local contracts tested, live services unverified."
+  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified."
 }

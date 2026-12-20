@@ -9,3 +9,5 @@ Production is pending. For the opt-in P02 server use the [API setup and migratio
 For directed jobs, run all [three stage workers](docs/architecture/ENGINES.md) against the same private Redis and local media root. Install Python 3.10+ on the plan host. Restart all workers together when upgrading from the original assembly contract.
 
 P03 adds seriesRevisions and updates the productionJobs validator on opt-in startup. Run the [storyboard worker](contracts/STORYBOARDS.md) for planning. Keep OPENAI_PLANNING_TENANT, ALLOW_PAID_TAKE and provider keys unset for local development. Before downgrading, stop new submissions and drain storyboard jobs. Previous validators cannot process those records.
+
+P04 adds [managed generation](contracts/GENERATION.md). Leave GENERATION_MODE off or use simulate with a replica set. The Go service creates three generation collections on opt-in startup. It owns the wallet and dispatcher. Remove legacy provider keys from the storyboard worker. Drain active jobs and reconcile holds before rollback. Preserve operation and budget records even if media is removed.

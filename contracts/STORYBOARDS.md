@@ -6,7 +6,7 @@ Use the [P02 setup](PRODUCTIONS.md) with a private shared MEDIA_ROOT. Start one 
 node services/toonflow/worker.ts storyboard
 ```
 
-No provider account is needed for manual planning or tests. The live planning option sends the screenplay, title, cast descriptions and setting descriptions to OpenAI. Voice IDs remain local during planning. Only send authorized material.
+No provider account is needed for manual planning or tests. The live planning option sends the screenplay, cast descriptions and setting descriptions to the selected planner. Voice IDs remain local during planning. Only send authorized material.
 
 ## Create a series revision
 
@@ -38,11 +38,7 @@ POST /series/{id}/storyboards with a fresh Idempotency-Key header. This example 
 }
 ```
 
-A manual plan supplies the edit. To request automatic planning use the following alternative after enabling the private OpenAI pilot.
-
-```json
-{"provider":"openai","script":"Lea opens the envelope. She says, 'The date is tomorrow.'"}
-```
+For automatic planning, [quote a plan](GENERATION.md) and submit its reviewed output as a manual storyboard. The old direct OpenAI request now returns 403.
 
 The API returns 202 and Location. Poll GET /productions/{id}. A storyboard uses one Redis work item on video:v1:storyboard with group storyboard-v1. The private input file contains the script and series snapshot. Toonflow validates the references and assigns timeline positions. ViMax groups camera setups without changing order. Each board supports 1–75 shots lasting 4, 6 or 8 seconds. Split longer productions into chapters.
 
@@ -52,11 +48,11 @@ The completed job contains story and board. Review board.shots in order, includi
 
 | Operation | Activation | Adapter |
 | --- | --- | --- |
-| Automatic planning | Set OPENAI_PLANNING_TENANT to the same tenant ObjectID in Go and the storyboard worker. Set OPENAI_API_KEY only on that worker. Requires the tenant owner | [OpenAI structured outputs](https://platform.openai.com/docs/guides/structured-outputs) via Chat Completions, gpt-4o-mini |
+| Automatic planning | [Managed quotes](GENERATION.md) | OpenAI or Google |
 | Motion | Operator sets FAL_KEY and ALLOW_PAID_TAKE=true for one command | [fal Veo 3.1 Lite](https://fal.ai/models/fal-ai/veo3.1/lite/api), 720p silent text-to-video or [image-to-video](https://fal.ai/models/fal-ai/veo3.1/lite/image-to-video/api) |
 | Dialogue | Operator sets ELEVENLABS_API_KEY and ALLOW_PAID_TAKE=true for one command | [ElevenLabs speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert), eleven_multilingual_v2, MP3 converted to PCM WAV |
 
-All paid operations are disabled by default. There is no customer credit ledger yet. Keep live options off until a budget and a trusted operator are available. Never put keys in a request, browser or repository. Keep the worker volume private and persistent. All secrets should come from the runtime environment.
+All paid operations are disabled by default. Legacy motion and dialogue commands bypass the managed ledger. Keep them isolated from customer traffic. Keep live options off until a budget and a trusted operator are available. Never put keys in a request, browser or repository. Keep the worker volume private and persistent. All secrets should come from the runtime environment.
 
 ## Operator takes
 
@@ -72,6 +68,6 @@ The optional frame is a PNG up to 10 MiB. Supply a suitable first frame to guide
 
 ## Recovery and testing
 
-Each billed POST creates an exclusive local submission marker first. A saved response is reused. Re-run fal with the identical command and directory to resume polling a known request ID. If a marker exists without a response, reconcile it with the provider before making a new request. A different job ID, new directory or lost volume can produce a new charge. This is a pilot safeguard and does not replace P04 accounting.
+Each operator CLI billed POST creates an exclusive local submission marker first. A saved response is reused. Re-run fal with the identical command and directory to resume polling a known request ID. If a marker exists without a response, reconcile it with the provider before making a new request. A different job ID, new directory or lost volume can produce a new charge. This is a pilot safeguard and does not replace P04 accounting.
 
 Run make install verify smoke production-test. Provider contract tests use a loopback HTTP server and test doubles. The assembly test decodes synthetic MP3 and MP4 using FFmpeg. No live provider authorization, pricing, quality or output rights were tested.

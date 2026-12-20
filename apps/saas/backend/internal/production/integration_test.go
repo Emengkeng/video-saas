@@ -34,6 +34,7 @@ func must(t *testing.T, err error) {
 }
 
 func TestProductionLifecycle(t *testing.T) {
+	t.Setenv("GENERATION_MODE", "simulate")
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	host := "127.0.0.1:" + os.Getenv("TEST_MONGO_PORT")
@@ -257,6 +258,7 @@ func TestProductionLifecycle(t *testing.T) {
 		t.Fatal("previous board mutated")
 	}
 
+	testGeneration(t, service, a, b, first, rev1, studio)
 	_, err = database.TenantMemberships().DeleteOne(ctx, bson.M{"tenantId": a, "userId": user})
 	must(t, err)
 	request(a, loc+"/output", "", "", 403)

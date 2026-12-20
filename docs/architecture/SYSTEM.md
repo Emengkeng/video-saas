@@ -6,6 +6,8 @@ The Go CLI writes immutable assembly requests to a Redis stream. A private Node 
 
 The [LastSaaS production API](../../contracts/PRODUCTIONS.md) adds JWT and membership checks to both free assembly modes. Each MongoDB record embeds its pending dispatch and durable checkpoints. The relay and CLI share a single Redis publisher. Keep the local CLI private. The React/Vite frontend and full Bun editor are outside P02. [P03](../../contracts/STORYBOARDS.md) extends the outbox with storyboard requests and approved series references. The private operator CLI handles individual video and speech takes.
 
+The [managed generation API](../../contracts/GENERATION.md) uses an independent Go dispatcher with durable MongoDB claims. It runs billable submissions outside database transactions and outside the Redis assembly retry path. The environment isolates test balances, routes and operations.
+
 ## Target application
 
 1. The authenticated Go API verifies project membership, resolves immutable scene assets, quotes integer credits and stores the job and outbox entry in one MongoDB transaction. Keep LastSaaS and MongoDB to avoid an unrelated database migration.

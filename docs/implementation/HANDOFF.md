@@ -16,4 +16,10 @@ Local checks exercised MongoDB 7.0.26 as a single-node replica set, Redis 7, JWT
 
 ## P03 · 20 December 2026
 
-The owner requested real provider integrations before obtaining accounts. OpenAI planning and the private fal and ElevenLabs take commands are implemented with live calls disabled by default. Local tests covered HTTP contracts, failed POST replay protection, provider-shaped media through FFmpeg, immutable series and shot edits, tenant boundaries and the real storyboard worker. No live calls, credential checks, visual approvals or deployments took place. See the [operator guide](../../contracts/STORYBOARDS.md). P04 is next.
+The owner requested real provider integrations before obtaining accounts. OpenAI planning and the private fal and ElevenLabs take commands are implemented with live calls disabled by default. Local tests covered HTTP contracts, failed POST replay protection, provider-shaped media through FFmpeg, immutable series and shot edits, tenant boundaries and the real storyboard worker. No live calls, credential checks, visual approvals or deployments took place. See the [operator guide](../../contracts/STORYBOARDS.md). P04 followed.
+
+## P04 · 20 December 2026
+
+[Managed generation](../../contracts/GENERATION.md) is ready for P05 UI integration in simulation mode. The Go API quotes one plan or approved shot at a time. The customer approves the maximum fallback hold. Reuse its operation ID through retries. Plan output can be reviewed and submitted through P03. Media downloads still require trusted import for P02 assembly.
+
+Local tests exercised eight mocked adapters, MongoDB transactions, competing budget claims, cheaper fallback, insufficient funds, duplicate confirmation and completion, media loss, tenant isolation, operator review, interrupted submissions and saved-task polling after reopening the service. Simulation uses synthetic media. Live credentials, charges, provider invoices, quality, publishing rights and deployment remain unverified. P05 is selected. Read the design workflow before UI work.

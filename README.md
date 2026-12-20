@@ -2,7 +2,7 @@
 
 A studio for recurring drama series and 10–60 minute films. Go coordinates production through Redis Streams. The first working feature joins local MP4 shots into a chapter using a TypeScript worker adapted from Toonflow and FFmpeg.
 
-**Current status** — the [authenticated production API](contracts/PRODUCTIONS.md) accepts approved revisions, tracks assembly in MongoDB and serves completed films to current tenant members. [Series and storyboard planning](contracts/STORYBOARDS.md) supports manual edits and opt-in OpenAI direction. Private operator commands integrate fal and ElevenLabs. Live calls are off by default. Long-form continuity, publishing rights and cost per usable minute remain open.
+**Current status** — the [authenticated production API](contracts/PRODUCTIONS.md) accepts approved revisions, tracks assembly in MongoDB and serves completed films to current tenant members. [Series and storyboard planning](contracts/STORYBOARDS.md) supports manual edits and [managed generation](contracts/GENERATION.md) with quotes, caps and credit settlement. Live calls are off by default. Long-form continuity, publishing rights and cost per usable minute remain open.
 
 ## Run the local pipeline
 
@@ -47,4 +47,4 @@ Keep inputs immutable. Give each edit a new job ID. The CLI is for trusted local
 
 ## Run a directed cut with ViMax, AIDrama and Toonflow
 
-Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. The provider adapters cover planning, motion and speech. Facial lip sync, credit accounting and the studio UI are pending.
+Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. The provider adapters cover planning, images, motion and speech. Facial lip sync and the studio UI are pending.

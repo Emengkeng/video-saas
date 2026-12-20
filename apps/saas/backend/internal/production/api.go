@@ -12,7 +12,6 @@ import (
 
 	"lastsaas/internal/db"
 	"lastsaas/internal/middleware"
-	"lastsaas/internal/models"
 
 	"github.com/gorilla/mux"
 	"github.com/redis/go-redis/v9"
@@ -24,6 +23,9 @@ import (
 var keyPattern = regexp.MustCompile("^[A-Za-z0-9_-]{1,128}$")
 
 func (s *Service) Routes(router *mux.Router, auth *middleware.AuthMiddleware, tenant *middleware.TenantMiddleware) {
+	if s.gen != nil {
+		s.generationRoutes(router, auth, tenant)
+	}
 	series := router.PathPrefix("/series").Subrouter()
 	series.Use(auth.RequireAuth, tenant.RequireTenant)
 	series.HandleFunc("", s.serve).Methods("POST")
@@ -73,7 +75,7 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if mux.Vars(r)["action"] == "approve" || r.URL.Path == "/api/series" || mux.Vars(r)["series"] != "" {
-		s.stories(w, r, tenant.ID, user.ID, membership.Role == models.RoleOwner)
+		s.stories(w, r, tenant.ID, user.ID)
 		return
 	}
 	var j Job

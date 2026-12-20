@@ -40,6 +40,7 @@ type Job struct {
 }
 
 type Service struct {
+	gen    *generation
 	jobs   *mongo.Collection
 	series *mongo.Collection
 	client *redis.Client
@@ -96,7 +97,11 @@ func Open(ctx context.Context, database *mongo.Database, client *redis.Client, r
 	if err != nil {
 		return nil, err
 	}
-	return &Service{jobs: jobs, series: series, client: client, root: root}, nil
+	gen, err := openGeneration(ctx, database)
+	if err != nil {
+		return nil, err
+	}
+	return &Service{gen: gen, jobs: jobs, series: series, client: client, root: root}, nil
 }
 
 func (s *Service) output(j Job) (*os.File, error) {
@@ -194,6 +199,11 @@ func (s *Service) tick(ctx context.Context, now time.Time) error {
 }
 
 func (s *Service) Run(ctx context.Context) {
+	if s.gen != nil {
+		done := make(chan struct{})
+		go func() { defer close(done); s.generationLoop(ctx) }()
+		defer func() { <-done }()
+	}
 	for ctx.Err() == nil {
 		err := s.tick(ctx, time.Now().UTC())
 		if err == nil {

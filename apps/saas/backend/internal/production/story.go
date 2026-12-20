@@ -153,7 +153,7 @@ func scoped(tenant primitive.ObjectID, id string) bson.M {
 	return bson.M{"tenantId": tenant, "_id": oid}
 }
 
-func (s *Service) stories(w http.ResponseWriter, r *http.Request, tenant, user primitive.ObjectID, owner bool) {
+func (s *Service) stories(w http.ResponseWriter, r *http.Request, tenant, user primitive.ObjectID) {
 	ctx := r.Context()
 	vars := mux.Vars(r)
 	if vars["action"] == "approve" {
@@ -213,14 +213,8 @@ func (s *Service) stories(w http.ResponseWriter, r *http.Request, tenant, user p
 	}
 	switch in.Provider {
 	case "openai":
-		if !owner || os.Getenv("OPENAI_PLANNING_TENANT") != tenant.Hex() {
-			http.Error(w, "live planning disabled", 403)
-			return
-		}
-		if len(in.Shots) != 0 {
-			http.Error(w, "provide only a script for OpenAI", 400)
-			return
-		}
+		http.Error(w, "use metered generation quotes", 403)
+		return
 	case "manual":
 		if len(in.Shots) == 0 || len(in.Shots) > 75 {
 			http.Error(w, "expected 1–75 shots", 400)
