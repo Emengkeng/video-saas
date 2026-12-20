@@ -3,9 +3,12 @@
   "updated_at": "2026-12-20",
   "stage": "implementation",
   "implementation_paused": false,
-  "decision": "User resumed development with Go, Redis Streams and existing production engines. Earlier visual quality remains below target.",
+  "decision": "Use three focused adapters coordinated by Go over Redis Streams. Earlier visual quality remains below target.",
   "research_snapshot": "bc23870425b9140ff8bf2a01d7872d72efd0469b",
-  "completed": ["P01"],
+  "completed": [
+    "P01",
+    "P01b"
+  ],
   "selected_task": "P02",
   "roadmap": "docs/implementation/ROADMAP.md",
   "evidence": "docs/implementation/HANDOFF.md",

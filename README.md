@@ -6,7 +6,7 @@ A studio for recurring drama series and 10–60 minute films. Go coordinates pro
 
 ## Run the local pipeline
 
-Use Linux, Go 1.25.5+, Node 24, npm, Redis 7 with redis-cli, FFmpeg with libx264 and AAC, ffprobe, Python 3, Bash, Make and GNU timeout.
+Use Linux, Go 1.25.5+, Node 24, npm, Redis 7 with redis-cli, FFmpeg with libx264 and AAC, ffprobe, Python 3.10+, Bash, Make and GNU timeout.
 
 ```sh
 make install
@@ -42,3 +42,7 @@ Keep inputs immutable. Give each edit a new job ID. The CLI is for trusted local
 - [Architecture](docs/architecture/SYSTEM.md) · [Redis messages](contracts/README.md) · [Operations](deploy.md)
 - [LastSaaS application](apps/saas) · [Go submitter](services/orchestrator) · [Toonflow worker](services/toonflow)
 - [Third-party notices](THIRD_PARTY_NOTICES.md) · [Previous research and films](https://github.com/Emengkeng/video-saas/tree/bc23870425b9140ff8bf2a01d7872d72efd0469b/docs/research/quality)
+
+## Run a directed cut with ViMax, AIDrama and Toonflow
+
+Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. AI script analysis, voice synthesis, facial lip sync and video generation still need provider integration.

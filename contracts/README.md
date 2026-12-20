@@ -15,3 +15,11 @@ The Go submitter atomically creates the request key and queues the entry through
 Group toonflow-v1 reads one job per worker. Workers renew ownership every 20 seconds and reclaim after 60 seconds idle. Publication uses an atomic hard link within a job directory. A conflicting file must match the new render digest. The completion script checks current ownership, records one terminal status, publishes an event and acknowledges delivery. An interrupted worker can repeat computation. Treat events as at-least-once. Render errors end in failed. Rejected entries are acknowledged separately.
 
 There is no stream trimming, result expiry, cancellation, database reconciliation or automatic retry for terminal errors yet. Losing local Redis state loses the request registry. Keep these keys isolated from customer workloads.
+
+## Directed extension
+
+The optional --directed command runs three sequential stages. Use video:v1:plan (group vimax-v1), video:v1:dialogue (aidrama-v1) and video:v1:cut (toonflow-cut-v1). They use the same tenant, job and clips fields as assemble. Each uses video:v1:{tenant}:{job}:{stage}:request and :result. Completion and rejection streams add a stage field. Consumers should treat older events without stage as assemble. A mode key per job prevents switching modes. Plain assembly retains its original keys. Upgrade all local processes together.
+
+Go waits for done before sending the next stage. A terminal failure blocks subsequent stages. Re-running the command reuses terminal results. If the submitter stops, the operator must restart it to advance the job. This is a local workflow without a persistent Go scheduler.
+
+shots.json contains 1–75 objects in edit order with each zero-based clip number exactly once, an integer camera from 0 to 74 and a boolean dialogue. Files refer to source clip numbers. A true flag requires a matching numbered WAV file (16-bit PCM, one or two channels, 8–48 kHz, maximum 24 MiB). Dialogue shots are limited to 120 seconds. Lines exceeding shot length beyond millisecond rounding fail. See the [example](../docs/architecture/ENGINES.md).

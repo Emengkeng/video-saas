@@ -16,7 +16,7 @@ Only the timeline subset runs here. The complete Bun editor, AI agent and provid
 
 ## Engine boundaries
 
-Start with Toonflow for storyboard planning and media operations. Add one supported provider behind an adapter. Use ViMax only if a measured directing gap warrants a Python worker. Consider AIDrama for a specific missing lip-sync feature. Avoid a second billing system or shared engine database. No model weights are bundled. Review model terms for worldwide output distribution before use.
+The [directed workflow](ENGINES.md) uses ViMax for camera planning, AIDrama for dialogue preparation and Toonflow for timeline assembly. Expand each adapter within that role. Add one supported provider behind an adapter. Avoid a second billing system or shared engine database. No model weights are bundled. Review model terms for worldwide output distribution before use.
 
 ## Release evidence
 

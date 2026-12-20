@@ -24,21 +24,29 @@ func validate(tenant, job string, count int) error {
 
 // A retry with the same ID must refer to the same immutable input directory.
 var submit = redis.NewScript(`
+local mode=redis.call("GET", KEYS[3])
+if mode and mode ~= ARGV[4] then return redis.error_reply("job mode conflict") end
+if ARGV[4]=="directed" and redis.call("EXISTS", KEYS[4])==1 then return redis.error_reply("legacy assembly exists") end
 local previous = redis.call("GET", KEYS[1])
 if previous then
  if previous ~= ARGV[3] then return redis.error_reply("job already exists with different clip count") end
  return 0
 end
 redis.call("XADD",KEYS[2],"*","tenant",ARGV[1],"job",ARGV[2],"clips",ARGV[3])
+redis.call("SET",KEYS[3],ARGV[4])
 redis.call("SET",KEYS[1],ARGV[3])
 return 1`)
 
-func run(ctx context.Context, client *redis.Client, tenant, job string, count int) error {
+func stage(ctx context.Context, client *redis.Client, tenant, job string, count int, name, mode string) error {
 	if err := validate(tenant, job, count); err != nil {
 		return err
 	}
-	key := "video:v1:" + tenant + ":" + job
-	if err := submit.Run(ctx, client, []string{key + ":request", "video:v1:assemble"}, tenant, job, count).Err(); err != nil {
+	base := "video:v1:" + tenant + ":" + job
+	key := base
+	if name != "assemble" {
+		key += ":" + name
+	}
+	if err := submit.Run(ctx, client, []string{key + ":request", "video:v1:" + name, base + ":mode", base + ":request"}, tenant, job, count, mode).Err(); err != nil {
 		return err
 	}
 	ticker := time.NewTicker(500 * time.Millisecond)
@@ -48,9 +56,9 @@ func run(ctx context.Context, client *redis.Client, tenant, job string, count in
 		switch {
 		case err == nil:
 			if result != "done" {
-				return fmt.Errorf("assembly failed for %s/%s: %s", tenant, job, result)
+				return fmt.Errorf("%s failed for %s/%s: %s", name, tenant, job, result)
 			}
-			fmt.Printf("%s/%s/movie.mp4\n", tenant, job)
+
 			return nil
 		case err != redis.Nil:
 			return err
@@ -64,8 +72,13 @@ func run(ctx context.Context, client *redis.Client, tenant, job string, count in
 }
 
 func main() {
-	if len(os.Args) != 4 {
-		log.Fatal("usage: orchestrator TENANT JOB CLIPS")
+	mode := "assembly"
+	stages := []string{"assemble"}
+	if len(os.Args) == 5 && os.Args[4] == "--directed" {
+		mode = "directed"
+		stages = []string{"plan", "dialogue", "cut"}
+	} else if len(os.Args) != 4 {
+		log.Fatal("usage: orchestrator TENANT JOB CLIPS [--directed]")
 	}
 	count, err := strconv.Atoi(os.Args[3])
 	if err != nil {
@@ -79,7 +92,10 @@ func main() {
 	defer client.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Minute)
 	defer cancel()
-	if err := run(ctx, client, os.Args[1], os.Args[2], count); err != nil {
-		log.Fatal(err)
+	for _, name := range stages {
+		if err := stage(ctx, client, os.Args[1], os.Args[2], count, name, mode); err != nil {
+			log.Fatal(err)
+		}
 	}
+	fmt.Printf("%s/%s/movie.mp4\n", os.Args[1], os.Args[2])
 }

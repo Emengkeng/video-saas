@@ -280,6 +280,26 @@
         "packages/nodes/videoNode/src/videoTimeline.ts",
         "packages/nodes/videoNode/src/videoToolJob.ts"
       ]
+    },
+    {
+      "name": "vimax",
+      "url": "https://github.com/HKUDS/ViMax",
+      "commit": "6a7cccfd9c09e06d225f37ea4f66bdfbeb27dd55",
+      "path": "services/vimax/plan.py",
+      "adapted_from": [
+        "pipelines/script2video_pipeline.py"
+      ],
+      "adopted_on": "2026-12-20"
+    },
+    {
+      "name": "aidrama",
+      "url": "https://github.com/EvoLinkAI/ai-short-drama",
+      "commit": "3991bbb170fe15ee4f8ea403807f7da1c877a3da",
+      "path": "services/aidrama/wav.ts",
+      "adapted_from": [
+        "src/lib/lipsync/preprocess.ts"
+      ],
+      "adopted_on": "2026-12-20"
     }
   ]
 }

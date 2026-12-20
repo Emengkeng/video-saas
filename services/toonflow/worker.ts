@@ -2,9 +2,21 @@ import { Redis } from "ioredis";
 import { randomUUID } from "node:crypto";
 import { assemble, valid } from "./assemble.ts";
 
+import { plan, dialogue } from "./directed.ts";
+import { join } from "node:path";
+import { realpath } from "node:fs/promises";
+
+const stage = process.argv[2] ?? "assemble";
+const groups = new Map([
+  ["assemble", "toonflow-v1"],
+  ["plan", "vimax-v1"],
+  ["dialogue", "aidrama-v1"],
+  ["cut", "toonflow-cut-v1"],
+]);
+if (!groups.has(stage)) throw Error("unknown worker stage");
 const redis = new Redis(process.env.REDIS_URL || "redis://127.0.0.1:6379");
-const stream = "video:v1:assemble",
-  group = "toonflow-v1",
+const stream = "video:v1:" + stage,
+  group = groups.get(stage)!,
   worker = randomUUID();
 const root = process.env.MEDIA_ROOT || "runtime";
 const idle = 60000;
@@ -12,7 +24,7 @@ const finish = `
 local row=redis.call('XPENDING',KEYS[1],ARGV[1],ARGV[2],ARGV[2],1)
 if #row==0 or row[1][2]~=ARGV[3] then return 0 end
 if redis.call('SETNX',KEYS[2],ARGV[4])==1 then
- redis.call('XADD',KEYS[3],'*','tenant',ARGV[5],'job',ARGV[6],'status',ARGV[4])
+ redis.call('XADD',KEYS[3],'*','tenant',ARGV[5],'job',ARGV[6],'stage',ARGV[7],'status',ARGV[4])
 end
 return redis.call('XACK',KEYS[1],ARGV[1],ARGV[2])`;
 const renew = `
@@ -26,14 +38,19 @@ async function handle([id, fields]: [string, string[]]) {
   const data: Record<string, string> = Object.create(null);
   for (let i = 0; i < fields.length; i += 2) data[fields[i]] = fields[i + 1];
   const { tenant = "", job = "", clips = "" } = data;
-  const key = "video:v1:" + tenant + ":" + job;
+  const key =
+    "video:v1:" +
+    tenant +
+    ":" +
+    job +
+    (stage === "assemble" ? "" : ":" + stage);
   if (
     !valid(tenant, job, clips) ||
     (await redis.get(key + ":request")) !== clips
   ) {
     await redis
       .multi()
-      .xadd("video:v1:rejected", "*", "id", id)
+      .xadd("video:v1:rejected", "*", "id", id, "stage", stage)
       .xack(stream, group, id)
       .exec();
     return;
@@ -46,7 +63,11 @@ async function handle([id, fields]: [string, string[]]) {
     let status = await redis.get(key + ":result");
     if (!status) {
       try {
-        await assemble(root, tenant, job, clips);
+        const dir = join(await realpath(root), tenant, job);
+        if ((await realpath(dir)) !== dir) throw Error("unexpected directory");
+        if (stage === "plan") await plan(dir, clips);
+        else if (stage === "dialogue") await dialogue(dir, clips);
+        else await assemble(root, tenant, job, clips, stage === "cut");
         status = "done";
       } catch (error) {
         console.error(id, error);
@@ -65,6 +86,7 @@ async function handle([id, fields]: [string, string[]]) {
       status,
       tenant,
       job,
+      stage,
     );
   } finally {
     clearInterval(timer);
