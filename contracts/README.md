@@ -23,3 +23,7 @@ The optional --directed command runs three sequential stages. Use video:v1:plan 
 Go waits for done before sending the next stage. A terminal failure blocks subsequent stages. Re-running the command reuses terminal results. If the submitter stops, the operator must restart it to advance the job. This is a local workflow without a persistent Go scheduler.
 
 shots.json contains 1–75 objects in edit order with each zero-based clip number exactly once, an integer camera from 0 to 74 and a boolean dialogue. Files refer to source clip numbers. A true flag requires a matching numbered WAV file (16-bit PCM, one or two channels, 8–48 kHz, maximum 24 MiB). Dialogue shots are limited to 120 seconds. Lines exceeding shot length beyond millisecond rounding fail. See the [example](../docs/architecture/ENGINES.md).
+
+## P02 server path
+
+The [production API](PRODUCTIONS.md) shares the Go queue publisher with the CLI. New dispatches also retain the stream entry ID under the stage key with suffix :entry. A repeated submission checks whether that entry or its terminal result remains before publishing again. A worker recreates its group after NOGROUP. The server persists its checkpoints independently in MongoDB. CLI-only jobs retain the original manual restart behavior.

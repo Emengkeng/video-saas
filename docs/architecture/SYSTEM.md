@@ -4,7 +4,7 @@
 
 The Go CLI writes immutable assembly requests to a Redis stream. A private Node 24 worker runs a small TypeScript adaptation of Toonflow's timeline code. It probes numbered files, sizes frames to the first clip, converts to 24 fps, pads missing audio with silence and renders an H.264/AAC MP4. Redis holds local request and result keys. The [message contract](../../contracts/README.md) specifies retry behavior.
 
-Only the timeline subset runs here. The complete Bun editor, AI agent and provider services are absent. The supplied LastSaaS Go server and React/Vite frontend remain unchanged. There is no customer endpoint or tenant authentication in the local CLI.
+The [LastSaaS production API](../../contracts/PRODUCTIONS.md) adds JWT and membership checks to both free assembly modes. Each MongoDB record embeds its pending dispatch and durable checkpoints. The relay and CLI share a single Redis publisher. Keep the local CLI private. The React/Vite frontend, full Bun editor and paid providers are outside P02.
 
 ## Target application
 

@@ -4,6 +4,12 @@ The owner resumed development and moved away from the custom animation engine. T
 
 P01 exercised Go submission, Redis 7 consumer recovery with a simulated stale pending entry, a duplicate request, conflicting count, missing media under another tenant, mixed resolutions and a silent clip joined to an audio clip. The two-second synthetic MP4 passed FFprobe duration and stream checks. Run make install verify smoke from the root. Error messages from the conflict and missing-input probes are expected.
 
-P02 is next. See [acceptance criteria](ROADMAP.md). No customer-facing production endpoints, charged calls, real identity checks in the worker, visual approval, scale benchmark or deployment have been demonstrated. Keep the local harness private.
+At the P01 checkpoint P02 was next. See [acceptance criteria](ROADMAP.md). No customer-facing production endpoints, charged calls, real identity checks in the worker, visual approval, scale benchmark or deployment have been demonstrated. Keep the local harness private.
 
-P01b adds the [directed pipeline](../architecture/ENGINES.md). Local tests verified reversed shot order by decoding pixels, camera grouping, replacement tone frequency and duration, silence padding, repeat submission, mode conflicts and failure when dialogue is missing. The current adapter accepts an authored plan and recorded audio. No model-generated performance has been validated. P02 should persist both mode and per-stage checkpoints.
+P01b adds the [directed pipeline](../architecture/ENGINES.md). Local tests verified reversed shot order by decoding pixels, camera grouping, replacement tone frequency and duration, silence padding, repeat submission, mode conflicts and failure when dialogue is missing. The current adapter accepts an authored plan and recorded audio. No model-generated performance has been validated. P02 now persists both mode and per-stage checkpoints.
+
+## P02 · 20 December 2026
+
+The opt-in LastSaaS server now owns authenticated free assembly. See the [operator and API reference](../../contracts/PRODUCTIONS.md). Current tenant members share access to approved jobs. Go verifies content digests, stores the dispatch intent inside the job and advances stages using Redis result keys. Both CLI and server use backend/pkg/productionqueue.
+
+Local checks exercised MongoDB 7.0.26 as a single-node replica set, Redis 7, JWT middleware, two tenants, real FFmpeg workers and synthetic footage. The integration test controls relay ticks and reopens the service to simulate restart. It covers missing and modified inputs, duplicate and conflicting keys, deleted Redis data, recreated streams, terminal replay, authenticated download and membership revocation. It does not simulate host loss or a multi-node election. Run make install verify smoke production-test and go test ./... in apps/saas/backend. P03 is next. No frontend, paid calls or deployment in this phase.

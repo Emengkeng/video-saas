@@ -2,7 +2,7 @@
 
 A studio for recurring drama series and 10–60 minute films. Go coordinates production through Redis Streams. The first working feature joins local MP4 shots into a chapter using a TypeScript worker adapted from Toonflow and FFmpeg.
 
-**Current status** — local assembly and recovery work. The studio UI, customer billing and AI generation are still separate from the worker. Long-form continuity, publishing rights and cost per usable minute remain open.
+**Current status** — the [authenticated production API](contracts/PRODUCTIONS.md) accepts approved revisions, tracks assembly in MongoDB and serves completed films to current tenant members. Studio UI, paid jobs and AI generation remain separate. Long-form continuity, publishing rights and cost per usable minute remain open.
 
 ## Run the local pipeline
 
@@ -15,6 +15,8 @@ make smoke
 ```
 
 The smoke test uses a private temporary Redis server, two generated clips and no API keys. It simulates an abandoned job, checks duplicate requests and verifies that a different tenant cannot reuse the first tenant's input.
+
+With MongoDB 7 mongod on PATH, run `make production-test` to exercise the API against a temporary replica set and real Redis workers.
 
 ## Assemble your own clips
 

@@ -7,3 +7,7 @@ Resumed implementation at the owner's direction. Retired the custom renderer, un
 ## 2026-12-20 · P01b
 
 Added optional Go-directed stage sequencing, ViMax camera grouping, AIDrama waveform preparation and Toonflow ordered audio replacement. Plain assembly remains available. The engine modules are independent of the upstream applications. No customer billing or provider calls were introduced.
+
+## 2026-12-20 · P02
+
+Added opt-in authenticated production routes, immutable operator imports, tenant-scoped idempotency, MongoDB validation and embedded outbox, stage reconciliation and protected downloads. Shared the Redis submitter with the CLI and added a local replica-set integration test.

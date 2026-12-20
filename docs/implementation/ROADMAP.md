@@ -6,19 +6,20 @@ Go, Redis Streams, Toonflow timeline adaptation and FFmpeg. See [handoff](HANDOF
 
 ## P01b · Complete — directed assembly
 
-[Three local workers](../architecture/ENGINES.md) process approved inputs. P02 should persist stage checkpoints and immutable revisions for both modes.
+[Three local workers](../architecture/ENGINES.md) process approved inputs. P02 persists stage checkpoints and immutable revisions for both modes.
 
-## P02 · Selected — authenticated production jobs
+## P02 · Complete — authenticated production jobs
 
-Implement in apps/saas/backend. Reuse LastSaaS auth and tenant membership. Add a MongoDB job record, validation, indexes and migration, immutable input revisions and transactional outbox. Start with preapproved internal assets and free assembly. Define POST /api/productions and GET /api/productions/{id}. Return 202 for accepted work. Make idempotency tenant-scoped, fail on payload conflict and deny cross-tenant lookups. Deliver outbox records through the existing submit contract, consume results idempotently and expose queued, running, completed and failed states with authorized output access.
+The [API contract](../../contracts/PRODUCTIONS.md) covers approval, tenant-scoped requests, status, output, embedded outbox and recovery. Tests use a disposable replica set and real workers.
 
-Test multiple tenants, duplicate submission, missing media, lost Redis data, restart between database commit and publish, repeated completion and output access after revocation. Use a disposable MongoDB replica set. Keep paid generation disabled.
+## P03 · Selected — series and story planning
+
+Add versioned series, cast, voice references and settings. Turn an original script into a reviewable shot plan through Toonflow and ViMax adapters. Link shots to approved asset revisions, preserve previous edits and test tenant boundaries. Keep real provider calls disabled by default.
 
 ## Later milestones
 
 | ID | Deliverable | Evidence required |
 | --- | --- | --- |
-| P03 | Series and cast references, Toonflow storyboards and ViMax script analysis, direction and shot planning | Script produces a reviewable shot plan with stable asset revisions |
 | P04 | Cost ledger and first generation provider with ViMax shot execution | Quote, reserve, submit, reconcile uncertain outcomes, settle once, refund unused credits in test mode |
 | P05 | Quick Create and Studio in React/Vite | Review script, revise cast, approve price, follow progress, regenerate one shot and download |
 | P06 | AIDrama voice synthesis, lip-sync provider, captions and chapter assembly | Review a 10-minute original pilot for continuity, sync, usable footage cost and recovery |

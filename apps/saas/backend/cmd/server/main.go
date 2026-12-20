@@ -24,6 +24,7 @@ import (
 	"lastsaas/internal/middleware"
 	"lastsaas/internal/models"
 	"lastsaas/internal/planstore"
+	"lastsaas/internal/production"
 	stripeservice "lastsaas/internal/stripe"
 	"lastsaas/internal/syslog"
 	"lastsaas/internal/telemetry"
@@ -536,6 +537,13 @@ func main() {
 	protectedAuth.HandleFunc("/delete-account", authHandler.DeleteAccount).Methods("POST")
 	protectedAuth.HandleFunc("/export-data", authHandler.ExportData).Methods("GET")
 
+	stopProductions, err := production.Start(database, guarded, authMiddleware, tenantMiddleware)
+	if err != nil {
+		slog.Error("Production startup failed", "error", err)
+		os.Exit(1)
+	}
+	defer stopProductions()
+
 	// Tenant-scoped routes (require JWT + tenant context)
 	tenantAPI := guarded.PathPrefix("/tenant").Subrouter()
 	tenantAPI.Use(authMiddleware.RequireAuth)
@@ -796,8 +804,8 @@ func main() {
 	c := cors.New(cors.Options{
 		AllowedOrigins:   []string{cfg.Frontend.URL},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowedHeaders:   []string{"Authorization", "Content-Type", "X-Tenant-ID"},
-		ExposedHeaders:   []string{"X-Request-ID", "X-API-Version"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type", "X-Tenant-ID", "Idempotency-Key"},
+		ExposedHeaders:   []string{"X-Request-ID", "X-API-Version", "Location", "Content-Range"},
 		AllowCredentials: true,
 		MaxAge:           86400,
 	})

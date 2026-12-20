@@ -78,6 +78,8 @@ func percentile(sorted []float64, p float64) float64 {
 	return sorted[lower]*(1-frac) + sorted[upper]*frac
 }
 
+func (w *metricsResponseWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
 // metricsResponseWriter wraps http.ResponseWriter to capture the status code.
 type metricsResponseWriter struct {
 	http.ResponseWriter

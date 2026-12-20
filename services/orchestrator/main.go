@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"lastsaas/pkg/productionqueue"
 	"log"
 	"os"
 	"regexp"
@@ -22,37 +23,18 @@ func validate(tenant, job string, count int) error {
 	return nil
 }
 
-// A retry with the same ID must refer to the same immutable input directory.
-var submit = redis.NewScript(`
-local mode=redis.call("GET", KEYS[3])
-if mode and mode ~= ARGV[4] then return redis.error_reply("job mode conflict") end
-if ARGV[4]=="directed" and redis.call("EXISTS", KEYS[4])==1 then return redis.error_reply("legacy assembly exists") end
-local previous = redis.call("GET", KEYS[1])
-if previous then
- if previous ~= ARGV[3] then return redis.error_reply("job already exists with different clip count") end
- return 0
-end
-redis.call("XADD",KEYS[2],"*","tenant",ARGV[1],"job",ARGV[2],"clips",ARGV[3])
-redis.call("SET",KEYS[3],ARGV[4])
-redis.call("SET",KEYS[1],ARGV[3])
-return 1`)
-
 func stage(ctx context.Context, client *redis.Client, tenant, job string, count int, name, mode string) error {
 	if err := validate(tenant, job, count); err != nil {
 		return err
 	}
-	base := "video:v1:" + tenant + ":" + job
-	key := base
-	if name != "assemble" {
-		key += ":" + name
-	}
-	if err := submit.Run(ctx, client, []string{key + ":request", "video:v1:" + name, base + ":mode", base + ":request"}, tenant, job, count, mode).Err(); err != nil {
+	key, err := productionqueue.Submit(ctx, client, tenant, job, count, name, mode)
+	if err != nil {
 		return err
 	}
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
 	for {
-		result, err := client.Get(ctx, key+":result").Result()
+		result, err := client.Get(ctx, key).Result()
 		switch {
 		case err == nil:
 			if result != "done" {

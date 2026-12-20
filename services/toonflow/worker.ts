@@ -93,38 +93,51 @@ async function handle([id, fields]: [string, string[]]) {
   }
 }
 
-try {
-  await redis.xgroup("CREATE", stream, group, "0", "MKSTREAM");
-} catch (e: any) {
-  if (!e.message.includes("BUSYGROUP")) throw e;
-}
-let cursor = "0-0";
-for (;;) {
-  const [next, claimed] = (await redis.xautoclaim(
-    stream,
-    group,
-    worker,
-    idle,
-    cursor,
-    "COUNT",
-    1,
-  )) as [string, [string, string[]][]];
-  cursor = next;
-  if (claimed.length) {
-    await handle(claimed[0]);
-    continue;
+async function ensureGroup() {
+  try {
+    await redis.xgroup("CREATE", stream, group, "0", "MKSTREAM");
+  } catch (e: any) {
+    if (!e.message.includes("BUSYGROUP")) throw e;
   }
-  const items = await redis.xreadgroup(
-    "GROUP",
-    group,
-    worker,
-    "COUNT",
-    1,
-    "BLOCK",
-    2000,
-    "STREAMS",
-    stream,
-    ">",
-  );
-  if (items) await handle(items[0][1][0] as [string, string[]]);
+}
+await ensureGroup();
+async function consume() {
+  let cursor = "0-0";
+  for (;;) {
+    const [next, claimed] = (await redis.xautoclaim(
+      stream,
+      group,
+      worker,
+      idle,
+      cursor,
+      "COUNT",
+      1,
+    )) as [string, [string, string[]][]];
+    cursor = next;
+    if (claimed.length) {
+      await handle(claimed[0]);
+      continue;
+    }
+    const items = await redis.xreadgroup(
+      "GROUP",
+      group,
+      worker,
+      "COUNT",
+      1,
+      "BLOCK",
+      2000,
+      "STREAMS",
+      stream,
+      ">",
+    );
+    if (items) await handle(items[0][1][0] as [string, string[]]);
+  }
+}
+for (;;) {
+  try {
+    await consume();
+  } catch (err: any) {
+    if (!err.message.includes("NOGROUP")) throw err;
+    await ensureGroup();
+  }
 }

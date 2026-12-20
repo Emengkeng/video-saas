@@ -4,6 +4,6 @@ Follow the [root setup](README.md). Use standalone Redis 7 on loopback with a de
 
 A stopped worker can be restarted with the same Redis and media root. Pending entries become reclaimable after 60 seconds. A terminal failure needs a new job ID after correcting the inputs. Do not run FLUSHDB. The smoke script creates and removes its own temporary instance.
 
-Production is pending. Before rollout implement P02, restrict worker permissions, sandbox media decoding, configure authenticated encrypted Redis with persistence and no eviction, bound retention and CPU/disk usage, reconcile stale jobs and balances, test backups and replace local paths with authorized object storage. No cloud deployment or paid accounts are required for the local checks.
+Production is pending. For the opt-in P02 server use the [API setup and migration](contracts/PRODUCTIONS.md). Before rollout restrict worker permissions, sandbox media decoding, configure authenticated encrypted Redis with persistence and no eviction, bound retention and CPU/disk usage, reconcile stale jobs and balances, test backups and replace local paths with authorized object storage. No cloud deployment or paid accounts are required for the local checks.
 
 For directed jobs, run all [three stage workers](docs/architecture/ENGINES.md) against the same private Redis and local media root. Install Python 3.10+ on the plan host. Restart all workers together when upgrading from the original assembly contract.

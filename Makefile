@@ -10,3 +10,7 @@ verify:
 
 smoke:
 	bash scripts/smoke.sh
+
+.PHONY: production-test
+production-test:
+	bash scripts/production-test.sh

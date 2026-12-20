@@ -12,7 +12,7 @@ for source in json.loads(Path("provenance/source-manifest.json").read_text())["s
 for notice in ("apps/saas/LICENSE", "services/toonflow/LICENSE.toonflow", "services/vimax/LICENSE"):
     assert "MIT" in Path(notice).read_text()
 assert "Apache License" in Path("services/aidrama/LICENSE").read_text()
-for page in [*Path(".").glob("*.md"), *Path("docs").rglob("*.md"), Path("contracts/README.md")]:
+for page in [*Path(".").glob("*.md"), *Path("docs").rglob("*.md"), *Path("contracts").glob("*.md")]:
     if "reference" in page.parts:
         continue
     for link in re.findall(r"\]\(([^)]+)\)", page.read_text()):

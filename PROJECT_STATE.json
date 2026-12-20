@@ -7,13 +7,15 @@
   "research_snapshot": "bc23870425b9140ff8bf2a01d7872d72efd0469b",
   "completed": [
     "P01",
-    "P01b"
+    "P01b",
+    "P02"
   ],
-  "selected_task": "P02",
+  "selected_task": "P03",
   "roadmap": "docs/implementation/ROADMAP.md",
   "evidence": "docs/implementation/HANDOFF.md",
   "frontend_workflow": "docs/design/README.md",
-  "product_integration_implemented": false,
+  "product_integration_implemented": true,
   "paid_generation_verified": false,
-  "deployment_performed": false
+  "deployment_performed": false,
+  "integration_scope": "Opt-in LastSaaS API for free assembly of approved revisions. No studio UI, generation or paid jobs."
 }
