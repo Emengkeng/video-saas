@@ -148,7 +148,7 @@ func TestProductionLifecycle(t *testing.T) {
 	if rdb.XLen(ctx, "video:v1:plan").Val() != 1 {
 		t.Fatal("lost stream entry was not restored")
 	}
-	for _, stage := range []string{"plan", "dialogue", "cut", "assemble"} {
+	for _, stage := range []string{"plan", "dialogue", "cut", "assemble", "storyboard"} {
 		cmd := exec.CommandContext(ctx, "node", "../../../../../services/toonflow/worker.ts", stage)
 		cmd.Env = append(os.Environ(), "REDIS_URL=redis://"+address, "MEDIA_ROOT="+root)
 		cmd.Stderr = os.Stderr
@@ -197,6 +197,66 @@ func TestProductionLifecycle(t *testing.T) {
 	bad := strings.TrimPrefix(request(b, "", "missing", revB, 202).Header().Get("Location"), "/api/productions")
 	must(t, os.Remove(filepath.Join(root, "approved", b.Hex(), revB, "0.mp4")))
 	await(b, bad, "failed")
+	// P03: exercise the same auth, Mongo outbox and actual storyboard consumer.
+	t.Setenv("OPENAI_PLANNING_TENANT", "")
+	studio := func(tenant primitive.ObjectID, path, body, key string, status int) map[string]any {
+		t.Helper()
+		method := "POST"
+		if body == "" {
+			method = "GET"
+		}
+		req := httptest.NewRequest(method, "/api/"+path, strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("X-Tenant-ID", tenant.Hex())
+		req.Header.Set("Idempotency-Key", key)
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		if w.Code != status {
+			t.Fatalf("%s: want %d, got %d %.200s", path, status, w.Code, w.Body.String())
+		}
+		if status >= 400 {
+			return nil
+		}
+		var result map[string]any
+		must(t, json.Unmarshal(w.Body.Bytes(), &result))
+		return result
+	}
+	seriesJSON := `{"approved":true,"title":"Rain","cast":[{"id":"lea","description":"red coat","voice":"voice1"}],"settings":[{"id":"cafe","description":"corner cafe"}]}`
+	studio(a, "series", strings.Replace(seriesJSON, "true", "false", 1), "", 400)
+	rev1 := studio(a, "series", seriesJSON, "", 201)["id"].(string)
+	studio(b, "series/"+rev1, "", "", 404)
+	route := "series/" + rev1 + "/storyboards"
+	live := `{"provider":"openai","script":"Lea turns."}`
+	studio(a, route, live, "live", 403)
+	draft := `{"provider":"manual","script":"Lea turns.","shots":[{"setting":"cafe","cast":["lea"],"speaker":"lea","line":"Wait.","action":"Turns.","framing":"wide","seconds":4}]}`
+	studio(a, route, strings.Replace(draft, "cafe", "other", 1), "bad-ref", 400)
+	studio(b, route, draft, "first", 404)
+	first := studio(a, route, draft, "first", 202)["id"].(string)
+	if studio(a, route, draft, "first", 202)["id"] != first {
+		t.Fatal("plan duplicated")
+	}
+	studio(a, route, strings.Replace(draft, "wide", "tight", 1), "first", 409)
+	studio(a, "productions/"+first+"/approve", "{}", "", 404)
+	old := await(a, "/"+first, "completed")
+	if old.Board == nil || old.Board.Seconds != 4 || old.Board.Shots[0].Revision != rev1 || old.Story.Series.Cast[0].Voice != "voice1" {
+		t.Fatalf("invalid board: %+v", old)
+	}
+	studio(b, "productions/"+first+"/approve", "{}", "", 404)
+	studio(a, "productions/"+first+"/approve", "{}", "", 200)
+	revised := strings.Replace(seriesJSON, "red coat", "blue coat", 1)
+	rev2 := studio(a, "series", `{"parent":"`+rev1+`",`+revised[1:], "", 201)["id"].(string)
+	studio(b, "series", `{"parent":"`+rev1+`",`+revised[1:], "", 404)
+	revisedDraft := `{"parent":"` + first + `",` + strings.Replace(draft, "wide", "tight", 1)[1:]
+	second := studio(a, "series/"+rev2+"/storyboards", revisedDraft, "second", 202)["id"].(string)
+	changedBoard := await(a, "/"+second, "completed")
+	if changedBoard.Board.Shots[0].Framing != "tight" || changedBoard.Approved || changedBoard.Story.Series.Cast[0].Description != "blue coat" {
+		t.Fatal("edits lost")
+	}
+	retained := await(a, "/"+first, "completed")
+	if !retained.Approved || retained.Story.Series.Cast[0].Description != "red coat" || retained.Board.Shots[0].Framing != "wide" {
+		t.Fatal("previous board mutated")
+	}
+
 	_, err = database.TenantMemberships().DeleteOne(ctx, bson.M{"tenantId": a, "userId": user})
 	must(t, err)
 	request(a, loc+"/output", "", "", 403)

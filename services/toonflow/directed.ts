@@ -14,7 +14,7 @@ async function checkFile(file: string, max = Infinity) {
   const info = await lstat(file);
   if (!info.isFile() || info.size > max) throw Error("invalid local input");
 }
-async function publish(file: string, bytes: Buffer) {
+export async function publish(file: string, bytes: Buffer) {
   const temp = file + "." + randomUUID();
   await writeFile(temp, bytes, { flag: "wx" });
   try {

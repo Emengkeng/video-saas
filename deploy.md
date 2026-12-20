@@ -7,3 +7,5 @@ A stopped worker can be restarted with the same Redis and media root. Pending en
 Production is pending. For the opt-in P02 server use the [API setup and migration](contracts/PRODUCTIONS.md). Before rollout restrict worker permissions, sandbox media decoding, configure authenticated encrypted Redis with persistence and no eviction, bound retention and CPU/disk usage, reconcile stale jobs and balances, test backups and replace local paths with authorized object storage. No cloud deployment or paid accounts are required for the local checks.
 
 For directed jobs, run all [three stage workers](docs/architecture/ENGINES.md) against the same private Redis and local media root. Install Python 3.10+ on the plan host. Restart all workers together when upgrading from the original assembly contract.
+
+P03 adds seriesRevisions and updates the productionJobs validator on opt-in startup. Run the [storyboard worker](contracts/STORYBOARDS.md) for planning. Keep OPENAI_PLANNING_TENANT, ALLOW_PAID_TAKE and provider keys unset for local development. Before downgrading, stop new submissions and drain storyboard jobs. Previous validators cannot process those records.

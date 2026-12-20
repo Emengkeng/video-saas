@@ -18,6 +18,10 @@ import (
 )
 
 type Job struct {
+	Story    *story `json:"story,omitempty" bson:"story,omitempty"`
+	Board    *board `json:"board,omitempty" bson:"board,omitempty"`
+	Approved bool   `json:"approved,omitempty" bson:"approved,omitempty"`
+
 	ID        primitive.ObjectID `bson:"_id" json:"id"`
 	Tenant    primitive.ObjectID `bson:"tenantId" json:"-"`
 	User      primitive.ObjectID `bson:"userId" json:"-"`
@@ -37,6 +41,7 @@ type Job struct {
 
 type Service struct {
 	jobs   *mongo.Collection
+	series *mongo.Collection
 	client *redis.Client
 	root   string
 }
@@ -57,11 +62,14 @@ func Open(ctx context.Context, database *mongo.Database, client *redis.Client, r
 	for _, field := range []string{"created", "updated", "dispatchAt"} {
 		props[field] = bson.M{"bsonType": "date"}
 	}
-	stages := bson.A{"assemble", "plan", "dialogue", "cut"}
+	stages := bson.A{"assemble", "plan", "dialogue", "cut", "storyboard"}
+	props["approved"] = bson.M{"bsonType": "bool"}
+	props["story"] = bson.M{"bsonType": "object", "required": bson.A{"series", "script", "provider"}}
+	props["board"] = bson.M{"bsonType": "object", "required": bson.A{"shots", "seconds", "cameras"}}
 	props["stage"] = bson.M{"enum": stages}
 	props["completed"] = bson.M{"bsonType": "array", "items": bson.M{"enum": stages}, "uniqueItems": true}
 	props["status"] = bson.M{"enum": bson.A{"queued", "running", "completed", "failed"}}
-	props["mode"] = bson.M{"enum": bson.A{"assembly", "directed"}}
+	props["mode"] = bson.M{"enum": bson.A{"assembly", "directed", "storyboard"}}
 	props["revision"] = bson.M{"bsonType": "string", "pattern": revisionID.String()}
 	props["key"] = bson.M{"bsonType": "string", "pattern": keyPattern.String()}
 	props["clips"] = bson.M{"bsonType": "int", "minimum": 1, "maximum": 75}
@@ -84,7 +92,11 @@ func Open(ctx context.Context, database *mongo.Database, client *redis.Client, r
 	if err != nil {
 		return nil, err
 	}
-	return &Service{jobs, client, root}, nil
+	series, err := seriesStore(ctx, database)
+	if err != nil {
+		return nil, err
+	}
+	return &Service{jobs: jobs, series: series, client: client, root: root}, nil
 }
 
 func (s *Service) output(j Job) (*os.File, error) {
@@ -118,7 +130,13 @@ func (s *Service) tick(ctx context.Context, now time.Time) error {
 	}
 	process := func() error {
 		if j.Status == "queued" {
-			if err := s.stageInputs(j); err != nil {
+			var inputErr error
+			if j.Mode == "storyboard" {
+				_, inputErr = s.storyFiles(j)
+			} else {
+				inputErr = s.stageInputs(j)
+			}
+			if err := inputErr; err != nil {
 				if errors.Is(err, invalid) || os.IsNotExist(err) {
 					finish("failed")
 					return nil
@@ -146,6 +164,15 @@ func (s *Service) tick(ctx context.Context, now time.Time) error {
 			set["stage"] = stage
 			set["status"] = "running"
 			set["dispatchAt"] = now
+		} else if j.Mode == "storyboard" {
+			b, err := s.readBoard(j)
+			if err != nil {
+				finish("failed")
+				return nil
+			}
+			set["board"] = b
+			set["clips"] = len(b.Shots)
+			finish("completed")
 		} else {
 			f, err := s.output(j)
 			if err != nil {

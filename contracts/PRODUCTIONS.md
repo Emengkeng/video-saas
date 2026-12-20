@@ -1,6 +1,6 @@
 # Authenticated production API
 
-P02 accepts free assembly of reviewed internal assets. The authenticated user must be an active member of the selected tenant for each request. Jobs and files are shared within a tenant. Access keys, direct file paths, custom commands, generation options and uploads are unsupported.
+For storyboard jobs see the [series API](STORYBOARDS.md). P02 accepts free assembly of reviewed internal assets. The authenticated user must be an active member of the selected tenant for each request. Jobs and files are shared within a tenant. Access keys, direct file paths, custom commands, generation options and uploads are unsupported.
 
 ## Enable locally
 

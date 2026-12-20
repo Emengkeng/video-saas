@@ -11,3 +11,7 @@ Added optional Go-directed stage sequencing, ViMax camera grouping, AIDrama wave
 ## 2026-12-20 · P02
 
 Added opt-in authenticated production routes, immutable operator imports, tenant-scoped idempotency, MongoDB validation and embedded outbox, stage reconciliation and protected downloads. Shared the Redis submitter with the CLI and added a local replica-set integration test.
+
+## 2026-12-20 · P03
+
+Added series revisions, storyboard jobs, review and approval, OpenAI structured planning, fal queue submission and polling, ElevenLabs speech conversion, and provider contract tests. The optional take commands run separately from customer billing.

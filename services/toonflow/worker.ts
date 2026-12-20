@@ -1,3 +1,4 @@
+import { storyboard } from "./storyboard.ts";
 import { Redis } from "ioredis";
 import { randomUUID } from "node:crypto";
 import { assemble, valid } from "./assemble.ts";
@@ -10,6 +11,7 @@ const stage = process.argv[2] ?? "assemble";
 const groups = new Map([
   ["assemble", "toonflow-v1"],
   ["plan", "vimax-v1"],
+  ["storyboard", "storyboard-v1"],
   ["dialogue", "aidrama-v1"],
   ["cut", "toonflow-cut-v1"],
 ]);
@@ -65,7 +67,8 @@ async function handle([id, fields]: [string, string[]]) {
       try {
         const dir = join(await realpath(root), tenant, job);
         if ((await realpath(dir)) !== dir) throw Error("unexpected directory");
-        if (stage === "plan") await plan(dir, clips);
+        if (stage === "storyboard") await storyboard(dir, tenant);
+        else if (stage === "plan") await plan(dir, clips);
         else if (stage === "dialogue") await dialogue(dir, clips);
         else await assemble(root, tenant, job, clips, stage === "cut");
         status = "done";

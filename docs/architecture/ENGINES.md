@@ -38,4 +38,4 @@ JSON
 ffprobe "$dir/movie.mp4"
 ```
 
-The example plays clip 1 before clip 0. Both share camera 4. Inspect plan.json for the camera groups and 1.voice.wav for the aligned audio. No model is called. Re-run the same CLI command to resume after an interrupted submitter. Use a new directory and ID if any source changes or a stage fails. Run make smoke for a self-contained demonstration.
+The example plays clip 1 before clip 0. Both share camera 4. Inspect plan.json for the camera groups and 1.voice.wav for the aligned audio. No model is called by this assembly example. See [provider integrations](../../contracts/STORYBOARDS.md) for script planning, video and speech. Re-run the same CLI command to resume after an interrupted submitter. Use a new directory and ID if any source changes or a stage fails. Run make smoke for a self-contained demonstration.

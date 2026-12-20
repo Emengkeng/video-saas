@@ -12,6 +12,7 @@ import (
 
 	"lastsaas/internal/db"
 	"lastsaas/internal/middleware"
+	"lastsaas/internal/models"
 
 	"github.com/gorilla/mux"
 	"github.com/redis/go-redis/v9"
@@ -23,10 +24,16 @@ import (
 var keyPattern = regexp.MustCompile("^[A-Za-z0-9_-]{1,128}$")
 
 func (s *Service) Routes(router *mux.Router, auth *middleware.AuthMiddleware, tenant *middleware.TenantMiddleware) {
+	series := router.PathPrefix("/series").Subrouter()
+	series.Use(auth.RequireAuth, tenant.RequireTenant)
+	series.HandleFunc("", s.serve).Methods("POST")
+	series.HandleFunc("/{series}", s.serve).Methods("GET")
+	series.HandleFunc("/{series}/storyboards", s.serve).Methods("POST")
 	api := router.PathPrefix("/productions").Subrouter()
 	api.Use(auth.RequireAuth, tenant.RequireTenant)
 	api.HandleFunc("", s.serve).Methods("POST")
 	api.HandleFunc("/{id}", s.serve).Methods("GET")
+	api.HandleFunc("/{id}/{action:approve}", s.serve).Methods("POST")
 	api.HandleFunc("/{id}/{action:output}", s.serve).Methods("GET")
 }
 
@@ -63,6 +70,10 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request) {
 	_, apiKey := middleware.GetAPIKeyFromContext(ctx)
 	if apiKey || !tok || !uok || !mok || membership.TenantID != tenant.ID || membership.UserID != user.ID {
 		http.Error(w, "membership required", 403)
+		return
+	}
+	if mux.Vars(r)["action"] == "approve" || r.URL.Path == "/api/series" || mux.Vars(r)["series"] != "" {
+		s.stories(w, r, tenant.ID, user.ID, membership.Role == models.RoleOwner)
 		return
 	}
 	var j Job
@@ -125,7 +136,7 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if mux.Vars(r)["action"] == "output" {
-			if j.Status != "completed" {
+			if j.Status != "completed" || j.Mode == "storyboard" {
 				http.Error(w, "output unavailable", 409)
 				return
 			}
