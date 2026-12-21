@@ -1,3 +1,5 @@
+import { Guide } from './Guide';
+import { setupStory, summary, renameRole } from './guide';
 import { StoryTime, Review } from './Timeline';
 import { revise, timelineError } from './timeline';
 import { Design, SceneChoices, WorldFields } from './World';
@@ -135,12 +137,25 @@ export function Create({
     })),
   };
   const initial = original ?? board?.story.series;
-  const [series, setSeries] = useState<Series>(
-    () =>
+  const [entry] = useState(() => {
+    const draft =
       initial ??
       (text === example.script
         ? exampleSeries
-        : fresh(text, voices, text ? state.title : undefined)),
+        : fresh(text, voices, text ? state.title : undefined));
+    if (!text || initial || seed || text === example.script) return { draft };
+    try {
+      return { draft, plan: setupStory(text, voices, state.title) };
+    } catch (e) {
+      return {
+        draft,
+        error:
+          e instanceof Error ? e.message : 'Check your script and try again.',
+      };
+    }
+  });
+  const [series, setSeries] = useState<Series>(
+    entry.plan?.series ?? entry.draft,
   );
   const [saved, setSaved] = useState(!!original);
   const [script, setScript] = useState(
@@ -148,6 +163,7 @@ export function Create({
   );
   const [shots, setShots] = useState<Draft['shots']>(
     () =>
+      entry.plan?.shots ??
       seed?.shots ??
       (text === example.script ? example.shots : undefined) ??
       (original ? [blankShot(original.settings[0].id)] : undefined) ??
@@ -183,6 +199,42 @@ export function Create({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const [manual, setManual] = useState(true);
+  const [beforeGuide, setBeforeGuide] = useState<Series | undefined>(
+    entry.plan ? entry.draft : undefined,
+  );
+  const [setupError, setSetupError] = useState(entry.error ?? '');
+  const [plannedScript, setPlannedScript] = useState<string | undefined>(
+    entry.plan ? text : undefined,
+  );
+  function guide() {
+    try {
+      const setup = setupStory(
+        script,
+        voices,
+        series.title === fresh(text, voices).title ? '' : series.title,
+      );
+      if (
+        JSON.stringify(series) !==
+          JSON.stringify({ ...entry.draft, title: series.title }) &&
+        !window.confirm(
+          'This preview starts with a fresh cast and locations. Continuing with it will replace your current setup. You can go back before accepting.',
+        )
+      )
+        return;
+      setBeforeGuide(series);
+      setSeries(setup.series);
+      setShots(setup.shots);
+      setPlannedScript(script);
+      setManual(true);
+      setSetupError('');
+      setError('');
+      window.scrollTo(0, 0);
+    } catch (e) {
+      setSetupError(
+        e instanceof Error ? e.message : 'Check your script and try again.',
+      );
+    }
+  }
   function prepare() {
     const next = splitScenes(script, series);
     if (next.length > 75) {
@@ -191,6 +243,7 @@ export function Create({
       );
       return;
     }
+    setPlannedScript(undefined);
     setShots(next);
     setError('');
   }
@@ -207,6 +260,12 @@ export function Create({
     try {
       if (!script.trim() || size(script) > 60000) {
         setError('Enter a story or split a long script into shorter chapters.');
+        return;
+      }
+      if (plannedScript !== undefined && plannedScript !== script) {
+        setError(
+          'You changed the story. Keep the current scenes or rebuild them before continuing.',
+        );
         return;
       }
       if (!saved) {
@@ -286,6 +345,7 @@ export function Create({
           parent: series.id || undefined,
           approved: true,
         });
+        setBeforeGuide(undefined);
         setSeries(next);
         setSaved(true);
         const ids = next.cast.map((r) => r.id);
@@ -364,6 +424,7 @@ export function Create({
         '/generation/' + id + '/output',
       );
       setScript(draft.script);
+      setPlannedScript(undefined);
       setShots(draft.shots);
       setManual(true);
     } catch (e) {
@@ -372,6 +433,36 @@ export function Create({
       setBusy(false);
     }
   }
+  if (beforeGuide)
+    return (
+      <form
+        className="stack wide editor"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <Guide
+          series={series}
+          shots={shots}
+          setSeries={setSeries}
+          setShots={setShots}
+          busy={busy}
+          error={error}
+          back={() => {
+            setSeries(beforeGuide);
+            setShots([]);
+            setBeforeGuide(undefined);
+            setPlannedScript(undefined);
+            setError('');
+          }}
+          customize={() => {
+            setBeforeGuide(undefined);
+            setError('');
+          }}
+        />
+      </form>
+    );
   return (
     <form
       className="stack wide editor"
@@ -420,7 +511,10 @@ export function Create({
               maxLength={60000}
               placeholder="Open with a scene. What happens, and who speaks?"
               value={script}
-              onChange={(e) => setScript(e.target.value)}
+              onChange={(e) => {
+                setScript(e.target.value);
+                setSetupError('');
+              }}
             />
           </label>
           {!saved && (
@@ -428,6 +522,53 @@ export function Create({
               Start with an idea or paste a script. Leave a blank line between
               scenes. You can edit each scene next.
             </p>
+          )}
+          {!saved && !initial && !series.id && !shots.length && (
+            <div className="stack">
+              <button type="button" disabled={!script.trim()} onClick={guide}>
+                Set up my story · Free
+              </button>
+              <small>
+                Preview a fresh cast, locations and scenes. Use “Location:
+                Market” or “Day 2” on its own line. Back to writing restores
+                your current choices.
+              </small>
+              {setupError && <p role="alert">{setupError}</p>}
+            </div>
+          )}
+          {plannedScript !== undefined && script !== plannedScript && (
+            <div className="stack">
+              <p role="status">
+                Your story changed. The scenes still use the previous text.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlannedScript(script);
+                  setError('');
+                }}
+              >
+                Keep current scenes
+              </button>
+              {!saved && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        'Discard these scene suggestions and keep the cast and locations?',
+                      )
+                    ) {
+                      setShots([]);
+                      setPlannedScript(undefined);
+                      setError('');
+                    }
+                  }}
+                >
+                  Discard scene suggestions
+                </button>
+              )}
+            </div>
           )}
           {!saved && (
             <Design series={series} change={setSeries} studio={studio} />
@@ -529,6 +670,17 @@ export function Create({
                     )
                   )
                     return;
+                  if (plannedScript !== undefined) {
+                    let next = shots;
+                    for (const c of cast)
+                      if (
+                        series.cast.some(
+                          (x) => x.id === c.id && display(x) !== display(c),
+                        )
+                      )
+                        next = renameRole(series, next, c.id, display(c));
+                    setShots(next);
+                  }
                   setSeries({ ...series, cast, relationships, pieces });
                 }}
               />
@@ -560,6 +712,7 @@ export function Create({
           ) : (
             <>
               <h2>Your scenes</h2>
+              <strong aria-live="polite">{summary(shots)}</strong>
               <Review series={series} shots={shots} update={update} />
               <datalist id="story-facts">
                 {[

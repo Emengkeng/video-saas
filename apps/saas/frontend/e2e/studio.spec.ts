@@ -378,6 +378,7 @@ test('beginner can start from plain text on a phone without paying', async ({
     .getByLabel('Your script')
     .fill('Nia wakes up.\n\nShe sees the sea.');
   await page.getByRole('button', { name: 'Start story' }).click();
+  await page.getByText('Customize cast, world and objects').click();
   await page.getByLabel('Character name').fill('Nía Belle');
   await page.getByLabel('Location name').fill('La Côte');
   await expect(page.locator('.studio')).not.toContainText(
@@ -413,6 +414,7 @@ test('review cast, choose and customize a look, then save a group without a voic
     .getByLabel('Your story idea')
     .fill('Nía: Keep the lights on.\nEli: I will.\n\nThe guests arrive.');
   await page.getByRole('button', { name: 'Start story' }).click();
+  await page.getByText('Customize cast, world and objects').click();
   await expect(page.getByLabel('Character name')).toHaveCount(3);
   const open = page.getByRole('button', { name: 'Choose look for Nía' });
   await open.click();
@@ -573,4 +575,44 @@ test('review a flashback without changing screen order', async ({ page }) => {
   await page.getByText('Mark as learned here').click();
   await expect(page.getByText('Checks passed')).toBeVisible();
   await expect(page.getByText(/knows The lantern opens/)).toBeVisible();
+});
+
+test('guided setup is editable and reversible before saving', async ({
+  page,
+}) => {
+  const { events } = await setup(page);
+  await page.goto('/studio?new');
+  const script =
+    'Day 2\nEXT. Market\nMira: The letter is gone.\nEli: Look under the lamp.\nDay 1\nINT. Kitchen\nMira opens the letter.';
+  await page.getByLabel('Your story', { exact: true }).fill(script);
+  await page.getByLabel('Character name').first().fill('Original');
+  page.on('dialog', (d) => d.accept());
+  const start = page.getByText('Set up my story · Free');
+  await start.click();
+  await page.getByText('Back to writing').click();
+  await expect(page.getByLabel('Character name').first()).toHaveValue(
+    'Original',
+  );
+  await start.click();
+  await page.getByLabel('Main character').fill('Míra');
+  await page.getByLabel('Story title').fill('The Missing Letter');
+  await page.getByLabel('Visual style').selectOption('Watercolor');
+  await expect(page.getByText(/Míra —/)).toBeVisible();
+  for (const width of [390, 1440, 768, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await capture(page, 'guide' + width);
+  }
+  await page.getByText('Use these characters').click();
+  const saved = page.waitForRequest(
+    (r) => r.method() === 'POST' && r.url().endsWith('/api/series'),
+  );
+  await page.getByText('Continue to scenes').click();
+  expect((await saved).postDataJSON().world.style).toBe('Watercolor');
+  await expect(
+    page.getByRole('textbox', { name: 'Dialogue', exact: true }).first(),
+  ).toHaveValue('The letter is gone.');
+  await expect(page.getByLabel('What happens?').first()).toHaveValue(
+    'Míra speaks.',
+  );
+  expect(events.quotes).toBe(0);
 });

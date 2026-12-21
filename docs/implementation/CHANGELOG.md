@@ -49,3 +49,9 @@ Added [Story Bible snapshots](../architecture/BIBLE.md), editable cast and dialo
 - P15 flags premature knowledge and object changes. Proposed edits apply to drafts only.
 - P16 adds a team library of illustrated actors with permission records and immutable role references.
 - [Screen review](../design/TIMELINE.md) covers the mobile status fix. P17 is next.
+
+## 21 December 2026 · Batch 4
+
+- P17 adds an editable free outline, screenplay locations and story days, dialogue timing suggestions and a return path to the full editor.
+- P18 replaces the copied chapter fixture with a queued storyboard. Tests cover approval, an expired quote, a higher replacement price, repeated confirmation and resuming an episode export.
+- P19 awaits live provider access and a spending decision.

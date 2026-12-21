@@ -13,7 +13,7 @@ The browser proposes editable roles before saving. P08–P10 use local text rule
 | 1 | Series revision, local character IDs, roles, editable appearance and voice aliases. Copy a character into another story as an independent snapshot. |
 | 2 (implemented) | Add world and style defaults with per-location overrides. Link relationships by IDs. Track appearance variants separately from identities. Version reusable locations, props and clothing. |
 | 3 (implemented) | Record events by story day separately from screen order. Project ownership and knowledge at each scene. Surface conflicts as proposed edits. Separate actor licenses from role histories. |
-| 4 | Reuse the same revision and approval operations for guided and automatic flows. Exercise recovery and price changes across chapters. |
+| 4 (implemented) | Reuse the same revision and approval operations for guided and automatic flows. Exercise recovery and price changes across chapters. |
 | 5 | Compare paid results against approved references. Validate rights, costs, billing and release controls before launch. |
 
-Batches 4–5 are design targets. Keep additions optional until migrations exist. Validate every link within its tenant and revision. A new provider must honor the same approved context and credit controls. Redis transports job references only.
+Batch 5 remains open. The guided preview stays in browser memory until the creator accepts the cast and locations. The saved storyboard still requires separate approval. Keep additions optional until migrations exist. Validate every link within its tenant and revision. A new provider must honor the same approved context and credit controls. Redis transports job references only.

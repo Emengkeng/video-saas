@@ -49,3 +49,7 @@ A creator can plan a flashback in a second country and choose who carries a keep
 ## Batch 3 · Story order, corrections and actors
 
 A creator revising Borrowed Light should spot who knows a secret before a flashback and resolve one warning without losing an approved scene. Start with the Batch 2 editor and My stories picker. Compare a separate timeline page, a fixed side rail and inline review. Choose inline review above editable scenes so the draft stays visible and phone readers get the same order. Keep the dashboard typography and dark or light controls. Omit a permanent extra column. Put actor reuse beside the portrait with a separate confirmation for saving permission. Cancel or retry without replacing the role.
+
+## Batch 4 · Guided setup
+
+A first-time writer can paste a short screenplay in New story and check its cast, locations, dialogue, running time and free drafting cost before saving. Use the previous story editor as the baseline. Compare a wizard, an extra page and an inline preview. Keep the preview beside the existing writing area, stacked on phones. Keep advanced options accessible. Explain what will be replaced and let the writer dismiss suggestions or review the scenes before approval. Use existing Studio tokens, type and focus behavior. Leave spending behind the owner’s separate quote confirmation.

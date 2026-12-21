@@ -17,7 +17,7 @@ import (
 type executeFunc func(context.Context, operation) outcome
 
 func (f executeFunc) Execute(ctx context.Context, o operation) outcome { return f(ctx, o) }
-func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, seriesID string, api func(primitive.ObjectID, string, string, string, int) map[string]any) {
+func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, seriesID, nextID string, api func(primitive.ObjectID, string, string, string, int) map[string]any) {
 	ctx := context.Background()
 	g := s.gen
 	tenants := g.db.Collection("tenants")
@@ -165,6 +165,7 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 	d.Credits = 2
 	api(b, routes, encode(d), "", 200)
 	r = Request{Kind: "video", Board: boardID, Mode: "balanced", Max: 8}
+	movieRoute := d
 	id = quote("movie", 200)["id"].(string)
 	api(a, "generation/"+id+"/confirm", `{"credits":8}`, "", 200)
 	g.engine = executeFunc(func(context.Context, operation) outcome { return outcome{pending: true, remote: "known-task"} })
@@ -275,31 +276,57 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 		t.Fatal("ledger deleted")
 	}
 	// A second episode reuses the cast revision and a new silent chapter.
-	var second Job
-	must(t, s.jobs.FindOne(ctx, scoped(a, boardID)).Decode(&second))
-	second.ID = primitive.NewObjectID()
-	second.Key = "silent"
-	second.Board.Shots[0].Speaker = ""
-	second.Board.Shots[0].Line = ""
-	_, e = s.jobs.InsertOne(ctx, second)
+	r = Request{Kind: "video", Board: nextID, Mode: "economy", Max: 8}
+	quote("unapproved", 404)
+	api(a, "productions/"+nextID+"/approve", "{}", "", 200)
+	expired := quote("oldPrice", 200)["id"].(string)
+	expiredID, e := primitive.ObjectIDFromHex(expired)
 	must(t, e)
-	r = Request{Kind: "video", Board: second.ID.Hex(), Mode: "economy", Max: 8}
+	updated, e := g.ops.UpdateOne(ctx, bson.M{"tenant": a, "_id": expiredID}, bson.M{"$set": bson.M{"expires": time.Now().Add(-time.Minute)}})
+	must(t, e)
+	if updated.ModifiedCount != 1 {
+		t.Fatal("expiry fixture missing")
+	}
+	api(a, "generation/"+expired+"/confirm", `{"credits":8}`, "", 409)
+	wallet(9973)
+	// A new price cannot silently exceed the original limit.
+	movieRoute.Credits = 3
+	api(b, routes, encode(movieRoute), "", 200)
+	quote("over-limit", 409)
+	r.Max = 12
 	nextVideo := quote("nextVideo", 200)["id"].(string)
-	api(a, "generation/"+nextVideo+"/confirm", `{"credits":8}`, "", 200)
+	api(a, "generation/"+nextVideo+"/confirm", `{"credits":8}`, "", 409)
+	wallet(9973)
+	for range 2 {
+		api(a, "generation/"+nextVideo+"/confirm", `{"credits":12}`, "", 200)
+	}
+	wallet(9961)
 	tick()
-	in.Chapters = append(in.Chapters, chapter{Board: second.ID.Hex(), Shots: []pick{{Video: videoID}}})
+	in.Chapters = append(in.Chapters, chapter{Board: nextID, Shots: []pick{{Video: videoID}}})
 	api(a, "exports", encode(in), "wrong-source", 409)
 	in.Chapters[1].Shots[0].Video = nextVideo
 	two := api(a, "exports", encode(in), "episode-two", 200)
+	must(t, s.filmTick(ctx, time.Now()))
+	if api(a, "exports", encode(in), "episode-two", 200)["id"] != two["id"] {
+		t.Fatal("duplicate after restart")
+	}
 	if two["count"] != float64(2) || two["seconds"] != float64(8) {
 		t.Fatal(two)
 	}
-	for range 3 {
-		must(t, s.filmTick(ctx, time.Now()))
+	for range 2 {
+		must(t, restarted.filmTick(ctx, time.Now()))
 	}
 	if api(a, "exports/"+two["id"].(string), "", "", 200)["state"] != "completed" {
 		t.Fatal("chapter join")
 	}
+	wallet(9961)
+	var joined film
+	joinedID, e := primitive.ObjectIDFromHex(two["id"].(string))
+	must(t, e)
+	must(t, g.films.FindOne(ctx, bson.M{"tenant": a, "_id": joinedID}).Decode(&joined))
+	joinedDir, e := s.filmDir(joined, false)
+	must(t, e)
+	must(t, verifyDuration(ctx, joinedDir+"/movie.mp4", 8))
 	must(t, s.filmTick(ctx, time.Now().Add(8*24*time.Hour)))
 	// A process exits after acquiring the lease without recording a response.
 	r = Request{Kind: "plan", Series: seriesID, Script: "Night.", Max: 2, Mode: "balanced"}
@@ -314,7 +341,7 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 		t.Fatal("resubmitted after crash")
 	}
 	api(b, "generation/"+id+"/reconcile", `{"tenantId":"`+a.Hex()+`","decision":"charged","evidence":"test receipt"}`, "", 200)
-	wallet(9963)
+	wallet(9959)
 	if os.Getenv("STUDIO_BROWSER_TEST") == "1" {
 		d.ID = "STUDIO"
 		d.Model = "flux-schnell"
@@ -324,7 +351,7 @@ func testGeneration(t *testing.T, s *Service, a, b primitive.ObjectID, boardID, 
 		api(b, routes, encode(d), "", 200)
 	}
 	index := api(a, "series", "", "", 200)
-	if index["available"] != float64(9963) || len(index["takes"].([]any)) < 4 || len(index["series"].([]any)) == 0 || len(index["jobs"].([]any)) == 0 {
+	if index["available"] != float64(9959) || len(index["takes"].([]any)) < 4 || len(index["series"].([]any)) == 0 || len(index["jobs"].([]any)) == 0 {
 		t.Fatal("missing studio history")
 	}
 	foreign := api(b, "series", "", "", 200)

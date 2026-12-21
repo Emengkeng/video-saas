@@ -1,0 +1,30 @@
+.creator .studio .editor .creation.guided > .stack:first-child {
+  position: static;
+}
+.creator .studio .guided .outline-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.creator .studio .guided .outline-title svg {
+  color: var(--violet);
+}
+.creator .studio .outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.creator .studio .outline-list li {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  display: grid;
+  gap: 4px;
+}
+.creator .studio .outline-list li p {
+  color: var(--fg);
+  white-space: pre-wrap;
+}
+.creator .studio .outline-list small {
+  color: var(--secondary);
+}

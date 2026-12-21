@@ -8,7 +8,7 @@ A studio for recurring drama series and 10–60 minute films. Go coordinates pro
 
 Review [automatic casting and character profiles](contracts/CASTING.md). See the [portrait gallery and editor](docs/design/CASTING.md).
 
-Set up the [story world, family and props](contracts/WORLD.md). See [desktop and phone examples](docs/design/WORLD.md).
+Start with the [guided review](docs/design/GUIDED.md). Set up the [story world, family and props](contracts/WORLD.md). See [desktop and phone examples](docs/design/WORLD.md).
 
 [Assemble episodes](contracts/EPISODES.md) with selected takes. View the [movie editor](docs/design/CREATOR.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. P19 covers real production quality and costs.
 

@@ -284,7 +284,14 @@ func TestProductionLifecycle(t *testing.T) {
 		t.Fatal("previous board mutated")
 	}
 
-	testGeneration(t, service, a, b, first, rev1, studio)
+	// The second chapter goes through the real storyboard queue and stays unapproved.
+	silent := `{"provider":"manual","script":"Lea returns.","shots":[{"day":5,"events":[{"person":"lea","kind":"use","fact":"A letter"}],"setting":"cafe","cast":["lea"],"action":"Lea opens the letter.","framing":"tight","seconds":4}]}`
+	nextID := studio(a, route, silent, "next-chapter", 202)["id"].(string)
+	next := await(a, "/"+nextID, "completed")
+	if next.Approved || next.Story.Series.ID.Hex() != rev1 || next.Board.Shots[0].Day != 5 || next.Story.Series.Cast[0].Description != "red coat" {
+		t.Fatal("chapter drift")
+	}
+	testGeneration(t, service, a, b, first, rev1, nextID, studio)
 	if os.Getenv("STUDIO_BROWSER_TEST") == "1" {
 		service.gen.engine = simulator{}
 		server := httptest.NewServer(router)

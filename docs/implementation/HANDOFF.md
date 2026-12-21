@@ -61,3 +61,11 @@ P14–P16 implemented locally. Next is P17, guided creation. Read the [contract]
 Go tests, production vet and command builds passed. STUDIO_BROWSER_TEST=1 make production-test passed against isolated MongoDB and Redis with the actual queue, worker, FFmpeg and simulated providers. Verified workspace isolation, changed portrait rejection, approved history, actor reuse, handoff confirmation and readback. Skipped the optional long benchmark. No paid calls, deployment or worker edits.
 
 Frontend build passed with the existing bundle warning. Scoped ESLint, 13 Studio unit tests and 9 Chromium studio.spec.ts tests passed. The browser checks caught a duplicate review and a hidden mobile result. Both were fixed and retested. Full npm test had 16 passes and two existing src/utils/errors.test.ts failures. Full lint still reports 21 errors and three warnings outside the changed area.
+
+## 21 December 2026 · Batch 4
+
+P17–P18 complete locally. See [guided setup and simulation](../design/GUIDED.md). The local proposal uses explicit headings and speech cues. Continue to scenes saves the series, Save scenes persists the chapter and approval remains separate. Old records need no migration. P19 is next. Do not run paid checks without approval of the spending ceiling.
+
+Go 1.25.5 passed go test ./..., go vet ./internal/production and `go build ./cmd/...`. Both make production-test and STUDIO_BROWSER_TEST=1 make production-test passed on isolated MongoDB and Redis with the actual storyboard worker, FFmpeg and simulated generation. Exercised guided review, reload, approval, price changes, repeated confirmations and a resumed two-chapter export. The optional long benchmark was skipped. No paid calls, worker changes or deployment.
+
+Frontend build passed with the bundle warning. Scoped ESLint, 16 Studio unit tests and 10 studio.spec.ts Chromium tests passed. Full npm test had 19 passes and two existing src/utils/errors.test.ts failures. Full lint reported the same 21 errors and three warnings outside Studio.

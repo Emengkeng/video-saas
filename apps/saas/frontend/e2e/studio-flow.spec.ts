@@ -221,4 +221,23 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
       .click({ timeout: 4000 });
     expect((await saving).suggestedFilename()).toContain(ext.toLowerCase());
   }
+  await page.goto('/studio?new');
+  await page
+    .getByLabel('Your story', { exact: true })
+    .fill(
+      'Day 2\nLocation: Market\nMira: The key is here.\nDay 1\nLocation: Kitchen\nEli: Take it.',
+    );
+  await page.getByText('Set up my story · Free').click();
+  await page.getByText('Use these characters').click();
+  await page.getByText('Continue to scenes').click();
+  await page.getByText('Save scenes').click();
+  await expect(page.getByText('Approve scenes')).toBeVisible({
+    timeout: 12000,
+  });
+  await page.reload();
+  await page.getByText(/^Story order/).click();
+  await expect(page.getByText(/Day 1 · Scene 2/)).toBeVisible();
+  await expect(page.getByText(/Day 2 · Scene 1/)).toBeVisible();
+  await page.getByText('Approve scenes').click();
+  await expect(page.getByText(/Approved ·/)).toBeVisible();
 });
