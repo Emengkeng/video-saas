@@ -1,0 +1,100 @@
+.creator .studio .design-box {
+  gap: 9px;
+}
+.creator .studio details.design {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 16px;
+}
+.creator .studio .editor details.design > summary {
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  font-weight: 550;
+}
+.creator .studio .design > summary small {
+  margin-left: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 36%;
+  font-size: 13px;
+  font-weight: 400;
+}
+.creator .studio .design > summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--violet);
+  font-weight: 400;
+  font-size: 19px;
+}
+.creator .studio .design > summary:has(small)::after {
+  margin-left: 0;
+}
+.creator .studio .design[open] > summary::after {
+  content: '−';
+}
+.creator .studio .design > summary svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--violet);
+}
+.creator .studio .design > .stack {
+  padding-bottom: 18px;
+}
+.creator .studio .design p,
+.creator .studio .cues {
+  font-size: 14px;
+}
+.creator .studio .cues {
+  border-left: 2px solid var(--violet);
+  padding-left: 12px;
+  line-height: 1.8;
+}
+.creator .studio .entry {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.creator .studio .landscape {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #091737;
+}
+.creator .studio .landscape svg {
+  width: 100%;
+  height: 112px;
+}
+.creator .studio .landscape span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  background: linear-gradient(transparent, #060612da);
+  font-size: 20px;
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.creator .studio .editor .creation > .stack:first-child:has(.design[open]) {
+  position: static;
+}
+@media (max-width: 510px), (min-width: 768px) and (max-width: 1160px) {
+  .creator .studio .design .pair {
+    grid-template-columns: 1fr;
+  }
+  .creator .studio details.design {
+    padding-inline: 12px;
+  }
+  .creator .studio .design > summary small {
+    display: none;
+  }
+  .creator .studio .design > summary:has(small)::after {
+    margin-left: auto;
+  }
+}

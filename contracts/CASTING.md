@@ -1,6 +1,6 @@
 # Casting and Story Bible
 
-Use the existing [series API](STORYBOARDS.md). Every successful POST /api/series stores a new approved reference snapshot with bibleVersion 1. The parent must exist in the active workspace. Legacy snapshots without these fields remain valid. Read an exact version through GET /api/series/{id}. The series index contains summaries. The picker loads the selected story with the current workspace header and copies a profile into the target slot, keeping its local ID. Editing a copied character leaves the source unchanged.
+Use the existing [series API](STORYBOARDS.md). Every successful POST /api/series stores a new approved reference snapshot with [bibleVersion 2](WORLD.md). The parent must exist in the active workspace. Legacy snapshots without these fields remain valid. Read an exact version through GET /api/series/{id}. The series index contains summaries. The picker loads the selected story with the current workspace header and copies a profile into the target slot, keeping its local ID. Editing a copied character leaves the source unchanged.
 
 A revision accepts optional notes (up to 2,000 UTF-8 bytes). Notes are shared with planning and visual tools. Keep private information out. This example shows a cast member and a crowd.
 
@@ -8,7 +8,7 @@ A revision accepts optional notes (up to 2,000 UTF-8 bytes). Notes are shared wi
 {
   "title": "The Wedding",
   "approved": true,
-  "bibleVersion": 1,
+  "bibleVersion": 2,
   "notes": "Rain continues until sunrise.",
   "cast": [
     {

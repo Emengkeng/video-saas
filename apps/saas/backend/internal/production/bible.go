@@ -66,7 +66,10 @@ func (r ref) direction() string {
 		if a.Hair == "shaved" {
 			hair = "shaved head"
 		}
-		parts = append(parts, fmt.Sprintf("%s, %s skin, %s, %s clothing", a.Age, a.Skin, hair, a.Outfit))
+		parts = append(parts, fmt.Sprintf("%s, %s skin, %s", a.Age, a.Skin, hair))
+		if a.Outfit != "" {
+			parts = append(parts, a.Outfit+" clothing")
+		}
 		if a.Glasses {
 			parts = append(parts, "glasses")
 		}

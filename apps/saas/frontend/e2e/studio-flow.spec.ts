@@ -50,12 +50,84 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
   await page.getByLabel(/Story notes/).fill('A cold night.');
   await page.getByLabel('Character name').first().fill('Míra Belle');
   await page.getByLabel('Location name').fill('The mountain pass');
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Story world/ })
+    .first()
+    .click();
+  await page.getByLabel('Place', { exact: true }).first().fill('Buea');
+  await page.getByLabel('Time period').first().fill('2026');
+  await page
+    .getByRole('combobox', { name: 'Visual style' })
+    .selectOption('Anime');
+  await page.getByText('Relationships', { exact: false }).first().click();
+  await page.getByRole('button', { name: 'Add relationship' }).click();
+  await page
+    .getByRole('combobox', { name: 'Relationship', exact: true })
+    .selectOption('twin');
+  await page.getByText('Alternate looks', { exact: false }).first().click();
+  await page.getByText('Add alternate look').click();
+  await page.getByLabel('Alternate look name').fill('School days');
+  await page
+    .getByRole('combobox', { name: 'Age in this look' })
+    .selectOption('child');
+  await page.getByText('Outfits', { exact: false }).first().click();
+  await page.getByText('Add outfit').click();
+  await page.getByLabel('Outfit name').fill('Blue jacket');
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Objects/ })
+    .click();
+  await page.getByText('Add object').click();
+  await page.getByLabel('Object name').fill('Lantern');
+  await page.getByRole('button', { name: 'Add location' }).click();
+  await page.getByLabel('Location name').nth(1).fill('School');
+  await page.getByText('Location details and exceptions').click();
+  await page.getByText('Change world for School').click();
+  const local = page
+    .locator('details')
+    .filter({ has: page.getByText('Change world for School') })
+    .last();
+  await local.getByLabel('Place', { exact: true }).fill('Osaka');
+  await local.getByLabel('Time period').fill('1998');
   await page.getByText('Use these characters').click();
   await page.getByText('Continue to scenes').click();
+  await page
+    .getByText(/^Scene details/)
+    .first()
+    .click();
+  await page
+    .getByRole('combobox', { name: 'Location', exact: true })
+    .first()
+    .selectOption({ label: 'School' });
+  await page.getByText('Looks and objects').first().click();
+  await page
+    .getByRole('combobox', { name: /Míra Belle · Alternate look/ })
+    .first()
+    .selectOption({ label: 'School days' });
+  await page
+    .getByRole('combobox', { name: /Míra Belle · Outfit/ })
+    .first()
+    .selectOption({ label: 'Blue jacket' });
+  await page
+    .getByRole('combobox', { name: 'Who has Lantern?' })
+    .first()
+    .selectOption({ label: 'Míra Belle' });
+  await page.getByText('Looks and objects').nth(1).click();
+  await page
+    .getByRole('combobox', { name: 'Who has Lantern?' })
+    .nth(1)
+    .selectOption({ label: 'Eli' });
   await page.getByText('Save scenes').click();
   page.on('dialog', (d) => d.accept());
   await page.getByText('Approve scenes').click({ timeout: 10000 });
+  await expect(page.locator('.cues')).toContainText('Osaka');
+  await expect(page.locator('.cues')).toContainText('School days');
+  await expect(page.locator('.cues')).toContainText('Míra Belle holds Lantern');
   await page.getByLabel('Next scene').click();
+  await expect(page.locator('.cues')).toContainText('Buea');
+  await expect(page.locator('.cues')).toContainText('Eli holds Lantern');
+  await expect(page.locator('.cues')).not.toContainText('Blue jacket');
   await expect(page.getByLabel('Current scene')).toHaveValue('1');
   await expect(page.getByText(/Míra Belle —/)).toBeVisible();
   await page.getByText('Check price').click();

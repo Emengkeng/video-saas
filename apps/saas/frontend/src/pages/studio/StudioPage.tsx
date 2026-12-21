@@ -1,3 +1,4 @@
+import { describeScene } from './continuity';
 import { Portrait } from './Portrait';
 import { roleNames } from './looks';
 import { label as refLabel, display } from './draft';
@@ -199,6 +200,11 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
             </label>
           )}
           <h2>{sh.action}</h2>
+          {describeScene(job.story.series, sh).length > 0 && (
+            <p className="cues">
+              {describeScene(job.story.series, sh).join(' · ')}
+            </p>
+          )}
           <p>
             {sh.cast.map(actor).join(', ') || 'No characters'} · {sh.framing} ·{' '}
             {sh.seconds}s

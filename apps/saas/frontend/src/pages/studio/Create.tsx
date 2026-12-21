@@ -1,3 +1,5 @@
+import { Design, SceneChoices, WorldFields } from './World';
+import { keepChoices, members, designError } from './continuity';
 import { Casting } from './Casting';
 import { useRef, useState } from 'react';
 import { ArrowRight, Plus, Trash2 } from 'lucide-react';
@@ -17,9 +19,11 @@ import { Render, TakeRow } from './Render';
 import { addItem, display, label, fresh, size, splitScenes } from './draft';
 
 function Locations({
+  base,
   items,
   change,
 }: {
+  base: Series['world'];
   items: RefItem[];
   change: (items: RefItem[]) => void;
 }) {
@@ -55,18 +59,31 @@ function Locations({
         </div>
       ))}
       <details>
-        <summary>Describe the locations · Optional</summary>
+        <summary>Location details and exceptions</summary>
         <div className="stack">
           {items.map((x, i) => (
-            <label key={x.id}>
-              {display(x)} location and style
-              <textarea
-                maxLength={2000}
-                rows={2}
-                value={x.description}
-                onChange={(e) => edit(i, { description: e.target.value })}
-              />
-            </label>
+            <div key={x.id} className="stack entry">
+              <label>
+                {display(x)} · What does it look like?
+                <textarea
+                  maxLength={2000}
+                  rows={2}
+                  value={x.description}
+                  onChange={(e) => edit(i, { description: e.target.value })}
+                />
+              </label>
+              <details className="design">
+                <summary>Change world for {display(x)}</summary>
+                <div className="stack">
+                  <p>Leave a field blank to use your story defaults.</p>
+                  <WorldFields
+                    value={x.world}
+                    base={base ?? {}}
+                    change={(world) => edit(i, { world })}
+                  />
+                </div>
+              </details>
+            </div>
           ))}
         </div>
       </details>
@@ -133,7 +150,17 @@ export function Create({
       (text === example.script ? example.shots : undefined) ??
       (original ? [blankShot(original.settings[0].id)] : undefined) ??
       board?.board?.shots.map(
-        ({ setting, cast, speaker, line, action, framing, seconds }) => ({
+        ({
+          setting,
+          cast,
+          speaker,
+          line,
+          action,
+          framing,
+          seconds,
+          placements,
+        }) => ({
+          placements,
           setting,
           cast,
           speaker,
@@ -175,6 +202,11 @@ export function Create({
         return;
       }
       if (!saved) {
+        const issue = designError(series);
+        if (issue) {
+          setError(issue);
+          return;
+        }
         if (size(series.notes ?? '') > 2000) {
           setError('Please shorten your story notes.');
           return;
@@ -230,7 +262,10 @@ export function Create({
         const next = await studio.http.post<Series>('/series', {
           title: series.title,
           notes: series.notes?.trim(),
-          bibleVersion: 1,
+          bibleVersion: 2,
+          world: series.world,
+          relationships: series.relationships,
+          pieces: series.pieces,
           cast: clean(series.cast).map((x, i) => ({
             ...x,
             role: x.role ?? (i ? 'supporting' : 'main'),
@@ -253,6 +288,13 @@ export function Create({
           draft.length
             ? draft.map((sh) => ({
                 ...sh,
+                placements:
+                  sh.placements &&
+                  keepChoices(
+                    next,
+                    sh.cast.filter((id) => ids.includes(id)),
+                    sh.placements,
+                  ),
                 setting: next.settings.some((s) => s.id === sh.setting)
                   ? sh.setting
                   : next.settings[0].id,
@@ -369,6 +411,9 @@ export function Create({
               scenes. You can edit each scene next.
             </p>
           )}
+          {!saved && (
+            <Design series={series} change={setSeries} studio={studio} />
+          )}
           {!saved ? (
             <label>
               Story notes · Optional
@@ -450,9 +495,27 @@ export function Create({
                 studio={studio}
                 script={script}
                 items={series.cast}
-                change={(cast) => setSeries({ ...series, cast })}
+                change={(cast) => {
+                  const ids = members(cast).map((x) => x.id);
+                  const relationships = series.relationships?.filter(
+                    (t) => ids.includes(t.from) && ids.includes(t.to),
+                  );
+                  const pieces = series.pieces?.filter(
+                    (p) => !p.character || ids.includes(p.character),
+                  );
+                  if (
+                    (relationships?.length !== series.relationships?.length ||
+                      pieces?.length !== series.pieces?.length) &&
+                    !window.confirm(
+                      'This also removes relationships and alternate looks linked to this person. Continue?',
+                    )
+                  )
+                    return;
+                  setSeries({ ...series, cast, relationships, pieces });
+                }}
               />
               <Locations
+                base={series.world}
                 items={series.settings}
                 change={(settings) => setSeries({ ...series, settings })}
               />
@@ -512,6 +575,12 @@ export function Create({
                         onChange={(e) => update(i, { action: e.target.value })}
                       />
                     </label>
+                    <SceneChoices
+                      series={series}
+                      shot={sh}
+                      previous={shots[i - 1]}
+                      change={(placements) => update(i, { placements })}
+                    />
                     <details>
                       <summary>
                         Scene details · {label(series.settings, sh.setting)} ·{' '}
@@ -569,6 +638,11 @@ export function Create({
                                 checked={sh.cast.includes(id)}
                                 onChange={(e) =>
                                   update(i, {
+                                    placements: e.target.checked
+                                      ? sh.placements
+                                      : sh.placements?.filter(
+                                          (x) => x.actor !== id,
+                                        ),
                                     cast: e.target.checked
                                       ? [...sh.cast, id]
                                       : sh.cast.filter((x) => x !== id),

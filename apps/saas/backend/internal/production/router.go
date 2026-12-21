@@ -160,18 +160,7 @@ func (s *Service) input(ctx context.Context, tenant primitive.ObjectID, r Reques
 	}
 	sh := j.Board.Shots[r.Shot]
 	p.Seconds = sh.Seconds
-	var parts []string
-	for _, setting := range j.Story.Series.Settings {
-		if setting.ID == sh.Setting {
-			parts = append(parts, setting.label()+": "+setting.Description)
-		}
-	}
 	for _, a := range j.Story.Series.Cast {
-		for _, id := range sh.Cast {
-			if id == a.ID {
-				parts = append(parts, a.direction())
-			}
-		}
 		if sh.Speaker == a.ID {
 			p.Voice = a.Voice
 		}
@@ -193,10 +182,7 @@ func (s *Service) input(ctx context.Context, tenant primitive.ObjectID, r Reques
 		}
 		p.Prompt = sh.Line
 	case "video", "image":
-		if j.Story.Series.Notes != "" {
-			parts = append(parts, j.Story.Series.Notes)
-		}
-		p.Prompt = strings.Join(append(parts, sh.Framing, sh.Action), ". ")
+		p.Prompt = j.Story.Series.sceneDirection(sh.Shot)
 	default:
 		return p, rejected
 	}

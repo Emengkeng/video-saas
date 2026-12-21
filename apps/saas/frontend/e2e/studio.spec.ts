@@ -389,7 +389,7 @@ test('beginner can start from plain text on a phone without paying', async ({
     'She sees the sea.',
   );
   await page
-    .getByText(/Scene details/)
+    .getByText(/^Scene details/)
     .first()
     .click();
   await expect(
@@ -486,5 +486,65 @@ test('reuse an earlier character after a failed load and keep manual changes on 
   await page.getByRole('button', { name: 'Find characters' }).click();
   await expect(page.getByLabel('Character name')).toHaveCount(2);
   await expect(page.getByLabel('Character name').last()).toHaveValue('Mira');
+  expect(events.quotes).toBe(0);
+});
+test('set a world, connect family and carry a prop into another scene', async ({
+  page,
+}) => {
+  const { events } = await setup(page);
+  events.previous = true;
+  await page.goto('/studio?new');
+  await page.getByText('Try an example').click();
+  const section = (name: string) =>
+    page
+      .locator('summary')
+      .filter({ hasText: new RegExp('^' + name) })
+      .first();
+  await section('Story world').click();
+  const world = page.locator('details.design').first();
+  await world.getByLabel('Place', { exact: true }).fill('Buea, Cameroon');
+  await world.getByLabel('Time period').fill('Present day');
+  await world.getByLabel('Languages').fill('English and French');
+  await world
+    .getByLabel('Culture and everyday details')
+    .fill('A market below the mountain. Rain on metal roofs.');
+  await world.getByRole('combobox').selectOption('Watercolor');
+  for (const width of [1440, 390, 320, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await capture(page, 'world' + width);
+  }
+  await section('Story world').click();
+  await section('Relationships').click();
+  await page.getByText('Add relationship').click();
+  await page
+    .getByRole('combobox', { name: 'Relationship', exact: true })
+    .selectOption('adoptive parent');
+  await section('Objects').click();
+  await page.getByText('Add object').click();
+  await page.getByLabel('Object name').fill('Lantern');
+  await section('Reuse from another story').click();
+  await page.getByRole('combobox', { name: 'Source story' }).selectOption(id);
+  await page.getByText('Copy location · Pass').click();
+  await page.getByLabel('Location name').last().fill('Market');
+  await page.getByText('Use these characters').click();
+  await page.getByText('Continue to scenes').click();
+  await page.getByText('Looks and objects').first().click();
+  const holders = page.getByRole('combobox', { name: 'Who has Lantern?' });
+  await holders.first().selectOption('Mira');
+  await page.getByText('Looks and objects').nth(1).click();
+  await page.getByText('Copy from previous scene').first().click();
+  await expect(holders.nth(1)).toHaveValue('Mira');
+  await holders.nth(1).selectOption('Eli');
+  await expect(page.locator('.cues').nth(1)).toContainText('Eli holds Lantern');
+  await expect(page.locator('.cues').first()).toContainText(
+    'Mira is adoptive parent of Eli',
+  );
+  await expect(page.locator('.cues').first()).toContainText(
+    'Mira holds Lantern',
+  );
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await capture(page, 'choices' + width);
+  }
   expect(events.quotes).toBe(0);
 });

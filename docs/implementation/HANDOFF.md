@@ -45,3 +45,11 @@ P08–P10 implemented locally. Next is P11, story world and style. See the [cast
 Go 1.25.5 passed go test ./..., go vet ./internal/production and go build ./cmd/... from apps/saas/backend. STUDIO_BROWSER_TEST=1 make production-test passed on isolated MongoDB and Redis with simulated generation, the real queue and FFmpeg. The optional long-form benchmark was skipped. No worker edits, provider purchases, deployment or live quality claims.
 
 From apps/saas/frontend, npm run build passed with the bundle size warning. Scoped ESLint passed. Seven Vitest studio cases and seven Playwright studio.spec.ts cases passed. The full npm test run had 10 passes and two pre-existing src/utils/errors.test.ts failures. npm run lint reports the same 21 errors and three warnings outside the changed screens. The release gate stays open.
+
+## 21 December 2026 · Batch 2
+
+P11–P13 implemented. Next is P14, tracking changes across scenes. Read the [world contract](../../contracts/WORLD.md) and [screen review](../design/WORLD.md). Older snapshots can omit all new fields. Use explicit scene placements for now. Language is a creative direction only. Review prose for conflicts with structured character details.
+
+Go tests, production vet, command builds and STUDIO_BROWSER_TEST=1 make production-test passed with isolated MongoDB and Redis, the real worker, FFmpeg and simulated providers. The optional long benchmark was skipped. No purchases or deployment. The browser flow now selects the Scene details disclosure directly.
+
+Frontend build passed with a large chunk warning. Scoped lint, 10 Studio unit cases and 8 Studio browser cases passed. Full npm test had 13 passes and the same two errors.test.ts failures. Full lint still reports 21 errors and three warnings outside Studio. These checks and live quality validation remain open for release.

@@ -4,14 +4,16 @@ The approved series revision is the Story Bible. Go owns the immutable tenant-sc
 
 The browser proposes editable roles before saving. P08–P10 use local text rules and drawn portrait controls without provider calls. Go validates the result, resolves references and builds provider inputs. A planning request receives the cast, locations, notes and script. A picture or clip receives only the selected cast, location, continuity notes and scene direction. Speech receives the approved line and mapped voice. Keep private operational data outside prompts. Portraits supply written appearance cues, not a biometric identity lock.
 
+[P11–P13](../../contracts/WORLD.md) add optional series defaults, local exceptions, relationship edges and versioned definitions. Shot placements connect the selected objects, outfits and variants to the current cast. Go checks all links before submission and when reading a completed board. Visual prompts derive from a copy of the selected character profile. No scene can change the saved portrait. Copying a location or object to another series creates a new local ID. Per-scene custody records are explicit. Inference across time and automatic repairs remain future work.
+
 ## Extension points
 
 | Batch | Records and invariants |
 | --- | --- |
 | 1 | Series revision, local character IDs, roles, editable appearance and voice aliases. Copy a character into another story as an independent snapshot. |
-| 2 | Add world and style defaults with per-location overrides. Link relationships by IDs. Track appearance variants separately from identities. Version reusable locations, props and clothing. |
+| 2 (implemented) | Add world and style defaults with per-location overrides. Link relationships by IDs. Track appearance variants separately from identities. Version reusable locations, props and clothing. |
 | 3 | Record dated events separately from screen order. Project ownership and knowledge at each scene. Surface conflicts as proposed edits. Separate actor licenses from role histories. |
 | 4 | Reuse the same revision and approval operations for guided and automatic flows. Exercise recovery and price changes across chapters. |
 | 5 | Compare paid results against approved references. Validate rights, costs, billing and release controls before launch. |
 
-Later records are design targets. Keep additions optional until migrations exist. Validate every link within its tenant and revision. A new provider must honor the same approved context and credit controls. Redis transports job references only.
+Batches 3–5 are design targets. Keep additions optional until migrations exist. Validate every link within its tenant and revision. A new provider must honor the same approved context and credit controls. Redis transports job references only.

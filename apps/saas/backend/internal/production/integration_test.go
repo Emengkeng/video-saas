@@ -230,7 +230,7 @@ func TestProductionLifecycle(t *testing.T) {
 	profile = strings.Replace(profile, `"id":"lea"`, `"id":"lea","role":"main","look":{"age":"adult","hair":"bob","skin":"sand","color":"black","outfit":"sky","glasses":false}`, 1)
 	castID := studio(a, "series", profile, "", 201)["id"].(string)
 	stored := studio(a, "series/"+castID, "", "", 200)
-	if stored["notes"] != "Rain" || stored["bibleVersion"] != float64(1) {
+	if stored["notes"] != "Rain" || stored["bibleVersion"] != float64(2) {
 		t.Fatal("lost story notes")
 	}
 	studio(b, "series/"+castID, "", "", 404)

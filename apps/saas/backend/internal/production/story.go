@@ -28,6 +28,7 @@ func (r ref) label() string {
 }
 
 type ref struct {
+	World       *world      `json:"world,omitempty" bson:"world,omitempty"`
 	Role        string      `json:"role,omitempty" bson:"role,omitempty"`
 	Look        *appearance `json:"look,omitempty" bson:"look,omitempty"`
 	Name        string      `json:"name,omitempty" bson:"name,omitempty"`
@@ -36,13 +37,16 @@ type ref struct {
 	Voice       string      `json:"voice,omitempty" bson:"voice,omitempty"`
 }
 type SeriesInput struct {
-	BibleVersion int    `json:"bibleVersion,omitempty" bson:"bibleVersion,omitempty"`
-	Notes        string `json:"notes,omitempty" bson:"notes,omitempty"`
-	Title        string `json:"title" bson:"title"`
-	Parent       string `json:"parent,omitempty" bson:"parent,omitempty"`
-	Cast         []ref  `json:"cast" bson:"cast"`
-	Settings     []ref  `json:"settings" bson:"settings"`
-	Approved     bool   `json:"approved" bson:"approved"`
+	World         *world         `json:"world,omitempty" bson:"world,omitempty"`
+	Relationships []relationship `json:"relationships,omitempty" bson:"relationships,omitempty"`
+	Pieces        []piece        `json:"pieces,omitempty" bson:"pieces,omitempty"`
+	BibleVersion  int            `json:"bibleVersion,omitempty" bson:"bibleVersion,omitempty"`
+	Notes         string         `json:"notes,omitempty" bson:"notes,omitempty"`
+	Title         string         `json:"title" bson:"title"`
+	Parent        string         `json:"parent,omitempty" bson:"parent,omitempty"`
+	Cast          []ref          `json:"cast" bson:"cast"`
+	Settings      []ref          `json:"settings" bson:"settings"`
+	Approved      bool           `json:"approved" bson:"approved"`
 }
 type seriesRevision struct {
 	ID          primitive.ObjectID `json:"id" bson:"_id"`
@@ -53,13 +57,14 @@ type seriesRevision struct {
 }
 
 type Shot struct {
-	Setting string   `json:"setting"`
-	Cast    []string `json:"cast"`
-	Speaker string   `json:"speaker"`
-	Line    string   `json:"line"`
-	Action  string   `json:"action"`
-	Framing string   `json:"framing"`
-	Seconds int      `json:"seconds"`
+	Placements []placement `json:"placements,omitempty" bson:"placements,omitempty"`
+	Setting    string      `json:"setting"`
+	Cast       []string    `json:"cast"`
+	Speaker    string      `json:"speaker"`
+	Line       string      `json:"line"`
+	Action     string      `json:"action"`
+	Framing    string      `json:"framing"`
+	Seconds    int         `json:"seconds"`
 }
 type plannedShot struct {
 	Shot     `bson:",inline"`
@@ -90,10 +95,11 @@ type story struct {
 func seriesStore(ctx context.Context, d *mongo.Database) (*mongo.Collection, error) {
 	const name = "seriesRevisions"
 	item := bson.M{"bsonType": "object", "required": bson.A{"id", "description"}, "properties": bson.M{
-		"role": bson.M{"enum": roles}, "look": appearanceSchema(), "name": bson.M{"bsonType": "string", "maxLength": 120}, "id": bson.M{"bsonType": "string", "pattern": keyPattern.String()}, "description": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 2000}, "voice": bson.M{"bsonType": "string", "pattern": keyPattern.String()}}}
+		"world": worldSchema(), "role": bson.M{"enum": roles}, "look": appearanceSchema(), "name": bson.M{"bsonType": "string", "maxLength": 120}, "id": bson.M{"bsonType": "string", "pattern": keyPattern.String()}, "description": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 2000}, "voice": bson.M{"bsonType": "string", "pattern": keyPattern.String()}}}
 	refs := bson.M{"bsonType": "array", "minItems": 1, "maxItems": 50, "items": item}
 	oid := bson.M{"bsonType": "objectId"}
-	validator := bson.M{"$jsonSchema": bson.M{"bsonType": "object", "required": bson.A{"_id", "author", "tenantId", "approved", "cast", "settings", "title", "created"}, "properties": bson.M{"bibleVersion": bson.M{"enum": bson.A{1}}, "notes": bson.M{"bsonType": "string", "maxLength": 2000}, "_id": oid, "tenantId": oid, "author": oid, "approved": bson.M{"enum": bson.A{true}}, "created": bson.M{"bsonType": "date"}, "cast": refs, "settings": refs, "title": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 200}}}}
+	validator := bson.M{"$jsonSchema": bson.M{"bsonType": "object", "required": bson.A{"_id", "author", "tenantId", "approved", "cast", "settings", "title", "created"}, "properties": bson.M{"bibleVersion": bson.M{"enum": bson.A{1, 2}}, "notes": bson.M{"bsonType": "string", "maxLength": 2000}, "_id": oid, "tenantId": oid, "author": oid, "approved": bson.M{"enum": bson.A{true}}, "created": bson.M{"bsonType": "date"}, "cast": refs, "settings": refs, "title": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 200}}}}
+	designSchema(validator["$jsonSchema"].(bson.M)["properties"].(bson.M))
 	err := d.CreateCollection(ctx, name, options.CreateCollection().SetValidator(validator))
 	if err != nil {
 		var cmd mongo.CommandError
@@ -129,7 +135,7 @@ func (r seriesRevision) validShot(s Shot) bool {
 			found = true
 		}
 	}
-	if !found || s.Cast == nil || len(s.Cast) > len(r.Cast) {
+	if !found || !r.validPlacements(s) || s.Cast == nil || len(s.Cast) > len(r.Cast) {
 		return false
 	}
 	known := map[string]bool{}
@@ -186,7 +192,7 @@ func (s *Service) stories(w http.ResponseWriter, r *http.Request, tenant, user p
 	}
 	if vars["series"] == "" {
 		var in SeriesInput
-		if !readBody(w, r, &in) || !in.Approved || in.BibleVersion < 0 || in.BibleVersion > 1 || len(in.Notes) > 2000 || len(in.Title) > 200 || strings.TrimSpace(in.Title) == "" || !validRefs(in.Cast, true) || !validRefs(in.Settings, false) {
+		if !readBody(w, r, &in) || !in.Approved || in.BibleVersion < 0 || in.BibleVersion > 2 || !in.validDesign() || len(in.Notes) > 2000 || len(in.Title) > 200 || strings.TrimSpace(in.Title) == "" || !validRefs(in.Cast, true) || !validRefs(in.Settings, false) {
 			http.Error(w, "invalid or unapproved series", 400)
 			return
 		}
@@ -194,7 +200,7 @@ func (s *Service) stories(w http.ResponseWriter, r *http.Request, tenant, user p
 			http.NotFound(w, r)
 			return
 		}
-		in.BibleVersion = 1
+		in.BibleVersion = 2
 		rev := seriesRevision{primitive.NewObjectID(), tenant, user, time.Now().UTC(), in}
 		if _, err := s.series.InsertOne(ctx, rev); err != nil {
 			http.Error(w, "series unavailable", 503)

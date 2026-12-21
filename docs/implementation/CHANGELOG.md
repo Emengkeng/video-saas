@@ -35,3 +35,10 @@ Replaced the dashboard shortcut grid with a story editor, illustrated starters a
 ## 2026-12-21 · Batch 1, P08–P10
 
 Added [Story Bible snapshots](../architecture/BIBLE.md), editable cast and dialogue suggestions, group handling, 64 original portrait presets, customization and character copying. Saved roles and appearances inform planning and visual prompts. Existing approvals remain pinned. The [roadmap](ROADMAP.md) now runs through P20 with paid trials at P19.
+
+## 21 December 2026 · Batch 2
+
+- P11 adds optional world and style defaults with per-location exceptions.
+- P12 records relationships and alternate looks for the same person across ages.
+- P13 saves reusable outfits and props, validates scene assignments and resolves them for visual requests. Creators can copy compatible choices from the previous scene.
+- Verified with simulated generation and browser tests. See [handoff](HANDOFF.md) for open frontend issues and P14.

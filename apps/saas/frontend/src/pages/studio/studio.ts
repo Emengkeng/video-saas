@@ -2,6 +2,7 @@ import axios from 'axios';
 import api from '../../api/client';
 
 export type RefItem = {
+  world?: World;
   look?: import('./looks').Look;
   role?: 'main' | 'supporting' | 'recurring' | 'extra' | 'crowd';
   name?: string;
@@ -10,6 +11,9 @@ export type RefItem = {
   voice?: string;
 };
 export type Series = {
+  world?: World;
+  relationships?: Relationship[];
+  pieces?: Piece[];
   notes?: string;
   bibleVersion?: number;
   id: string;
@@ -18,6 +22,7 @@ export type Series = {
   settings: RefItem[];
 };
 export type Shot = {
+  placements?: Placement[];
   setting: string;
   cast: string[];
   speaker: string;
@@ -217,3 +222,16 @@ export const statusName = (state: string) =>
     queued: 'Waiting',
     rendering: 'Making movie',
   })[state] ?? 'In progress';
+export type World = Partial<
+  Record<'place' | 'period' | 'culture' | 'style' | 'language', string>
+>;
+export type Relationship = { from: string; kind: string; to: string };
+export type Piece = {
+  id: string;
+  kind: 'prop' | 'variant' | 'outfit';
+  name: string;
+  description?: string;
+  character?: string;
+  age?: string;
+};
+export type Placement = { item: string; actor?: string };

@@ -41,3 +41,7 @@ Follow the owner's supplied dashboard study for Home and the studio shell. Borro
 ## Batch 1 · 21 December 2026
 
 A first-time creator starting from Home should recognize their cast before saving scenes. Use the creator dashboard and existing New story screenshots as the baseline. Compare a full-page library, a permanent inspector and an on-demand picker. Choose the picker to keep attention on the story. Place portraits beside editable names, keep groups together, offer custom looks and past characters in a dialog, and return to the same card on cancel. Stack controls on phones. Check an accented name, a crowd, manual correction, old projects and a failed import. Portraits illustrate choices only.
+
+## Batch 2 · Story world, family and scene details
+
+A creator can plan a flashback in a second country and choose who carries a keepsake. Compare a separate settings page, a permanent form and optional inline sections. Use inline sections so a short first draft needs no extra decisions. Keep the existing New story and Casting screens as baselines. Show one set of defaults, local exceptions and only the choices for people present. Group fields on phones, use the existing dark and light tokens and verify save, revisit and removal paths. Never choose ancestry or appearance based on a place.

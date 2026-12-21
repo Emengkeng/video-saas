@@ -30,10 +30,10 @@ See the [generation contract](../../contracts/GENERATION.md) and local test evid
 | P08 (local implementation complete) | Versioned Story Bible in Go | Tenant isolation, immutable reference snapshots, legacy reads and scoped prompts |
 | P09 (local implementation complete) | Automatic casting | Reviewable suggestions, named and unnamed roles, groups, speech and scene membership |
 | P10 (local implementation complete) | Visual library and character editor | Pick a portrait, customize, save, reopen and reuse a character |
-| P11 (selected) | Story world and visual style | Multiple locations, periods and languages without inferring ethnicity from geography |
-| P12 | Family relationships and variations | Adoption, twins, flashbacks and age variants keep stable identities |
-| P13 | Locations, objects and wardrobe | Version interiors, track ownership and costume changes |
-| P14 | Timeline and character knowledge | Separate story time, screen order and what each person knows |
+| P11 (local implementation complete) | Story world and visual style | Multiple locations, periods and languages without inferring ethnicity from geography |
+| P12 (local implementation complete) | Family relationships and variations | Adoption, twins, flashbacks and age variants keep stable identities |
+| P13 (local implementation complete) | Locations, objects and wardrobe | Version interiors, track ownership and costume changes |
+| P14 (selected) | Timeline and character knowledge | Separate story time, screen order and what each person knows |
 | P15 | Continuity review | Explain a conflict, propose a fix, preserve approved work |
 | P16 | Digital actors | Reuse likeness independently of a role with rights and consent records |
 | P17 | Guided creation and automatic setup | One review path, editable defaults, clear estimates and confirmation |
