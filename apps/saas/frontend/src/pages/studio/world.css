@@ -98,3 +98,26 @@
     margin-left: auto;
   }
 }
+.creator .studio .design .entry,
+.creator .studio .picker .past span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.creator .studio .picker .past svg {
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .creator .studio .picker .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.creator .studio .story-time > summary small {
+  display: block;
+  max-width: 45%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.creator .studio .story-time > summary:has(small)::after {
+  margin-left: 0;
+}

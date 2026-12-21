@@ -42,6 +42,7 @@ type Job struct {
 type Service struct {
 	gen    *generation
 	jobs   *mongo.Collection
+	actors *mongo.Collection
 	series *mongo.Collection
 	client *redis.Client
 	root   string
@@ -97,11 +98,15 @@ func Open(ctx context.Context, database *mongo.Database, client *redis.Client, r
 	if err != nil {
 		return nil, err
 	}
+	actors, err := actorStore(ctx, database)
+	if err != nil {
+		return nil, err
+	}
 	gen, err := openGeneration(ctx, database)
 	if err != nil {
 		return nil, err
 	}
-	return &Service{gen: gen, jobs: jobs, series: series, client: client, root: root}, nil
+	return &Service{gen: gen, jobs: jobs, actors: actors, series: series, client: client, root: root}, nil
 }
 
 func (s *Service) output(j Job) (*os.File, error) {

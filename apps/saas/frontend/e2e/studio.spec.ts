@@ -548,3 +548,29 @@ test('set a world, connect family and carry a prop into another scene', async ({
   }
   expect(events.quotes).toBe(0);
 });
+test('review a flashback without changing screen order', async ({ page }) => {
+  await setup(page);
+  await page.goto('/studio?new');
+  await page.getByText('Try an example').click();
+  await page.getByText('Use these characters').click();
+  await page.getByText('Continue to scenes').click();
+  await page
+    .getByText(/^Story time/)
+    .first()
+    .click();
+  await page.getByLabel('Day in the story').first().fill('2');
+  await page.getByText('Add a fact').first().click();
+  await page.getByLabel('What changes?').first().selectOption('use');
+  await page
+    .getByLabel('Fact', { exact: true })
+    .fill('The lantern opens the gate');
+  await page.getByText(/^Story order/).click();
+  await expect(page.getByText(/before learning it/)).toBeVisible();
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await capture(page, 'review' + width);
+  }
+  await page.getByText('Mark as learned here').click();
+  await expect(page.getByText('Checks passed')).toBeVisible();
+  await expect(page.getByText(/knows The lantern opens/)).toBeVisible();
+});

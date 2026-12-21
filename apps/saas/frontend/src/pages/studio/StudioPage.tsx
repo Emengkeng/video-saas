@@ -1,3 +1,4 @@
+import { Review } from './Timeline';
 import { describeScene } from './continuity';
 import { Portrait } from './Portrait';
 import { roleNames } from './looks';
@@ -200,6 +201,7 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
             </label>
           )}
           <h2>{sh.action}</h2>
+          <Review series={job.story.series} shots={shots} selected={index} />
           {describeScene(job.story.series, sh).length > 0 && (
             <p className="cues">
               {describeScene(job.story.series, sh).join(' · ')}

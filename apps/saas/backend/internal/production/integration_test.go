@@ -236,10 +236,26 @@ func TestProductionLifecycle(t *testing.T) {
 	studio(b, "series/"+castID, "", "", 404)
 	studio(a, "series", strings.Replace(profile, "adult", "invalid", 1), "", 400)
 	studio(a, "series", strings.Replace(profile, "crowd", "invalid", 1), "", 400)
+	input := `{"name":"Fern","rights":"licensed","reference":"license-42","consent":true,"look":{"age":"adult","hair":"bob","skin":"sand","color":"black","outfit":"sky","glasses":false}}`
+	studio(a, "series/actors", strings.Replace(input, "true", "false", 1), "", 400)
+	studio(a, "series/actors", strings.Replace(input, "license-42", "", 1), "", 400)
+	actor := studio(a, "series/actors", input, "", 201)["id"].(string)
+	if len(studio(b, "series/actors", "", "", 200)["actors"].([]any)) != 0 || len(studio(a, "series/actors", "", "", 200)["actors"].([]any)) != 1 {
+		t.Fatal("actors not scoped")
+	}
+	linked := strings.Replace(profile, `"id":"lea"`, `"actor":"`+actor+`","id":"different-role"`, 1)
+	studio(b, "series", linked, "", 400)
+	studio(a, "series", strings.Replace(linked, "bob", "bun", 1), "", 400)
+	linkedID := studio(a, "series", linked, "", 201)["id"].(string)
+	if studio(a, "series/"+linkedID, "", "", 200)["cast"].([]any)[1].(map[string]any)["actor"] != actor {
+		t.Fatal("lost actor link")
+	}
 	route := "series/" + rev1 + "/storyboards"
 	live := `{"provider":"openai","script":"Lea turns."}`
 	studio(a, route, live, "live", 403)
 	draft := `{"provider":"manual","script":"Lea turns.","shots":[{"setting":"cafe","cast":["lea"],"speaker":"lea","line":"Wait.","action":"Turns.","framing":"wide","seconds":4}]}`
+	draft = strings.Replace(draft, `"setting":`, `"day":4,"events":[{"person":"lea","kind":"learn","fact":"A letter"}],"setting":`, 1)
+	studio(a, route, strings.Replace(draft, `"person":"lea"`, `"person":"absent"`, 1), "bad-event", 400)
 	studio(a, route, strings.Replace(draft, "cafe", "other", 1), "bad-ref", 400)
 	studio(b, route, draft, "first", 404)
 	first := studio(a, route, draft, "first", 202)["id"].(string)
@@ -249,7 +265,7 @@ func TestProductionLifecycle(t *testing.T) {
 	studio(a, route, strings.Replace(draft, "wide", "tight", 1), "first", 409)
 	studio(a, "productions/"+first+"/approve", "{}", "", 404)
 	old := await(a, "/"+first, "completed")
-	if old.Board == nil || old.Board.Seconds != 4 || old.Board.Shots[0].Revision != rev1 || old.Story.Series.Cast[0].Voice != "voice1" {
+	if old.Board == nil || old.Board.Shots[0].Day != 4 || len(old.Board.Shots[0].Events) != 1 || old.Board.Seconds != 4 || old.Board.Shots[0].Revision != rev1 || old.Story.Series.Cast[0].Voice != "voice1" {
 		t.Fatalf("invalid board: %+v", old)
 	}
 	studio(b, "productions/"+first+"/approve", "{}", "", 404)

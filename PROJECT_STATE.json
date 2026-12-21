@@ -19,15 +19,18 @@
     "P10",
     "P11",
     "P12",
-    "P13"
+    "P13",
+    "P14",
+    "P15",
+    "P16"
   ],
-  "selected_task": "P14",
+  "selected_task": "P17",
   "roadmap": "docs/implementation/ROADMAP.md",
   "evidence": "docs/implementation/HANDOFF.md",
   "frontend_workflow": "docs/design/README.md",
   "product_integration_implemented": true,
   "paid_generation_verified": false,
   "deployment_performed": false,
-  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. The creator dashboard supports free paragraph drafts, editable names, automatic voice assignment, scene review, price checks and movie downloads. P06 and P07 cover local engineering and simulated validation. P08–P10 add approved Story Bible snapshots, local casting suggestions and reusable illustrated character profiles. P11–P13 add world overrides, relationships and per-scene looks, wardrobe and prop holders. P14 starts timeline and knowledge tracking. P19 live trials and P20 release checks remain open.",
+  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. The creator dashboard supports free paragraph drafts, editable names, automatic voice assignment, scene review, price checks and movie downloads. P06 and P07 cover local engineering and simulated validation. P08–P10 add approved Story Bible snapshots, local casting suggestions and reusable illustrated character profiles. P11–P13 add world overrides, relationships and per-scene looks, wardrobe and prop holders. P14–P16 add per-chapter story days, knowledge and object review and a workspace actor library with recorded permission. P17 starts guided creation. P19 live trials and P20 release checks remain open.",
   "longform_evidence": "docs/implementation/LONGFORM.md"
 }

@@ -2,6 +2,7 @@ import axios from 'axios';
 import api from '../../api/client';
 
 export type RefItem = {
+  actor?: string;
   world?: World;
   look?: import('./looks').Look;
   role?: 'main' | 'supporting' | 'recurring' | 'extra' | 'crowd';
@@ -22,6 +23,9 @@ export type Series = {
   settings: RefItem[];
 };
 export type Shot = {
+  day?: number;
+  events?: { person: string; kind: 'learn' | 'use'; fact: string }[];
+  transfers?: { item: string; from: string }[];
   placements?: Placement[];
   setting: string;
   cast: string[];

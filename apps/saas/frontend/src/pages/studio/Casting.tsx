@@ -1,3 +1,4 @@
+import { Actors } from './Actors';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Plus, Trash2, Pencil, ScanFace } from 'lucide-react';
@@ -84,7 +85,7 @@ function Picker({
               </button>
             </div>
             <div className="tabs">
-              {['Portraits', 'Customize', 'My stories'].map((m) => (
+              {['Portraits', 'Customize', 'My stories', 'Actors'].map((m) => (
                 <button
                   type="button"
                   aria-pressed={mode === m}
@@ -95,7 +96,9 @@ function Picker({
                 </button>
               ))}
             </div>
-            {mode === 'My stories' ? (
+            {mode === 'Actors' ? (
+              <Actors role={actor} studio={studio} look={look} done={done} />
+            ) : mode === 'My stories' ? (
               <>
                 {!studio.index.series.length ? (
                   <p>
@@ -278,7 +281,9 @@ function Picker({
                 <div className="spread">
                   <button
                     type="button"
-                    onClick={() => done({ ...actor, look: undefined })}
+                    onClick={() =>
+                      done({ ...actor, actor: undefined, look: undefined })
+                    }
                   >
                     Use description only
                   </button>
@@ -288,6 +293,13 @@ function Picker({
                     onClick={() =>
                       done({
                         ...actor,
+                        actor: Object.keys(look).every(
+                          (k) =>
+                            look[k as keyof Look] ===
+                            actor.look?.[k as keyof Look],
+                        )
+                          ? actor.actor
+                          : undefined,
                         look,
                         role:
                           actor.role === 'crowd' ? 'supporting' : actor.role,
@@ -365,7 +377,7 @@ export function Casting({
       </div>
       <p>
         Check the suggested names and roles. Tap a portrait to choose a look or
-        reuse a character.
+        reuse a character or actor.
       </p>
       {feedback && <p role="status">{feedback}</p>}
       {items.length === 50 && suggest(script).length > 50 && (
@@ -405,6 +417,7 @@ export function Casting({
                   update(i, {
                     ...item,
                     role,
+                    actor: role === 'crowd' ? undefined : item.actor,
                     look: role === 'crowd' ? undefined : item.look,
                     voice:
                       role === 'crowd'

@@ -53,3 +53,11 @@ P11–P13 implemented. Next is P14, tracking changes across scenes. Read the [wo
 Go tests, production vet, command builds and STUDIO_BROWSER_TEST=1 make production-test passed with isolated MongoDB and Redis, the real worker, FFmpeg and simulated providers. The optional long benchmark was skipped. No purchases or deployment. The browser flow now selects the Scene details disclosure directly.
 
 Frontend build passed with a large chunk warning. Scoped lint, 10 Studio unit cases and 8 Studio browser cases passed. Full npm test had 13 passes and the same two errors.test.ts failures. Full lint still reports 21 errors and three warnings outside Studio. These checks and live quality validation remain open for release.
+
+## 21 December 2026 · Batch 3
+
+P14–P16 implemented locally. Next is P17, guided creation. Read the [contract](../../contracts/TIMELINE.md) and [screen review](../design/TIMELINE.md). Go startup creates digitalActors and updates the series validator. Existing revisions need no rewrite. Actor records document declared rights. Live fidelity and permission verification remain open. Story order is per chapter and uses explicit facts and assignments.
+
+Go tests, production vet and command builds passed. STUDIO_BROWSER_TEST=1 make production-test passed against isolated MongoDB and Redis with the actual queue, worker, FFmpeg and simulated providers. Verified workspace isolation, changed portrait rejection, approved history, actor reuse, handoff confirmation and readback. Skipped the optional long benchmark. No paid calls, deployment or worker edits.
+
+Frontend build passed with the existing bundle warning. Scoped ESLint, 13 Studio unit tests and 9 Chromium studio.spec.ts tests passed. The browser checks caught a duplicate review and a hidden mobile result. Both were fixed and retested. Full npm test had 16 passes and two existing src/utils/errors.test.ts failures. Full lint still reports 21 errors and three warnings outside the changed area.

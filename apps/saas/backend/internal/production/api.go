@@ -30,6 +30,7 @@ func (s *Service) Routes(router *mux.Router, auth *middleware.AuthMiddleware, te
 	series := router.PathPrefix("/series").Subrouter()
 	series.Use(auth.RequireAuth, tenant.RequireTenant)
 	series.HandleFunc("", s.serve).Methods("GET", "POST")
+	series.HandleFunc("/{action:actors}", s.serve).Methods("GET", "POST")
 	series.HandleFunc("/{series}", s.serve).Methods("GET")
 	series.HandleFunc("/{series}/storyboards", s.serve).Methods("POST")
 	api := router.PathPrefix("/productions").Subrouter()
@@ -73,6 +74,10 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request) {
 	_, apiKey := middleware.GetAPIKeyFromContext(ctx)
 	if apiKey || !tok || !uok || !mok || membership.TenantID != tenant.ID || membership.UserID != user.ID {
 		http.Error(w, "membership required", 403)
+		return
+	}
+	if mux.Vars(r)["action"] == "actors" {
+		s.actorLibrary(w, r, tenant.ID, user.ID)
 		return
 	}
 	if r.Method == "GET" && r.URL.Path == "/api/series" {

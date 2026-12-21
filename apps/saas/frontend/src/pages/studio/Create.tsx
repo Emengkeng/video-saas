@@ -1,3 +1,5 @@
+import { StoryTime, Review } from './Timeline';
+import { revise, timelineError } from './timeline';
 import { Design, SceneChoices, WorldFields } from './World';
 import { keepChoices, members, designError } from './continuity';
 import { Casting } from './Casting';
@@ -158,8 +160,14 @@ export function Create({
           action,
           framing,
           seconds,
+          day,
+          events,
+          transfers,
           placements,
         }) => ({
+          day,
+          events,
+          transfers,
           placements,
           setting,
           cast,
@@ -191,7 +199,7 @@ export function Create({
     (t) => t.request.series === series.id,
   );
   const update = (i: number, patch: Partial<Draft['shots'][number]>) =>
-    setShots(shots.map((sh, j) => (i === j ? { ...sh, ...patch } : sh)));
+    setShots(shots.map((sh, j) => (i === j ? revise(sh, patch) : sh)));
   async function submit() {
     if (busy) return;
     setBusy(true);
@@ -286,22 +294,27 @@ export function Create({
           .map((x) => x.id);
         setShots(
           draft.length
-            ? draft.map((sh) => ({
-                ...sh,
-                placements:
-                  sh.placements &&
-                  keepChoices(
-                    next,
-                    sh.cast.filter((id) => ids.includes(id)),
-                    sh.placements,
+            ? draft.map((sh) =>
+                revise(sh, {
+                  events: sh.events?.filter((e) => speakers.includes(e.person)),
+                  transfers: sh.transfers?.filter(
+                    (t) => !t.from || ids.includes(t.from),
                   ),
-                setting: next.settings.some((s) => s.id === sh.setting)
-                  ? sh.setting
-                  : next.settings[0].id,
-                cast: sh.cast.filter((id) => ids.includes(id)),
-                speaker: speakers.includes(sh.speaker) ? sh.speaker : '',
-                line: speakers.includes(sh.speaker) ? sh.line : '',
-              }))
+                  placements:
+                    sh.placements &&
+                    keepChoices(
+                      next,
+                      sh.cast.filter((id) => ids.includes(id)),
+                      sh.placements,
+                    ),
+                  setting: next.settings.some((s) => s.id === sh.setting)
+                    ? sh.setting
+                    : next.settings[0].id,
+                  cast: sh.cast.filter((id) => ids.includes(id)),
+                  speaker: speakers.includes(sh.speaker) ? sh.speaker : '',
+                  line: speakers.includes(sh.speaker) ? sh.line : '',
+                }),
+              )
             : [blankShot(next.settings[0].id)],
         );
         await studio.refresh();
@@ -313,6 +326,11 @@ export function Create({
           )
         ) {
           setError('Please shorten long scenes or split them into two.');
+          return;
+        }
+        const issue = timelineError(shots);
+        if (issue) {
+          setError(issue);
           return;
         }
         const body = { provider: 'manual', parent: board?.id, script, shots };
@@ -542,6 +560,16 @@ export function Create({
           ) : (
             <>
               <h2>Your scenes</h2>
+              <Review series={series} shots={shots} update={update} />
+              <datalist id="story-facts">
+                {[
+                  ...new Set(
+                    shots.flatMap((s) => s.events?.map((e) => e.fact) ?? []),
+                  ),
+                ].map((f) => (
+                  <option key={f} value={f} />
+                ))}
+              </datalist>
               <p>
                 Edit the action and choose who speaks. Open scene details to
                 change the timing, location or characters.
@@ -575,6 +603,11 @@ export function Create({
                         onChange={(e) => update(i, { action: e.target.value })}
                       />
                     </label>
+                    <StoryTime
+                      series={series}
+                      shot={sh}
+                      change={(patch) => update(i, patch)}
+                    />
                     <SceneChoices
                       series={series}
                       shot={sh}
@@ -638,6 +671,11 @@ export function Create({
                                 checked={sh.cast.includes(id)}
                                 onChange={(e) =>
                                   update(i, {
+                                    events: e.target.checked
+                                      ? sh.events
+                                      : sh.events?.filter(
+                                          (v) => v.person !== id,
+                                        ),
                                     placements: e.target.checked
                                       ? sh.placements
                                       : sh.placements?.filter(

@@ -56,3 +56,5 @@ Keep inputs immutable. Give each edit a new job ID. The CLI is for trusted local
 ## Run a directed cut with ViMax, AIDrama and Toonflow
 
 Use [the directed workflow](docs/architecture/ENGINES.md) to set shot order, group cameras and replace selected soundtracks with recorded dialogue. Go coordinates each worker over Redis Streams. These are focused source adaptations. The provider adapters cover planning, images, motion and speech. [Episode assembly](contracts/EPISODES.md) supports batch dialogue, optional lip-sync and subtitled exports with separate SRT files.
+
+Review [story order and digital actors](contracts/TIMELINE.md) and [screen examples](docs/design/TIMELINE.md).

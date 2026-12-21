@@ -42,3 +42,5 @@ The free browser pass recognizes short speaker labels followed by a colon, inclu
 The scene draft assigns a recognized line to its speaker and uses matching cast names in prose, falling back to the lead. Review silent listeners, off-screen speech and pronouns manually. Each scene accepts one speaker. Keep the labels in the script consistent with edited names. The complete script is retained separately. Rebuilding from paragraphs replaces the edited scenes after confirmation.
 
 A drawing is a guide. Only text cues reach the current planning, image and video adapters. Selecting a portrait does not generate a reference photograph or guarantee a match. Use [the pilot](../docs/implementation/ROADMAP.md) to evaluate identity across cuts. The library reuses saved revisions from the workspace index, not a licensed actor marketplace.
+
+The [Actors tab](TIMELINE.md) saves team portraits independently of roles. Use My stories to copy the whole character instead.

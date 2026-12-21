@@ -28,6 +28,7 @@ func (r ref) label() string {
 }
 
 type ref struct {
+	Actor       string      `json:"actor,omitempty" bson:"actor,omitempty"`
 	World       *world      `json:"world,omitempty" bson:"world,omitempty"`
 	Role        string      `json:"role,omitempty" bson:"role,omitempty"`
 	Look        *appearance `json:"look,omitempty" bson:"look,omitempty"`
@@ -57,6 +58,9 @@ type seriesRevision struct {
 }
 
 type Shot struct {
+	Day        int         `json:"day,omitempty" bson:"day,omitempty"`
+	Events     []knowledge `json:"events,omitempty" bson:"events,omitempty"`
+	Transfers  []handoff   `json:"transfers,omitempty" bson:"transfers,omitempty"`
 	Placements []placement `json:"placements,omitempty" bson:"placements,omitempty"`
 	Setting    string      `json:"setting"`
 	Cast       []string    `json:"cast"`
@@ -95,7 +99,7 @@ type story struct {
 func seriesStore(ctx context.Context, d *mongo.Database) (*mongo.Collection, error) {
 	const name = "seriesRevisions"
 	item := bson.M{"bsonType": "object", "required": bson.A{"id", "description"}, "properties": bson.M{
-		"world": worldSchema(), "role": bson.M{"enum": roles}, "look": appearanceSchema(), "name": bson.M{"bsonType": "string", "maxLength": 120}, "id": bson.M{"bsonType": "string", "pattern": keyPattern.String()}, "description": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 2000}, "voice": bson.M{"bsonType": "string", "pattern": keyPattern.String()}}}
+		"actor": bson.M{"bsonType": "string", "pattern": "^[0-9a-f]{24}$"}, "world": worldSchema(), "role": bson.M{"enum": roles}, "look": appearanceSchema(), "name": bson.M{"bsonType": "string", "maxLength": 120}, "id": bson.M{"bsonType": "string", "pattern": keyPattern.String()}, "description": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 2000}, "voice": bson.M{"bsonType": "string", "pattern": keyPattern.String()}}}
 	refs := bson.M{"bsonType": "array", "minItems": 1, "maxItems": 50, "items": item}
 	oid := bson.M{"bsonType": "objectId"}
 	validator := bson.M{"$jsonSchema": bson.M{"bsonType": "object", "required": bson.A{"_id", "author", "tenantId", "approved", "cast", "settings", "title", "created"}, "properties": bson.M{"bibleVersion": bson.M{"enum": bson.A{1, 2}}, "notes": bson.M{"bsonType": "string", "maxLength": 2000}, "_id": oid, "tenantId": oid, "author": oid, "approved": bson.M{"enum": bson.A{true}}, "created": bson.M{"bsonType": "date"}, "cast": refs, "settings": refs, "title": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 200}}}}
@@ -121,7 +125,7 @@ func validRefs(refs []ref, cast bool) bool {
 		if len(a.Name) > 120 || strings.TrimSpace(a.Name) != a.Name || strings.ContainsAny(a.Name, "\r\n\x00") || seen[a.ID] || !keyPattern.MatchString(a.ID) || strings.TrimSpace(a.Description) == "" || len(a.Description) > 2000 {
 			return false
 		}
-		if !a.validProfile(cast) {
+		if a.Actor != "" && (!cast || a.Look == nil || !primitive.IsValidObjectID(a.Actor) || a.Actor != strings.ToLower(a.Actor)) || !a.validProfile(cast) {
 			return false
 		}
 		seen[a.ID] = true
@@ -135,7 +139,7 @@ func (r seriesRevision) validShot(s Shot) bool {
 			found = true
 		}
 	}
-	if !found || !r.validPlacements(s) || s.Cast == nil || len(s.Cast) > len(r.Cast) {
+	if !found || !r.validPlacements(s) || !r.validEvents(s) || s.Cast == nil || len(s.Cast) > len(r.Cast) {
 		return false
 	}
 	known := map[string]bool{}
@@ -198,6 +202,14 @@ func (s *Service) stories(w http.ResponseWriter, r *http.Request, tenant, user p
 		}
 		if in.Parent != "" && s.series.FindOne(ctx, scoped(tenant, in.Parent)).Err() != nil {
 			http.NotFound(w, r)
+			return
+		}
+		if err := s.checkActors(ctx, tenant, in.Cast); err != nil {
+			if errors.Is(err, mongo.ErrNoDocuments) || errors.Is(err, invalid) {
+				http.Error(w, "unavailable actor or changed portrait", 400)
+			} else {
+				http.Error(w, "actor library unavailable", 503)
+			}
 			return
 		}
 		in.BibleVersion = 2

@@ -45,3 +45,7 @@ A first-time creator starting from Home should recognize their cast before savin
 ## Batch 2 · Story world, family and scene details
 
 A creator can plan a flashback in a second country and choose who carries a keepsake. Compare a separate settings page, a permanent form and optional inline sections. Use inline sections so a short first draft needs no extra decisions. Keep the existing New story and Casting screens as baselines. Show one set of defaults, local exceptions and only the choices for people present. Group fields on phones, use the existing dark and light tokens and verify save, revisit and removal paths. Never choose ancestry or appearance based on a place.
+
+## Batch 3 · Story order, corrections and actors
+
+A creator revising Borrowed Light should spot who knows a secret before a flashback and resolve one warning without losing an approved scene. Start with the Batch 2 editor and My stories picker. Compare a separate timeline page, a fixed side rail and inline review. Choose inline review above editable scenes so the draft stays visible and phone readers get the same order. Keep the dashboard typography and dark or light controls. Omit a permanent extra column. Put actor reuse beside the portrait with a separate confirmation for saving permission. Cancel or retry without replacing the role.

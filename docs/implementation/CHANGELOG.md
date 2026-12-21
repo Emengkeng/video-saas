@@ -42,3 +42,10 @@ Added [Story Bible snapshots](../architecture/BIBLE.md), editable cast and dialo
 - P12 records relationships and alternate looks for the same person across ages.
 - P13 saves reusable outfits and props, validates scene assignments and resolves them for visual requests. Creators can copy compatible choices from the previous scene.
 - Verified with simulated generation and browser tests. See [handoff](HANDOFF.md) for open frontend issues and P14.
+
+## 21 December 2026 · Batch 3
+
+- P14 keeps story days and individual knowledge separate from playback order.
+- P15 flags premature knowledge and object changes. Proposed edits apply to drafts only.
+- P16 adds a team library of illustrated actors with permission records and immutable role references.
+- [Screen review](../design/TIMELINE.md) covers the mobile status fix. P17 is next.

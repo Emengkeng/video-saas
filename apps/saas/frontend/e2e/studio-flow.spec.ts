@@ -46,7 +46,23 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
   await page.getByRole('dialog').getByText('Customize').click();
   await page.getByLabel('Age group').selectOption('adult');
   await page.getByLabel('Hairstyle').selectOption('bun');
-  await page.getByText('Use this look').click();
+  await page.getByRole('dialog').getByText('Actors', { exact: true }).click();
+  await page.getByText('Save this portrait as an actor').click();
+  await page.getByLabel('Actor name').fill('Fern');
+  await page.getByLabel(/I have the rights/).check();
+  await page.getByText('Save and cast actor').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByLabel('Choose look for Eli').click();
+  await page.getByRole('dialog').getByText('Actors', { exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Cast Fern Original design' }),
+  ).toBeVisible();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: 'test-results/actors' + width + '.png' });
+  }
+  await page.getByRole('button', { name: 'Cast Fern Original design' }).click();
+  await expect(page.getByLabel('Character name').nth(1)).toHaveValue('Eli');
   await page.getByLabel(/Story notes/).fill('A cold night.');
   await page.getByLabel('Character name').first().fill('Míra Belle');
   await page.getByLabel('Location name').fill('The mountain pass');
@@ -118,9 +134,21 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
     .getByRole('combobox', { name: 'Who has Lantern?' })
     .nth(1)
     .selectOption({ label: 'Eli' });
+  await page
+    .getByText(/^Story time/)
+    .nth(1)
+    .click();
+  await page.getByLabel('Day in the story').nth(1).fill('3');
+  await page.getByRole('button', { name: 'Add a fact' }).click();
+  await page.getByLabel('Fact', { exact: true }).fill('The pass is closed');
+  await page.getByText(/^Story order/).click();
+  await page.getByText('Confirm change').click();
   await page.getByText('Save scenes').click();
   page.on('dialog', (d) => d.accept());
   await page.getByText('Approve scenes').click({ timeout: 10000 });
+  await page.getByText(/^Story order/).click();
+  await expect(page.getByText(/Day 3 · Scene 2/)).toBeVisible();
+  await expect(page.getByText(/knows The pass is closed/)).toBeVisible();
   await expect(page.locator('.cues')).toContainText('Osaka');
   await expect(page.locator('.cues')).toContainText('School days');
   await expect(page.locator('.cues')).toContainText('Míra Belle holds Lantern');
