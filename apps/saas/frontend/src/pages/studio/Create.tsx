@@ -1,3 +1,4 @@
+import { Casting } from './Casting';
 import { useRef, useState } from 'react';
 import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -15,70 +16,54 @@ import {
 import { Render, TakeRow } from './Render';
 import { addItem, display, label, fresh, size, splitScenes } from './draft';
 
-function References({
+function Locations({
   items,
   change,
-  voices = [],
-  cast = false,
 }: {
   items: RefItem[];
   change: (items: RefItem[]) => void;
-  voices?: string[];
-  cast?: boolean;
 }) {
-  function edit(i: number, values: Partial<RefItem>) {
-    change(items.map((item, j) => (i === j ? { ...item, ...values } : item)));
+  function edit(i: number, patch: Partial<RefItem>) {
+    change(items.map((item, j) => (i === j ? { ...item, ...patch } : item)));
   }
-  const noun = cast ? 'character' : 'location';
   return (
     <section className="stack refs">
-      <h2>{cast ? 'Characters' : 'Locations'}</h2>
-      {items.map((item, i) => (
-        <div className="stack" key={i}>
-          <div className="row">
-            <label>
-              {cast ? 'Character name' : 'Location name'}
-              <input
-                required
-                maxLength={120}
-                value={display(item)}
-                placeholder={cast ? 'Mira' : 'Mountain pass'}
-                onChange={(e) => edit(i, { name: e.target.value })}
-              />
-            </label>
-            {items.length > 1 && (
-              <button
-                type="button"
-                aria-label={'Remove ' + noun + ' ' + (i + 1)}
-                onClick={() => {
-                  if (
-                    window.confirm('Remove this ' + noun + ' from the draft?')
-                  )
-                    change(items.filter((_, j) => i !== j));
-                }}
-              >
-                <Trash2 />
-              </button>
-            )}
-          </div>
+      <h2>Locations</h2>
+      {items.map((x, i) => (
+        <div key={x.id} className="row">
+          <label>
+            Location name
+            <input
+              required
+              maxLength={120}
+              value={display(x)}
+              onChange={(e) => edit(i, { name: e.target.value })}
+            />
+          </label>
+          {items.length > 1 && (
+            <button
+              type="button"
+              aria-label={'Remove location ' + (i + 1)}
+              onClick={() => {
+                if (window.confirm('Remove this location from the draft?'))
+                  change(items.filter((_, j) => i !== j));
+              }}
+            >
+              <Trash2 />
+            </button>
+          )}
         </div>
       ))}
       <details>
-        <summary>
-          {cast ? 'Describe the characters' : 'Describe the locations'} ·
-          Optional
-        </summary>
+        <summary>Describe the locations · Optional</summary>
         <div className="stack">
-          {items.map((item, i) => (
-            <label key={item.id}>
-              {display(item)} {cast ? 'appearance' : 'location and style'}
+          {items.map((x, i) => (
+            <label key={x.id}>
+              {display(x)} location and style
               <textarea
-                placeholder={
-                  cast ? 'How do they look?' : 'What does this place look like?'
-                }
-                rows={2}
                 maxLength={2000}
-                value={item.description}
+                rows={2}
+                value={x.description}
                 onChange={(e) => edit(i, { description: e.target.value })}
               />
             </label>
@@ -88,16 +73,20 @@ function References({
       {items.length < 50 && (
         <button
           type="button"
-          onClick={() => change([...items, addItem(items, cast, voices)])}
+          onClick={() =>
+            change([
+              ...items,
+              { ...addItem(items, false, []), id: crypto.randomUUID() },
+            ])
+          }
         >
           <Plus />
-          Add {noun}
+          Add location
         </button>
       )}
     </section>
   );
 }
-
 export function Create({
   studio,
   original,
@@ -119,12 +108,19 @@ export function Create({
       ? state.text
       : '';
   const voices = studio.index.voices ?? [];
+  const exampleSeries = {
+    ...sample,
+    cast: sample.cast.map((x, i) => ({
+      ...x,
+      voice: voices.length ? voices[i % voices.length] : x.voice,
+    })),
+  };
   const initial = original ?? board?.story.series;
   const [series, setSeries] = useState<Series>(
     () =>
       initial ??
       (text === example.script
-        ? sample
+        ? exampleSeries
         : fresh(text, voices, text ? state.title : undefined)),
   );
   const [saved, setSaved] = useState(!!original);
@@ -179,6 +175,10 @@ export function Create({
         return;
       }
       if (!saved) {
+        if (size(series.notes ?? '') > 2000) {
+          setError('Please shorten your story notes.');
+          return;
+        }
         if (!series.title.trim() || size(series.title) > 200) {
           setError('Please enter a shorter title.');
           return;
@@ -217,19 +217,27 @@ export function Create({
           shots.some(
             (sh) =>
               !series.settings.some((s) => s.id === sh.setting) ||
-              sh.cast.some((id) => !series.cast.some((c) => c.id === id)),
+              sh.cast.some((id) => !series.cast.some((c) => c.id === id)) ||
+              series.cast.some(
+                (c) => c.id === sh.speaker && c.role === 'crowd',
+              ),
           ) &&
           !window.confirm(
-            'Scenes with missing locations will use the first location. Removed characters and their lines will be cleared. Continue?',
+            'Scenes with missing locations will use the first location. Removed characters and lines assigned to groups will be cleared. Continue?',
           )
         )
           return;
         const next = await studio.http.post<Series>('/series', {
           title: series.title,
+          notes: series.notes?.trim(),
+          bibleVersion: 1,
           cast: clean(series.cast).map((x, i) => ({
             ...x,
+            role: x.role ?? (i ? 'supporting' : 'main'),
             voice:
-              !initial && voices.length ? voices[i % voices.length] : x.voice,
+              x.role === 'crowd'
+                ? undefined
+                : (x.voice ?? voices[0] ?? 'voice1'),
           })),
           settings: clean(series.settings),
           parent: series.id || undefined,
@@ -238,6 +246,9 @@ export function Create({
         setSeries(next);
         setSaved(true);
         const ids = next.cast.map((r) => r.id);
+        const speakers = next.cast
+          .filter((x) => x.role !== 'crowd')
+          .map((x) => x.id);
         setShots(
           draft.length
             ? draft.map((sh) => ({
@@ -246,8 +257,8 @@ export function Create({
                   ? sh.setting
                   : next.settings[0].id,
                 cast: sh.cast.filter((id) => ids.includes(id)),
-                speaker: ids.includes(sh.speaker) ? sh.speaker : '',
-                line: ids.includes(sh.speaker) ? sh.line : '',
+                speaker: speakers.includes(sh.speaker) ? sh.speaker : '',
+                line: speakers.includes(sh.speaker) ? sh.line : '',
               }))
             : [blankShot(next.settings[0].id)],
         );
@@ -315,7 +326,7 @@ export function Create({
           <button
             type="button"
             onClick={() => {
-              setSeries(sample);
+              setSeries(exampleSeries);
               setScript(example.script);
               setShots(example.shots);
               setManual(true);
@@ -357,6 +368,26 @@ export function Create({
               Start with an idea or paste a script. Leave a blank line between
               scenes. You can edit each scene next.
             </p>
+          )}
+          {!saved ? (
+            <label>
+              Story notes · Optional
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={series.notes ?? ''}
+                placeholder="What should stay the same? For example, it rains all night."
+                onChange={(e) =>
+                  setSeries({ ...series, notes: e.target.value })
+                }
+              />
+              <small>
+                Shared with the tools that plan scenes and make pictures or
+                clips.
+              </small>
+            </label>
+          ) : (
+            series.notes && <p>{series.notes}</p>
           )}
           {saved && (
             <>
@@ -415,17 +446,13 @@ export function Create({
         <div className="stack panel">
           {!saved ? (
             <>
-              <p>
-                Keep these names or change them. Voices are assigned
-                automatically.
-              </p>
-              <References
-                cast
-                voices={voices}
+              <Casting
+                studio={studio}
+                script={script}
                 items={series.cast}
                 change={(cast) => setSeries({ ...series, cast })}
               />
-              <References
+              <Locations
                 items={series.settings}
                 change={(settings) => setSeries({ ...series, settings })}
               />
@@ -438,8 +465,8 @@ export function Create({
                 <ArrowRight />
               </button>
               <p>
-                This saves your characters and locations. Save your scenes next
-                to keep the story.
+                Voices are chosen automatically. Save your scenes next to keep
+                the story.
               </p>
             </>
           ) : !manual ? (
@@ -569,11 +596,18 @@ export function Create({
                         }
                       >
                         <option value="">No dialogue</option>
-                        {sh.cast.map((id) => (
-                          <option key={id} value={id}>
-                            {label(series.cast, id)}
-                          </option>
-                        ))}
+                        {sh.cast
+                          .filter(
+                            (id) =>
+                              !series.cast.some(
+                                (x) => x.id === id && x.role === 'crowd',
+                              ),
+                          )
+                          .map((id) => (
+                            <option key={id} value={id}>
+                              {label(series.cast, id)}
+                            </option>
+                          ))}
                       </select>
                     </label>
                     {sh.speaker && (

@@ -16,6 +16,7 @@ async function setup(page: Page, role = 'owner', theme = 'dark') {
     fail: false,
     deny: false,
     large: false,
+    previous: false,
   };
   let series: Series = { ...sample, id };
   let job: Board = {
@@ -75,7 +76,9 @@ async function setup(page: Page, role = 'owner', theme = 'dark') {
       return send({
         environment: 'simulate',
         available: 10000 - events.confirmed * 8,
-        series: [],
+        series: events.previous
+          ? [{ _id: id, title: 'Borrowed Light', created: '2026-12-21' }]
+          : [],
         jobs: events.large
           ? Array.from({ length: 200 }, (_, i) => ({
               _id: i.toString(16).padStart(24, '0'),
@@ -399,4 +402,89 @@ test('beginner can start from plain text on a phone without paying', async ({
       .locator('option:checked'),
   ).toHaveText('La Côte');
   expect(events.quotes + events.confirmed).toBe(0);
+});
+
+test('review cast, choose and customize a look, then save a group without a voice', async ({
+  page,
+}) => {
+  const { events } = await setup(page);
+  await page.goto('/dashboard');
+  await page
+    .getByLabel('Your story idea')
+    .fill('Nía: Keep the lights on.\nEli: I will.\n\nThe guests arrive.');
+  await page.getByRole('button', { name: 'Start story' }).click();
+  await expect(page.getByLabel('Character name')).toHaveCount(3);
+  const open = page.getByRole('button', { name: 'Choose look for Nía' });
+  await open.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.getByRole('combobox', { name: 'Age group' }).selectOption('adult');
+  await dialog.locator('.gallery button').nth(2).click();
+  for (const width of [1440, 390, 320, 720]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(dialog).toBeVisible();
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy();
+    await page.screenshot({ path: 'test-results/portraits' + width + '.png' });
+  }
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await open.click();
+  await dialog.getByText('Customize').click();
+  await dialog.getByLabel('Age group').selectOption('adult');
+  await dialog.getByLabel('Hairstyle').selectOption('coils');
+  await dialog.getByLabel('Clothing color').selectOption('rose');
+  await dialog.getByLabel('Glasses').check();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: 'test-results/custom' + width + '.png' });
+  }
+  await dialog.getByText('Use this look').click();
+  await page.getByLabel(/Story notes/).fill('Rain until sunrise');
+  await page.getByText('Use these characters').click();
+  const save = page.waitForRequest(
+    (r) => r.method() === 'POST' && r.url().endsWith('/api/series'),
+  );
+  await page.getByText('Continue to scenes').click();
+  const body = (await save).postDataJSON();
+  expect(body.notes).toBe('Rain until sunrise');
+  expect(body.cast[0].look).toMatchObject({
+    age: 'adult',
+    hair: 'coils',
+    outfit: 'rose',
+    glasses: true,
+  });
+  expect(body.cast[2].role).toBe('crowd');
+  expect(body.cast[2].voice).toBeUndefined();
+  await expect(page.getByRole('textbox', { name: 'Dialogue' })).toHaveCount(2);
+  expect(events.confirmed + events.quotes).toBe(0);
+});
+
+test('reuse an earlier character after a failed load and keep manual changes on rescan', async ({
+  page,
+}) => {
+  const { events } = await setup(page);
+  events.previous = true;
+  await page.goto('/studio?new');
+  await page.getByLabel('Your story', { exact: true }).fill('Nia walks home.');
+  await page.getByRole('button', { name: 'Find characters' }).click();
+  await expect(page.getByLabel('Character name')).toHaveValue('Nia');
+  await page.getByRole('button', { name: 'Add character' }).click();
+  await page.getByLabel('Choose look for new character').click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByText('My stories').click();
+  await page.route(
+    '**/api/series/' + id,
+    (r) => r.fulfill({ status: 503, json: {} }),
+    { times: 1 },
+  );
+  await dlg.getByRole('combobox').selectOption(id);
+  await dlg.getByRole('button', { name: 'Try again' }).click();
+  page.on('dialog', (d) => d.accept());
+  await dlg.getByRole('button', { name: 'Copy Mira' }).click();
+  await page.getByRole('button', { name: 'Find characters' }).click();
+  await expect(page.getByLabel('Character name')).toHaveCount(2);
+  await expect(page.getByLabel('Character name').last()).toHaveValue('Mira');
+  expect(events.quotes).toBe(0);
 });

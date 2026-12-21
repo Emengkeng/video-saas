@@ -169,7 +169,7 @@ func (s *Service) input(ctx context.Context, tenant primitive.ObjectID, r Reques
 	for _, a := range j.Story.Series.Cast {
 		for _, id := range sh.Cast {
 			if id == a.ID {
-				parts = append(parts, a.label()+": "+a.Description)
+				parts = append(parts, a.direction())
 			}
 		}
 		if sh.Speaker == a.ID {
@@ -193,6 +193,9 @@ func (s *Service) input(ctx context.Context, tenant primitive.ObjectID, r Reques
 		}
 		p.Prompt = sh.Line
 	case "video", "image":
+		if j.Story.Series.Notes != "" {
+			parts = append(parts, j.Story.Series.Notes)
+		}
 		p.Prompt = strings.Join(append(parts, sh.Framing, sh.Action), ". ")
 	default:
 		return p, rejected

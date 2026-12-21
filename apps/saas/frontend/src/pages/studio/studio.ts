@@ -2,12 +2,16 @@ import axios from 'axios';
 import api from '../../api/client';
 
 export type RefItem = {
+  look?: import('./looks').Look;
+  role?: 'main' | 'supporting' | 'recurring' | 'extra' | 'crowd';
   name?: string;
   id: string;
   description: string;
   voice?: string;
 };
 export type Series = {
+  notes?: string;
+  bibleVersion?: number;
   id: string;
   title: string;
   cast: RefItem[];

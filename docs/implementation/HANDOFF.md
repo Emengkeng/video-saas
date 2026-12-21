@@ -30,10 +30,18 @@ Local tests exercised eight mocked adapters, MongoDB transactions, competing bud
 
 ## P06 and P07 · 20 December 2026
 
-Local engineering is complete for [episode exports](../../contracts/EPISODES.md). See [timing and recovery evidence](LONGFORM.md) and [UI review](../design/P06-P07.md). Studio uses the existing billing system for voices and lip-sync. FFmpeg assembly does not trigger provider calls. P08 owns live verification and cost measurement. No external generation, spending, cloud deployment or film publishing occurred.
+Local engineering is complete for [episode exports](../../contracts/EPISODES.md). See [timing and recovery evidence](LONGFORM.md) and [UI review](../design/P06-P07.md). Studio uses the existing billing system for voices and lip-sync. FFmpeg assembly does not trigger provider calls. P19 owns live verification and cost measurement. No external generation, spending, cloud deployment or film publishing occurred.
 
 ## 21 December 2026 · Creator workflow
 
-Use the [current walkthrough](../../contracts/STUDIO.md) and [screen evidence](../design/CREATOR.md). The changes preserve the P08 pilot gate and current payment controls. No live generation or deployment occurred.
+Use the [current walkthrough](../../contracts/STUDIO.md) and [screen evidence](../design/CREATOR.md). The changes preserve the P19 pilot gate and current payment controls. No live generation or deployment occurred.
 
 The Go suite, production vet, command builds and STUDIO_BROWSER_TEST=1 make production-test passed locally before the session restart. The integration used disposable services, FFmpeg and simulated generation. The opt-in long-form benchmark was skipped. After resuming, npm run build, three studio unit tests and all five Chromium studio.spec.ts cases passed. Frontend-wide npm test still reports two existing errors.test.ts expectation failures. npm run lint still reports the baseline 21 errors and three warnings outside the changed files. Use the browser and test commands from the frontend directory. The next pilot should check whether a new creator can make a draft and explain the maximum charge without assistance.
+
+## 21 December 2026 · Batch 1
+
+P08–P10 implemented locally. Next is P11, story world and style. See the [casting contract](../../contracts/CASTING.md), [architecture](../architecture/BIBLE.md) and [screen review](../design/CASTING.md). MongoDB startup extends the validator for seriesRevisions. Older snapshots need no rewrite. Speech labels and a limited English vocabulary drive editable suggestions. No inference of ethnicity or biological relationships. Portraits guide text prompts only.
+
+Go 1.25.5 passed go test ./..., go vet ./internal/production and go build ./cmd/... from apps/saas/backend. STUDIO_BROWSER_TEST=1 make production-test passed on isolated MongoDB and Redis with simulated generation, the real queue and FFmpeg. The optional long-form benchmark was skipped. No worker edits, provider purchases, deployment or live quality claims.
+
+From apps/saas/frontend, npm run build passed with the bundle size warning. Scoped ESLint passed. Seven Vitest studio cases and seven Playwright studio.spec.ts cases passed. The full npm test run had 10 passes and two pre-existing src/utils/errors.test.ts failures. npm run lint reports the same 21 errors and three warnings outside the changed screens. The release gate stays open.

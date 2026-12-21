@@ -1,0 +1,194 @@
+.creator .studio .person {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.creator .studio .person > .stack {
+  gap: 8px;
+}
+.creator .studio .person label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.creator .studio .person .face,
+.creator .studio .gallery button {
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 2px solid transparent;
+}
+.creator .studio .face > span:last-child {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--violet);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.creator .studio .face > span:last-child svg {
+  width: 14px;
+  height: 14px;
+}
+.creator .studio .silhouette {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 100/108;
+  width: 100%;
+  color: var(--violet);
+  background: radial-gradient(ellipse at center, var(--tint), var(--lift));
+}
+.creator .studio .silhouette svg {
+  width: 40%;
+  height: auto;
+}
+.creator .studio .portrait {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.creator .studio .picker {
+  width: min(590px, 100% - 24px);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--sheet);
+  border-color: var(--line);
+  border-radius: 20px;
+}
+.creator .studio .tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--base);
+}
+.creator .studio .tabs button {
+  flex: 1;
+  background: none;
+  color: var(--secondary);
+  padding: 4px;
+  font-size: 14px;
+}
+.creator .studio .tabs button[aria-pressed='true'] {
+  color: var(--violet);
+  background: var(--tint);
+}
+.creator .studio .gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.creator .studio .gallery button[aria-pressed='true'],
+.creator .studio .gallery button:hover,
+.creator .studio .face:hover {
+  border-color: var(--violet);
+}
+.creator .studio .gallery button[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: var(--action);
+  color: white;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.creator .studio .custom {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: start;
+  gap: 18px;
+}
+.creator .studio .custom > .portrait {
+  position: sticky;
+  top: 0;
+}
+.creator .studio .picker .past {
+  justify-content: flex-start;
+}
+.creator .studio .past :is(.portrait, .silhouette) {
+  width: 48px;
+  flex: none;
+}
+.creator .studio .picker select {
+  text-transform: capitalize;
+}
+.creator .studio .casting summary {
+  color: var(--violet);
+  font-size: 14px;
+}
+.creator .studio .casting > .spread button {
+  font-size: 13px;
+}
+.creator .studio .picker p {
+  font-size: 14px;
+}
+@media (max-width: 540px), (min-width: 768px) and (max-width: 1160px) {
+  .creator .studio .person {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+  .creator .studio .person > button:not(.face) {
+    padding: 0;
+    width: 44px;
+  }
+  .creator .studio .person :is(select, input) {
+    padding-inline: 6px;
+  }
+  .creator .studio .gallery {
+    gap: 5px;
+  }
+  .creator .studio .tabs button {
+    font-size: 12px;
+  }
+  .creator .studio .picker {
+    padding: 14px;
+  }
+  .creator .studio .picker .wrap {
+    gap: 5px;
+  }
+  .creator .studio .picker .wrap button {
+    padding-inline: 8px;
+  }
+}
+
+.creator .studio .picker .gallery button {
+  width: 100%;
+  min-height: 44px;
+}
+.creator .studio .picker .gallery .portrait {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 490px) {
+  .creator .studio .picker .spread:last-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .creator .studio .picker .spread:last-child button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .creator .studio .picker .custom {
+    grid-template-columns: 32% 1fr;
+    gap: 10px;
+  }
+  .creator .studio .picker .custom label {
+    font-size: 13px;
+  }
+  .creator .studio .picker .wrap button {
+    white-space: nowrap;
+    min-width: 52px;
+  }
+  .creator .studio .picker .spread:has(.wrap) {
+    gap: 8px;
+  }
+}

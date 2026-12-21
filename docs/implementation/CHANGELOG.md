@@ -31,3 +31,7 @@ Added combined dialogue holds, a fal lip-sync adapter, explicit shot selection, 
 ## 2026-12-21 · Creator dashboard
 
 Replaced the dashboard shortcut grid with a story editor, illustrated starters and recent work. Simplified character setup, scene review, price confirmation and movie assembly. Added optional display names for existing reference types, automatic voice assignment and a free paragraph draft. See the [screens](../design/CREATOR.md).
+
+## 2026-12-21 · Batch 1, P08–P10
+
+Added [Story Bible snapshots](../architecture/BIBLE.md), editable cast and dialogue suggestions, group handling, 64 original portrait presets, customization and character copying. Saved roles and appearances inform planning and visual prompts. Existing approvals remain pinned. The [roadmap](ROADMAP.md) now runs through P20 with paid trials at P19.

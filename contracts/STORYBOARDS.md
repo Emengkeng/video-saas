@@ -10,6 +10,8 @@ No provider account is needed for manual planning or tests. The live planning op
 
 ## Create a series revision
 
+See [casting and Story Bible](CASTING.md) for optional revision fields, roles, appearance and the exception to the voice requirement for groups.
+
 Use the same Bearer token and X-Tenant-ID as P02. All paths start with /api. POST /series with the following body. The approved flag means the submitting member confirms the cast and setting references. It does not certify rights to a likeness or voice.
 
 ```json

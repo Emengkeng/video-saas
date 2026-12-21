@@ -1,3 +1,5 @@
+import { Portrait } from './Portrait';
+import { roleNames } from './looks';
 import { label as refLabel, display } from './draft';
 import { Assembly, Exports } from './Assembly';
 import { useState, useEffect } from 'react';
@@ -209,10 +211,26 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
           <details>
             <summary>Story, characters and locations</summary>
             <p className="script">{job.story.script}</p>
+            {job.story.series.notes && (
+              <p>Story notes · {job.story.series.notes}</p>
+            )}
             {[...job.story.series.cast, ...job.story.series.settings].map(
               (v, i) => (
                 <p key={i}>
-                  <strong>{display(v)}</strong> · {v.description}
+                  {v.look && (
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        width: 52,
+                        verticalAlign: 'middle',
+                      }}
+                    >
+                      <Portrait look={v.look} />
+                    </span>
+                  )}{' '}
+                  <strong>{display(v)}</strong>
+                  {v.role && ' · ' + roleNames[v.role]}
+                  {v.description !== display(v) && ' · ' + v.description}
                 </p>
               ),
             )}

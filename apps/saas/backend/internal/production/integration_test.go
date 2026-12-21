@@ -226,6 +226,16 @@ func TestProductionLifecycle(t *testing.T) {
 	studio(a, "series", strings.Replace(seriesJSON, "true", "false", 1), "", 400)
 	rev1 := studio(a, "series", seriesJSON, "", 201)["id"].(string)
 	studio(b, "series/"+rev1, "", "", 404)
+	profile := strings.Replace(seriesJSON, `"cast":[`, `"notes":"Rain","cast":[{"id":"guests","role":"crowd","description":"wedding guests"},`, 1)
+	profile = strings.Replace(profile, `"id":"lea"`, `"id":"lea","role":"main","look":{"age":"adult","hair":"bob","skin":"sand","color":"black","outfit":"sky","glasses":false}`, 1)
+	castID := studio(a, "series", profile, "", 201)["id"].(string)
+	stored := studio(a, "series/"+castID, "", "", 200)
+	if stored["notes"] != "Rain" || stored["bibleVersion"] != float64(1) {
+		t.Fatal("lost story notes")
+	}
+	studio(b, "series/"+castID, "", "", 404)
+	studio(a, "series", strings.Replace(profile, "adult", "invalid", 1), "", 400)
+	studio(a, "series", strings.Replace(profile, "crowd", "invalid", 1), "", 400)
 	route := "series/" + rev1 + "/storyboards"
 	live := `{"provider":"openai","script":"Lea turns."}`
 	studio(a, route, live, "live", 403)

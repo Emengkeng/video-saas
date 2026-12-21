@@ -6,7 +6,9 @@ A studio for recurring drama series and 10–60 minute films. Go coordinates pro
 
 [Start a story](contracts/STUDIO.md) with an idea, a script or an illustrated example. See [the desktop and phone walkthrough](docs/design/CREATOR.md).
 
-[Assemble episodes](contracts/EPISODES.md) with selected takes. View the [movie editor](docs/design/CREATOR.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. P08 covers real production quality and costs.
+Review [automatic casting and character profiles](contracts/CASTING.md). See the [portrait gallery and editor](docs/design/CASTING.md).
+
+[Assemble episodes](contracts/EPISODES.md) with selected takes. View the [movie editor](docs/design/CREATOR.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. P19 covers real production quality and costs.
 
 ## Run the local pipeline
 

@@ -25,6 +25,6 @@ LONGFORM_TEST=1 go test -timeout 10m -count=1 -v -run TestLongform ./internal/pr
 
 Run make production-test from the root for disposable MongoDB, Redis and worker coverage. Use STUDIO_BROWSER_TEST=1 make production-test to include Chromium with the frontend dependencies installed. This run stubs the shell identity display and uses the Go endpoints for production, generation and exports. The test covers a dialogue quote, double reservation requests, lip-sync selection, a mismatched take, owner and tenant checks, an over-quota request, duplicate submits, a deleted checkpoint, two episodes, mixed silent and spoken chapters, expiry, quota recovery and ledger survival. The browser selects explicit takes and downloads both assets. The local rollback exercise pauses submissions and reopens with generation disabled before resuming via the simulation service.
 
-## Still open for P08
+## Still open for P19
 
 Use approved accounts and a separate agreed ceiling. Start with 30 seconds, then one and five minutes. Compare accepted shots, retake count, audio alignment, captions, lip motion, cast appearance, provider failures, billed amounts and cost per usable minute. Review an original ten-minute pilot before commissioning 30- or 60-minute films. Require multi-episode visual review, production resolution, realistic storage pressure, vendor licensing checks and staging restore evidence before release. The live fal adapter has only been tested against simulated responses.

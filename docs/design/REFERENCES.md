@@ -37,3 +37,7 @@ When the user provides a new reference, record the surface, source, pattern, del
 ## Creator revision · 20 December 2026
 
 Follow the owner's supplied dashboard study for Home and the studio shell. Borrow its quiet near-black surfaces, thin dividers, compact navigation and single violet action around a central writing space. Keep the reference private. Use original illustrated story prompts instead of a grid of technical tools. Provide a light palette, keyboard focus and a compact phone menu. The first task is turning an idea into editable scenes without prior production knowledge. Names, actions and costs take priority over identifiers, providers and scores. Preserve the existing review and payment boundaries. Check this path with a new account, a returning creator and a restricted member.
+
+## Batch 1 · 21 December 2026
+
+A first-time creator starting from Home should recognize their cast before saving scenes. Use the creator dashboard and existing New story screenshots as the baseline. Compare a full-page library, a permanent inspector and an on-demand picker. Choose the picker to keep attention on the story. Place portraits beside editable names, keep groups together, offer custom looks and past characters in a dialog, and return to the same card on cancel. Stack controls on phones. Check an accented name, a crowd, manual correction, old projects and a failed import. Portraits illustrate choices only.

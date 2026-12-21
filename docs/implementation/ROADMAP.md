@@ -27,10 +27,24 @@ See the [generation contract](../../contracts/GENERATION.md) and local test evid
 | P05 (complete) | Quick Create and Studio in React/Vite | Review script, revise cast, approve price, follow progress, regenerate one shot and download |
 | P06 (engineering complete) | Automated dialogue, lip-sync routing, captions and explicit chapter edits | [Simulation results](LONGFORM.md) and [screens](../design/P06-P07.md) |
 | P07 (engineering complete) | Up to 60 minutes, episode identity, rights checks, export quota, cleanup, access controls, recovery and rollback controls | [Local 10/30/60-minute timing and failure tests](LONGFORM.md) |
-| P08 (selected) | Real provider trials, output quality and cost optimization | Approved ceiling, real invoices and accepted-footage review |
-| P09 | Plans, payments and profitability | Verify LastSaaS billing, refunds, regional payment support, credit pricing and margins including retakes |
-| P10 | Security, infrastructure, monitoring and launch | Staging restore and rollback drill, media isolation, quotas for source media, alerting, abuse prevention and release review |
+| P08 (local implementation complete) | Versioned Story Bible in Go | Tenant isolation, immutable reference snapshots, legacy reads and scoped prompts |
+| P09 (local implementation complete) | Automatic casting | Reviewable suggestions, named and unnamed roles, groups, speech and scene membership |
+| P10 (local implementation complete) | Visual library and character editor | Pick a portrait, customize, save, reopen and reuse a character |
+| P11 (selected) | Story world and visual style | Multiple locations, periods and languages without inferring ethnicity from geography |
+| P12 | Family relationships and variations | Adoption, twins, flashbacks and age variants keep stable identities |
+| P13 | Locations, objects and wardrobe | Version interiors, track ownership and costume changes |
+| P14 | Timeline and character knowledge | Separate story time, screen order and what each person knows |
+| P15 | Continuity review | Explain a conflict, propose a fix, preserve approved work |
+| P16 | Digital actors | Reuse likeness independently of a role with rights and consent records |
+| P17 | Guided creation and automatic setup | One review path, editable defaults, clear estimates and confirmation |
+| P18 | Integrated simulation | Multi-episode fixtures, recovery, approvals and spending boundaries |
+| P19 | Real generation, quality and costs | Approved ceiling, invoices and accepted-footage review |
+| P20 | Payments, production readiness and launch | Regional billing, refunds, margin including retakes, security review, quotas, monitoring, staging restore and rollback, abuse controls and release approval |
 
-## P08 acceptance
+## Delivery order
+
+Batch 1 covers P08–P10. Batch 2 covers P11–P13. Batch 3 covers P14–P16. Batch 4 covers P17–P18. Batch 5 covers P19–P20. The old P08 pilot moves to P19. The old billing and release gates remain mandatory at P20. See the [Story Bible design](../architecture/BIBLE.md).
+
+## P19 acceptance
 
 Start with 30 seconds to verify each provider contract. Review voice, acting and lip movement at one minute. Check cross-scene identity at five minutes. Review an original 10-minute story, then 30 and 60 minutes and multiple episodes. Measure retries and cost per usable minute at each stage. Keep commercial distribution and production deployment blocked until rights, operating limits and release evidence have been reviewed. Obtain approval before incurring charges.

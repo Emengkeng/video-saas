@@ -13,15 +13,18 @@
     "P04",
     "P05",
     "P06",
-    "P07"
+    "P07",
+    "P08",
+    "P09",
+    "P10"
   ],
-  "selected_task": "P08",
+  "selected_task": "P11",
   "roadmap": "docs/implementation/ROADMAP.md",
   "evidence": "docs/implementation/HANDOFF.md",
   "frontend_workflow": "docs/design/README.md",
   "product_integration_implemented": true,
   "paid_generation_verified": false,
   "deployment_performed": false,
-  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. The creator dashboard supports free paragraph drafts, editable names, automatic voice assignment, scene review, price checks and movie downloads. P06 and P07 cover local engineering and simulated validation. Real pilot, quality, costs and staging rollback remain open.",
+  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. The creator dashboard supports free paragraph drafts, editable names, automatic voice assignment, scene review, price checks and movie downloads. P06 and P07 cover local engineering and simulated validation. P08–P10 add approved Story Bible snapshots, local casting suggestions and reusable illustrated character profiles. P11 starts world building. P19 live trials and P20 release checks remain open.",
   "longform_evidence": "docs/implementation/LONGFORM.md"
 }

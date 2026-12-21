@@ -42,6 +42,12 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
   await page.goto('/studio?new');
   await expect(page.getByText(/Practice mode ·/)).toBeVisible();
   await page.getByText('Try an example').click();
+  await page.getByLabel('Choose look for Mira').click();
+  await page.getByRole('dialog').getByText('Customize').click();
+  await page.getByLabel('Age group').selectOption('adult');
+  await page.getByLabel('Hairstyle').selectOption('bun');
+  await page.getByText('Use this look').click();
+  await page.getByLabel(/Story notes/).fill('A cold night.');
   await page.getByLabel('Character name').first().fill('Míra Belle');
   await page.getByLabel('Location name').fill('The mountain pass');
   await page.getByText('Use these characters').click();
