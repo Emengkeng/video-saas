@@ -1,3 +1,4 @@
+import { mediaName, statusName } from './studio';
 import { useRef, useState, useEffect } from 'react';
 import { Download, ArrowRight } from 'lucide-react';
 import { message, locked, type Studio, type Quote, type Take } from './studio';
@@ -53,21 +54,18 @@ export function TakeRow({ studio, t }: { studio: Studio; t: Take }) {
     <div className="take" role="status">
       <div>
         <strong>
-          {t.request.kind} · {t.state}
+          {mediaName(t.request.kind)} · {statusName(t.state)}
         </strong>
         <p>
-          {t.selected?.model} ·{' '}
           {locked(t)
             ? t.ceiling + ' held'
             : t.charged + ' charged · ' + t.released + ' returned'}
         </p>
         {t.state === 'review' && (
-          <p>
-            Check billing with support before another take. Reference {t._id}
-          </p>
+          <p>Ask support to check this charge before trying again.</p>
         )}
         {t.state === 'settled' && !t.output && (
-          <p>No file available. Contact support with {t._id}.</p>
+          <p>This file isn’t available. Please contact support.</p>
         )}
       </div>
       {t.output && (
@@ -160,55 +158,55 @@ export function Render({ studio, label, target, voice, takes }: Props) {
       await studio.refresh();
       setQuote(undefined);
     } catch (e) {
-      setError(
-        message(e) +
-          ' Check operation ' +
-          q.id +
-          '. Confirming this same quote again is safe.',
-      );
+      setError(message(e) + ' Check your history before trying again.');
       await studio.refresh();
     } finally {
       setBusy(false);
     }
   }
-  if (!studio.owner) return <p>Only an owner can approve generation.</p>;
+  if (!studio.owner) return <p>Only an owner can spend credits.</p>;
   if (index.environment === 'off')
-    return <p>Generation is off. Manual storyboards are available.</p>;
+    return (
+      <p>Movie creation is off. You can still write and edit your scenes.</p>
+    );
   const hold = quote?.reservationCredits ?? 0;
   return (
     <div className="stack">
       {studio.stale && <p>Refresh the workspace before spending credits.</p>}
-      <h2>{plan ? 'Plan from script' : 'Generate a take'}</h2>
+      <h2>{plan ? 'Plan my scenes' : 'Bring this scene to life'}</h2>
       {!plan && (
         <label>
-          Output
+          What would you like to make?
           <select value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="image">Still image</option>
+            <option value="image">Picture</option>
             <option value="video">Video clip</option>
             {voice && <option value="voice">Spoken line</option>}
           </select>
         </label>
       )}
-      <div className="pair">
-        <label>
-          Quality
-          <select value={mode} onChange={(e) => setMode(e.target.value)}>
-            <option value="economy">Economy</option>
-            <option value="balanced">Balanced</option>
-            <option value="cinematic">Cinematic</option>
-          </select>
-        </label>
-        <label>
-          Credit limit
-          <input
-            type="number"
-            min="1"
-            max="2000000000"
-            value={max}
-            onChange={(e) => setMax(e.target.value)}
-          />
-        </label>
-      </div>
+      <details>
+        <summary>Quality and spending limit</summary>
+        <div className="pair">
+          <label>
+            Quality
+            <select value={mode} onChange={(e) => setMode(e.target.value)}>
+              <option value="economy">Economy</option>
+              <option value="balanced">Balanced</option>
+              <option value="cinematic">Cinematic</option>
+            </select>
+          </label>
+          <label>
+            Credit limit
+            <input
+              type="number"
+              min="1"
+              max="2000000000"
+              value={max}
+              onChange={(e) => setMax(e.target.value)}
+            />
+          </label>
+        </div>
+      </details>
       <label className="check">
         <input
           type="checkbox"
@@ -219,7 +217,7 @@ export function Render({ studio, label, target, voice, takes }: Props) {
       </label>
       {blocked ? (
         <p role="status">
-          This {kind} has a pending operation. Check its status below.
+          This request is in progress. Check its status below.
         </p>
       ) : (
         <button
@@ -236,11 +234,7 @@ export function Render({ studio, label, target, voice, takes }: Props) {
           ref={trigger}
           onClick={review}
         >
-          {busy
-            ? 'Checking…'
-            : takes.some((t) => t.request.kind === kind)
-              ? 'Review new ' + kind + ' quote'
-              : 'Review quote'}
+          {busy ? 'Checking…' : 'Check price'}
           <ArrowRight />
         </button>
       )}
@@ -256,41 +250,42 @@ export function Render({ studio, label, target, voice, takes }: Props) {
         {quote && (
           <div className="stack">
             <h2 id="price-title" tabIndex={-1}>
-              {quote.environment === 'live' ? 'Live purchase' : 'Simulation'} ·{' '}
-              {kind}
+              {quote.environment === 'live' ? 'Live purchase' : 'Practice mode'}{' '}
+              · {mediaName(kind)}
             </h2>
             <p>
               {label} · {mode} · {commercial ? 'Commercial' : 'Personal use'}
             </p>
-            <p>Routes in order. A fallback may change the model and price.</p>
-            <ol>
-              {quote.routes.map((r) => (
-                <li className="spread" key={r.id}>
-                  <span>
-                    {r.model} · {r.quality}/100
-                  </span>
-                  <b>{r.credits} credits</b>
-                </li>
-              ))}
-            </ol>
+            {quote.environment === 'simulate' && (
+              <p>
+                This is a practice run. It uses test credits and creates a
+                sample only.
+              </p>
+            )}
+            <p>
+              Estimated cost: {quote.routes[0]?.credits} credits.{' '}
+              {quote.routes.length > 1 &&
+                'If the first option is unavailable, we’ll try another within the maximum below.'}
+            </p>
             <div className="spread">
               Available <strong>{index.available} credits</strong>
             </div>
             <div className="spread">
-              Maximum hold <strong>{hold} credits</strong>
+              Maximum cost <strong>{hold} credits</strong>
             </div>
             <p>
-              One take. Unused credits return after settlement. Expires{' '}
-              {new Date(quote.expiresAt).toLocaleTimeString()}.
+              We reserve the maximum and return unused credits when finished.
+              Price valid until {new Date(quote.expiresAt).toLocaleTimeString()}
+              .
             </p>
             {error && <p role="alert">{error}</p>}
             {blocked || expired || hold > (index.available ?? 0) ? (
               <p role="alert">
                 {blocked
-                  ? 'A take is already pending.'
+                  ? 'Already in progress.'
                   : expired
-                    ? 'Quote expired. Request a new quote.'
-                    : 'Insufficient credits for this hold.'}
+                    ? 'Price expired. Check the price again.'
+                    : 'You need more credits for this.'}
               </p>
             ) : (
               <button
@@ -301,7 +296,11 @@ export function Render({ studio, label, target, voice, takes }: Props) {
               >
                 {busy
                   ? 'Confirming…'
-                  : 'Approve ' + kind + ' for up to ' + hold + ' credits'}
+                  : 'Approve ' +
+                    mediaName(kind).toLowerCase() +
+                    ' for up to ' +
+                    hold +
+                    ' credits'}
               </button>
             )}
             <button

@@ -163,13 +163,13 @@ func (s *Service) input(ctx context.Context, tenant primitive.ObjectID, r Reques
 	var parts []string
 	for _, setting := range j.Story.Series.Settings {
 		if setting.ID == sh.Setting {
-			parts = append(parts, setting.Description)
+			parts = append(parts, setting.label()+": "+setting.Description)
 		}
 	}
 	for _, a := range j.Story.Series.Cast {
 		for _, id := range sh.Cast {
 			if id == a.ID {
-				parts = append(parts, id+": "+a.Description)
+				parts = append(parts, a.label()+": "+a.Description)
 			}
 		}
 		if sh.Speaker == a.ID {

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "stage": "implementation",
   "implementation_paused": false,
   "decision": "Use three focused adapters coordinated by Go over Redis Streams. Earlier visual quality remains below target.",
@@ -22,6 +22,6 @@
   "product_integration_implemented": true,
   "paid_generation_verified": false,
   "deployment_performed": false,
-  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. Quick Create and Studio support storyboard review, quoting, individual takes and downloads. P06 and P07 cover local engineering and simulated validation. Real pilot, quality, costs and staging rollback remain open.",
+  "integration_scope": "Authenticated assembly, approved series and storyboards, managed generation routing, transactional credit holds, settlement and reconciliation. Simulated locally. Live services unverified. The creator dashboard supports free paragraph drafts, editable names, automatic voice assignment, scene review, price checks and movie downloads. P06 and P07 cover local engineering and simulated validation. Real pilot, quality, costs and staging rollback remain open.",
   "longform_evidence": "docs/implementation/LONGFORM.md"
 }

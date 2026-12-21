@@ -4,11 +4,11 @@
 
 Use the [Studio setup](STUDIO.md) and [managed generation settings](GENERATION.md). Stay in simulate. Configure enabled test routes for video, voice and optionally sync-lipsync-v2. Each voice route needs a mapping for the speaker's canonical voice. The simulator uses color clips, tones and unchanged video for lip-sync. It does not animate mouths.
 
-1. Create and approve a board. Render the video takes to include. Open Assemble episode on the approved board.
-2. Set a title, episode number and rights requirement. Quote all dialogue generates a price for every speaking shot, including those with prior takes. Confirm only if every line needs recording. Use the individual shot inspector for a single replacement.
+1. Create and approve a board. Render the video takes to include. Open Make movie on the approved board.
+2. Set a title, episode number and rights requirement. Check price for all dialogue shows a price for every speaking shot, including those with prior takes. Confirm only if every line needs recording. Use the individual shot inspector for a single replacement.
 3. Choose each video and voice. To synchronize a face, quote and confirm lip-sync for the selected pair. Choose the resulting sync version after settlement. Changing either input clears the sync choice. Open the shot in a second tab to compare takes.
 4. Append approved boards from the same immutable series revision in playback order. Reuse that revision for later episodes to keep cast and setting references stable. Review selections before attesting to media rights. Unsubmitted edit lists live in the current tab.
-5. Assemble without another AI purchase. Track progress in Studio. Download the MP4 and SRT separately. An export replaces clip audio with the selected dialogue or silence. Background music and ambient mixing are outside this pass.
+5. Assemble without another AI purchase. Track progress in My movies. Download the MP4 and SRT separately. An export replaces clip audio with the selected dialogue or silence. Background music and ambient mixing are outside this pass.
 
 ## Billing and source identity
 

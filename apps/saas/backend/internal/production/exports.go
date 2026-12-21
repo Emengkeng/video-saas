@@ -270,7 +270,14 @@ func (s *Service) queueFilm(ctx context.Context, t, user primitive.ObjectID, key
 					out.RightsUntil = op.Selected.ValidUntil
 				}
 			}
-			out.Segments = append(out.Segments, segment{ch.Board, i, sh.Seconds, p, sh.Speaker, sh.Line})
+			speaker := sh.Speaker
+			for _, actor := range j.Story.Series.Cast {
+				if actor.ID == speaker {
+					speaker = actor.label()
+					break
+				}
+			}
+			out.Segments = append(out.Segments, segment{ch.Board, i, sh.Seconds, p, speaker, sh.Line})
 		}
 	}
 	out.Count = len(out.Segments)

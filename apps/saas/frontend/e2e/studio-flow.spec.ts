@@ -40,20 +40,23 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
     });
   });
   await page.goto('/studio?new');
-  await expect(page.getByText(/Simulation ·/)).toBeVisible();
+  await expect(page.getByText(/Practice mode ·/)).toBeVisible();
   await page.getByText('Try an example').click();
-  await page.getByText('I approve these').click();
-  await page.getByText('Save references and continue').click();
-  await page.getByText('Build storyboard').click();
+  await page.getByLabel('Character name').first().fill('Míra Belle');
+  await page.getByLabel('Location name').fill('The mountain pass');
+  await page.getByText('Use these characters').click();
+  await page.getByText('Continue to scenes').click();
+  await page.getByText('Save scenes').click();
   page.on('dialog', (d) => d.accept());
-  await page.getByText('Approve storyboard').click({ timeout: 10000 });
-  await page.getByLabel('Next shot').click();
-  await expect(page.getByLabel('Current shot')).toHaveValue('1');
-  await page.getByText('Review quote').click();
+  await page.getByText('Approve scenes').click({ timeout: 10000 });
+  await page.getByLabel('Next scene').click();
+  await expect(page.getByLabel('Current scene')).toHaveValue('1');
+  await expect(page.getByText(/Míra Belle —/)).toBeVisible();
+  await page.getByText('Check price').click();
   await page
-    .getByText('Approve image for up to 8 credits')
+    .getByText('Approve picture for up to 8 credits')
     .click({ timeout: 5000 });
-  await expect(page.getByText('image · settled')).toBeVisible({
+  await expect(page.getByText('Picture · Ready')).toBeVisible({
     timeout: 10000,
   });
   await page.reload();
@@ -64,9 +67,9 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
   await page.getByText('Download').click();
   expect((await download).suggestedFilename()).toMatch(/image\.png$/);
   await page.goto('/studio?board=' + process.env.TEST_STUDIO_BOARD);
-  await page.getByText('Assemble episode').click();
+  await page.getByText('Make movie').click();
   await page.getByLabel('Commercial use').uncheck();
-  await page.getByText('Quote all dialogue').click();
+  await page.getByText('Check price for all dialogue').click();
   await page.getByText('Approve up to 5 credits').click({ timeout: 5000 });
   await expect(
     page
@@ -79,9 +82,9 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
   await page
     .getByRole('combobox', { name: 'Voice', exact: true })
     .selectOption({ index: 1 });
-  await page.getByText('Quote lip-sync').click();
+  await page.getByText('Check price to match speech').click();
   await page.getByText('Approve up to 4 credits').click({ timeout: 5000 });
-  const synced = page.getByLabel('Lip-sync version');
+  const synced = page.getByLabel('Matched speech version');
   await expect(synced.locator('option')).toHaveCount(2, { timeout: 9000 });
   await synced.selectOption({ index: 1 });
   for (const width of [390, 1440]) {
@@ -98,10 +101,10 @@ test('Studio uses the real Go workflow in simulation', async ({ page }) => {
     });
   }
   await page.getByText('I approve this edit', { exact: false }).click();
-  await page.getByText('Assemble MP4', { exact: false }).click();
+  await page.getByText('Make movie with captions', { exact: false }).click();
   await page.getByText('Track and download').click();
   await expect(
-    page.getByText('completed · 1/1 shots', { exact: false }),
+    page.getByText('Ready · 1/1 scenes', { exact: false }),
   ).toBeVisible({ timeout: 9000 });
   for (const ext of ['MP4', 'SRT']) {
     const saving = page.waitForEvent('download');

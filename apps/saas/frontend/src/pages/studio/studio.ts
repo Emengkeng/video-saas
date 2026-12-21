@@ -1,7 +1,12 @@
 import axios from 'axios';
 import api from '../../api/client';
 
-export type RefItem = { id: string; description: string; voice?: string };
+export type RefItem = {
+  name?: string;
+  id: string;
+  description: string;
+  voice?: string;
+};
 export type Series = {
   id: string;
   title: string;
@@ -47,6 +52,7 @@ export type Take = {
   output?: string;
 };
 export type Index = {
+  voices?: string[];
   environment: 'live' | 'simulate' | 'off';
   available?: number;
   takes: Take[];
@@ -85,7 +91,7 @@ export function message(e: unknown) {
     return 'Could not complete this action. Check the saved version before retrying.';
   switch (e.response?.status) {
     case 400:
-      return 'Check the references and text lengths. Each shot field allows up to 2,000 UTF-8 bytes.';
+      return 'Check the names and shorten any long descriptions or lines.';
     case 507:
       return 'Export storage is full. Delete an old export or wait for cleanup.';
     case 402:
@@ -93,10 +99,10 @@ export function message(e: unknown) {
     case 403:
       return 'You no longer have access to this action.';
     case 404:
-      return 'This record or output is unavailable. Check the workspace and service settings.';
+      return 'We couldn’t find this item in your workspace.';
     case 409:
       return e.response.data === 'no eligible route within limits\n'
-        ? 'No route fits your limits and rights. Check the model and route settings.'
+        ? 'No option is available at this price and usage setting. Check your spending limit or try again later.'
         : 'This version or price is no longer available. Refresh before continuing.';
     default:
       return 'Connection interrupted. Check the last saved status before retrying.';
@@ -186,3 +192,24 @@ export const example: Draft = {
     },
   ],
 };
+
+export const mediaName = (kind: string) =>
+  ({
+    image: 'Picture',
+    voice: 'Voice',
+    plan: 'Scene plan',
+    video: 'Video',
+    lipsync: 'Matched speech',
+  })[kind] ?? 'Media';
+export const statusName = (state: string) =>
+  ({
+    settled: 'Ready',
+    completed: 'Ready',
+    review: 'Needs review',
+    failed: 'Couldn’t finish',
+    released: 'Credits returned',
+    deleting: 'Deleting',
+    reserved: 'Starting',
+    queued: 'Waiting',
+    rendering: 'Making movie',
+  })[state] ?? 'In progress';

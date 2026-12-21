@@ -6,6 +6,8 @@ import (
 	"lastsaas/internal/middleware"
 	"lastsaas/internal/models"
 	"net/http"
+	"sort"
+	"time"
 )
 
 // Return summaries only. Scripts, media, account mappings and provider traces
@@ -42,6 +44,29 @@ func (s *Service) studio(w http.ResponseWriter, r *http.Request) {
 			fail()
 			return
 		}
+		// Share logical voice aliases only. Account voice mappings stay private.
+		var routes []deployment
+		voices, err := g.providers.Find(ctx, bson.M{"environment": g.env, "enabled": true}, options.Find().SetLimit(200))
+		if err != nil || voices.All(ctx, &routes) != nil {
+			fail()
+			return
+		}
+		aliases := []string{}
+		seen := map[string]bool{}
+		now := time.Now()
+		for _, route := range routes {
+			if catalog[route.Model].Kind != "voice" {
+				continue
+			}
+			for alias := range route.Voices {
+				if !seen[alias] && eligible(route, Request{Kind: "voice", Commercial: true}, payload{Voice: alias}, now) {
+					seen[alias] = true
+					aliases = append(aliases, alias)
+				}
+			}
+		}
+		sort.Strings(aliases)
+		data["voices"] = aliases
 		data["environment"] = g.env
 		data["available"] = wallet.Purchased
 		if g.env == "simulate" {

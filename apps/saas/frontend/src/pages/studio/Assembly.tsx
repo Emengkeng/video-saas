@@ -1,3 +1,5 @@
+import { label } from './draft';
+import { mediaName, statusName } from './studio';
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueries } from '@tanstack/react-query';
@@ -134,18 +136,21 @@ function Purchase({
   }
   return (
     <div className="stack">
-      <div className="row">
-        <label>
-          Credit limit
-          <input
-            type="number"
-            min={1}
-            max={2000000000}
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-            disabled={busy}
-          />
-        </label>
+      <div className="wrap">
+        <details>
+          <summary>Spending limit</summary>
+          <label>
+            Credit limit
+            <input
+              type="number"
+              min={1}
+              max={2000000000}
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+              disabled={busy}
+            />
+          </label>
+        </details>
         <button
           ref={opener}
           disabled={
@@ -157,7 +162,9 @@ function Purchase({
           }
           onClick={review}
         >
-          {sync ? 'Quote lip-sync' : 'Quote all dialogue'}
+          {sync
+            ? 'Check price to match speech'
+            : 'Check price for all dialogue'}
         </button>
       </div>
       {!quote && error && <p role="alert">{error}</p>}
@@ -174,30 +181,24 @@ function Purchase({
             <h2 tabIndex={-1}>
               {studio.index.environment === 'live'
                 ? 'Live purchase'
-                : 'Simulation'}{' '}
+                : 'Practice mode'}{' '}
               · {sync ? 'Lip-sync' : 'Dialogue'}
             </h2>
+            <p>Balanced · {commercial ? 'Commercial' : 'Personal use'}</p>
             <p>
-              Board {board.slice(-6)} · Balanced ·{' '}
-              {commercial ? 'Commercial' : 'Personal use'}
-            </p>
-            <p>
-              {sync
-                ? 'The selected video and voice will go to the sync provider.'
-                : 'This generates every spoken line again, including any existing takes.'}{' '}
-              Each shot settles separately.
+              {studio.index.environment === 'simulate'
+                ? 'This is a practice run using test credits.'
+                : sync
+                  ? 'We’ll send the video and voice to an external service to match mouth movements to speech.'
+                  : 'This generates every spoken line again, including any existing takes.'}{' '}
+              We charge each scene separately and return unused credits.
             </p>
             {quote.items.map((item) => (
               <section key={item.id}>
                 <strong>
-                  Shot {item.request.shot + 1} · up to {item.reservationCredits}{' '}
-                  credits
+                  Scene {item.request.shot + 1} · up to{' '}
+                  {item.reservationCredits} credits
                 </strong>
-                {item.routes.map((r) => (
-                  <p key={r.id}>
-                    {r.model} · {r.credits} credits
-                  </p>
-                ))}
               </section>
             ))}
             <p>
@@ -246,7 +247,7 @@ export function Exports({ studio }: { studio: Studio }) {
     if (
       remove &&
       !window.confirm(
-        'Delete this movie, captions and checkpoints? Source takes are kept.',
+        'Delete this movie and its captions? Your original clips will be kept.',
       )
     )
       return;
@@ -264,10 +265,17 @@ export function Exports({ studio }: { studio: Studio }) {
   }
   if (rows.error)
     return <button onClick={() => rows.refetch()}>Reload exports</button>;
-  if (!Array.isArray(rows.data) || !rows.data.length) return null;
+  if (!rows.data) return <p>Loading movies…</p>;
+  if (!Array.isArray(rows.data) || !rows.data.length)
+    return (
+      <p>
+        Your movies will appear here when you finish putting your scenes
+        together.
+      </p>
+    );
   return (
     <section className="stack">
-      <h2>Episode exports</h2>
+      <h2>Downloads</h2>
       {error && <p role="alert">{error}</p>}
       {rows.data.map((j) => (
         <div className="spread record" key={j.id}>
@@ -276,7 +284,8 @@ export function Exports({ studio }: { studio: Studio }) {
               {j.request.title} · Episode {j.request.episode}
             </h3>
             <p role="status">
-              {j.state} · {j.done}/{j.count} shots · {stamp(j.seconds)}
+              {statusName(j.state)} · {j.done}/{j.count} scenes ·{' '}
+              {stamp(j.seconds)}
             </p>
             <p>Expires {new Date(j.expires).toLocaleString()}</p>
             {j.error && <p role="alert">{j.error}</p>}
@@ -394,8 +403,8 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
   return (
     <div className="stack wide">
       <div className="spread">
-        <h1>Assemble episode</h1>
-        <Link to={'/studio?board=' + job.id}>Back to storyboard</Link>
+        <h1>Make movie</h1>
+        <Link to={'/studio?board=' + job.id}>Back to scenes</Link>
       </div>
       <div className="pair">
         <label>
@@ -433,9 +442,8 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
         Commercial use
       </label>
       <p>
-        Select each source explicitly. New takes never replace your choices.
-        Return to the storyboard to generate missing footage. Assembly replaces
-        the original soundtrack with dialogue or silence.
+        Choose a clip for each scene. The movie uses your chosen voices in place
+        of the original sound. Scenes without dialogue will be silent.
       </p>
       {sources.map((q, b) => {
         const chapter = boards[b],
@@ -454,9 +462,7 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
         return (
           <section className="stack" key={chapter}>
             <div className="spread">
-              <h2>
-                Chapter {b + 1} · {chapter.slice(-6)}
-              </h2>
+              <h2>Chapter {b + 1}</h2>
               {b > 0 && (
                 <button
                   onClick={() => {
@@ -517,12 +523,12 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
                         {field === 'sync'
                           ? 'Use original video'
                           : items.length
-                            ? 'Choose take'
-                            : 'No take yet'}
+                            ? 'Choose a version'
+                            : 'No version yet'}
                       </option>
-                      {items.map((t) => (
+                      {items.map((t, n) => (
                         <option value={t._id} key={t._id}>
-                          {t.selected?.model} · {t._id.slice(-6)}
+                          Version {items.length - n}
                         </option>
                       ))}
                     </select>
@@ -533,20 +539,21 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
                 <article key={ref} className="panel stack">
                   <div className="spread">
                     <h3>
-                      Shot {i + 1} · {sh.seconds}s
+                      Scene {i + 1} · {sh.seconds}s
                     </h3>
                     <Link
                       to={'/studio?board=' + chapter + '&shot=' + i}
                       target="_blank"
                       rel="noopener"
                     >
-                      Open shot in new tab
+                      Open scene in new tab
                     </Link>
                   </div>
                   <p>{sh.action}</p>
                   {sh.speaker && (
                     <p>
-                      {sh.speaker} — {sh.line}
+                      {label(data.board.story.series.cast, sh.speaker)} —{' '}
+                      {sh.line}
                     </p>
                   )}
                   <div className="pair sources">
@@ -557,12 +564,12 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
                     .filter((t) => waiting(t.state) || t.state === 'review')
                     .map((t) => (
                       <p key={t._id} role="status">
-                        {t.request.kind} · {t.state}
+                        {mediaName(t.request.kind)} · {statusName(t.state)}
                       </p>
                     ))}
                   {pick.video && pick.voice && (
                     <>
-                      {selector('sync', 'lipsync', 'Lip-sync version')}
+                      {selector('sync', 'lipsync', 'Matched speech version')}
                       {!takes.some(
                         (t) => t.request.kind === 'lipsync' && locked(t),
                       ) && (
@@ -589,7 +596,7 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
       })}
       {available.length > 0 && (
         <label>
-          Append approved chapter
+          Add another chapter
           <select
             value=""
             onChange={(e) => {
@@ -597,10 +604,10 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
               setRights(false);
             }}
           >
-            <option value="">Choose another storyboard</option>
+            <option value="">Choose saved scenes</option>
             {available.map((row) => (
               <option key={row._id} value={row._id}>
-                {row._id.slice(-6)} · {row.board?.seconds}s
+                {new Date(row.updated).toLocaleString()} · {row.board?.seconds}s
               </option>
             ))}
           </select>
@@ -610,7 +617,9 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
         {stamp(length)} · {boards.length}{' '}
         {boards.length === 1 ? 'chapter' : 'chapters'}
       </h2>
-      {!ready && <p>Select a video for each shot and a voice for each line.</p>}
+      {!ready && (
+        <p>Select a video for each scene and a voice for each line.</p>
+      )}
       {length > 3600 && (
         <p role="alert">Split episodes longer than 60 minutes.</p>
       )}
@@ -637,13 +646,13 @@ export function Assembly({ studio, job }: { studio: Studio; job: Board }) {
         }
         onClick={assemble}
       >
-        Assemble MP4 and captions · 0 credits
+        Make movie with captions · 0 credits
       </button>
       {error && <p role="alert">{error}</p>}
       {created && (
         <p role="status">
-          Export {created.slice(-6)} queued.{' '}
-          <Link to="/studio">Track and download</Link>
+          Your movie is in the queue.{' '}
+          <Link to="/studio?movies">Track and download</Link>
         </p>
       )}
     </div>

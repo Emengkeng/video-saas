@@ -1,79 +1,215 @@
-import { Clapperboard, Users, Settings, Shield } from 'lucide-react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import DOMPurify from 'dompurify';
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Feather,
+  FileText,
+  Shuffle,
+  Film,
+  Clapperboard,
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTenant } from '../../contexts/TenantContext';
 import { useBranding } from '../../contexts/BrandingContext';
-
+import { client, example, type Index } from '../studio/studio';
+import { Poster } from '../studio/Posters';
+const starters = [
+  ['Borrowed Light', 'Fantasy', example.script],
+  [
+    'One Last Summer',
+    'Romance',
+    'Two old friends meet on a rooftop the night before one leaves the city.\n\nA song from their childhood starts playing across the street.\n\nThey dance until the last train leaves.',
+  ],
+  [
+    'The Silent Coast',
+    'Mystery',
+    'A lighthouse keeper wakes up to find the sea perfectly still.\n\nA light flashes from an island that disappeared thirty years ago.\n\nShe takes the old boat out to investigate.',
+  ],
+];
 export default function DashboardPage() {
-  const { user } = useAuth();
-  const { activeTenant, role, isRootTenant } = useTenant();
-  const { branding } = useBranding();
-  const { showTeam } = useOutletContext<{ showTeam: boolean }>();
-
+  const { user } = useAuth(),
+    { activeTenant, role } = useTenant();
+  const scope = [user?.id, activeTenant?.tenantId, role].join(':');
   return (
-    <div>
-      {branding.dashboardHtml && (
-        <div className="mb-8" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(branding.dashboardHtml) }} />
-      )}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">
-          Welcome back, {user?.displayName?.split(' ')[0]}
+    <Home
+      key={scope}
+      scope={scope}
+      tenant={activeTenant?.tenantId}
+      name={user?.displayName?.trim().split(/\s+/)[0]}
+    />
+  );
+}
+function Home({
+  scope,
+  tenant,
+  name,
+}: {
+  scope: string;
+  tenant?: string;
+  name?: string;
+}) {
+  const { branding } = useBranding();
+  const nav = useNavigate();
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const [text, write] = useState(''),
+    [script, mode] = useState(false);
+  const index = useQuery({
+    queryKey: ['home', scope],
+    enabled: !!tenant,
+    retry: false,
+    gcTime: 0,
+    queryFn: ({ signal }) => client(tenant!).get<Index>('/series', signal),
+  });
+  const recent =
+    index.data?.jobs.filter((j) => j.mode === 'storyboard').slice(0, 3) ?? [];
+  function start(i: number) {
+    if (
+      text.trim() &&
+      !starters.some((x) => x[2] === text) &&
+      !window.confirm('Replace your current text with this story starter?')
+    )
+      return;
+    write(starters[i][2]);
+    mode(false);
+    editor.current?.focus();
+  }
+  const current = starters.findIndex((x) => x[2] === text);
+  const hour = new Date().getHours();
+  return (
+    <div className="home-content">
+      <section className="intro">
+        <div className="welcome">
+          <Clapperboard size={18} /> Story studio
+        </div>
+        <h1>
+          Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}
+          {name ? ', ' + name : ''}
         </h1>
-        <p className="text-dark-400 mt-1">
-          {activeTenant?.tenantName} &middot; <span className="capitalize">{role}</span>
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Link
-          to="/studio"
-          className="bg-dark-900/50 backdrop-blur-sm border border-dark-800 rounded-2xl p-6 hover:border-dark-700 transition-colors"
-        >
-          <div className="w-12 h-12 rounded-xl bg-primary-500/20 flex items-center justify-center mb-4">
-            <Clapperboard className="w-6 h-6 text-primary-400" />
+        <p>What story would you like to tell?</p>
+      </section>
+      <form
+        className="composer"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (text.trim() && tenant)
+            nav('/studio?new', {
+              state: { scope, text, title: starters[current]?.[0] },
+            });
+        }}
+      >
+        <textarea
+          ref={editor}
+          aria-label={script ? 'Your script' : 'Your story idea'}
+          value={text}
+          onChange={(e) => write(e.target.value)}
+          placeholder={
+            script
+              ? 'Paste your script here. Separate scenes with a blank line…'
+              : 'Describe your story, even in a sentence…'
+          }
+        />
+        <div className="compose-actions">
+          <div role="group" aria-label="Start with">
+            <button
+              type="button"
+              aria-pressed={!script}
+              onClick={() => {
+                mode(false);
+                editor.current?.focus();
+              }}
+            >
+              <Feather />
+              Idea
+            </button>
+            <button
+              type="button"
+              aria-pressed={script}
+              onClick={() => {
+                mode(true);
+                editor.current?.focus();
+              }}
+            >
+              <FileText />
+              Script
+            </button>
           </div>
-          <h3 className="text-lg font-semibold text-white mb-1">Studio</h3>
-          <p className="text-sm text-dark-400">Start a story or review your latest shots.</p>
-        </Link>
-
-        {showTeam && (
-          <Link
-            to="/team"
-            className="bg-dark-900/50 backdrop-blur-sm border border-dark-800 rounded-2xl p-6 hover:border-dark-700 transition-colors"
+          <button className="begin" disabled={!text.trim() || !tenant}>
+            Start story <ArrowRight />
+          </button>
+        </div>
+      </form>
+      <p className="hint">
+        {!tenant
+          ? 'Choose a workspace to start.'
+          : 'Draft for free. You’ll see the cost before making any media.'}
+      </p>
+      <section className="shelf">
+        <div>
+          <h2>Story starters</h2>
+          <button
+            onClick={() =>
+              start(
+                (current +
+                  1 +
+                  Math.floor(Math.random() * (current === -1 ? 3 : 2))) %
+                  3,
+              )
+            }
           >
-            <div className="w-12 h-12 rounded-xl bg-accent-purple/20 flex items-center justify-center mb-4">
-              <Users className="w-6 h-6 text-accent-purple" />
-            </div>
-            <h3 className="text-lg font-semibold text-white mb-1">Team</h3>
-            <p className="text-sm text-dark-400">Manage your team members and invitations.</p>
+            <Shuffle />
+            Surprise me
+          </button>
+        </div>
+        <div className="posters">
+          {starters.map(([title, genre], i) => (
+            <button key={title} onClick={() => start(i)}>
+              <Poster index={i} />
+              <span>
+                <span>
+                  <b>{title}</b>
+                  <small>{genre}</small>
+                </span>
+                <ArrowUpRight />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="shelf">
+        <div>
+          <h2>Recent stories</h2>
+          <Link to="/studio">
+            View all <ArrowRight />
           </Link>
-        )}
-
-        <Link
-          to="/settings"
-          className="bg-dark-900/50 backdrop-blur-sm border border-dark-800 rounded-2xl p-6 hover:border-dark-700 transition-colors"
-        >
-          <div className="w-12 h-12 rounded-xl bg-accent-cyan/20 flex items-center justify-center mb-4">
-            <Settings className="w-6 h-6 text-accent-cyan" />
-          </div>
-          <h3 className="text-lg font-semibold text-white mb-1">Settings</h3>
-          <p className="text-sm text-dark-400">Manage your account and preferences.</p>
-        </Link>
-
-        {isRootTenant && (
-          <Link
-            to="/test-entitlements"
-            className="bg-dark-900/50 backdrop-blur-sm border border-dark-800 rounded-2xl p-6 hover:border-dark-700 transition-colors"
-          >
-            <div className="w-12 h-12 rounded-xl bg-accent-emerald/20 flex items-center justify-center mb-4">
-              <Shield className="w-6 h-6 text-accent-emerald" />
-            </div>
-            <h3 className="text-lg font-semibold text-white mb-1">Test Entitlements</h3>
-            <p className="text-sm text-dark-400">Test plan entitlements and verify upgrade flows.</p>
+        </div>
+        {recent.map((j) => (
+          <Link className="recent" key={j._id} to={'/studio?board=' + j._id}>
+            <Film />
+            {j.story?.series.title}
+            <small>{new Date(j.updated).toLocaleDateString()}</small>
           </Link>
+        ))}
+        {!recent.length && (
+          <p className="recent">
+            <Film />
+            {index.isError
+              ? 'Couldn’t load your stories. Open My stories to try again.'
+              : index.isLoading
+                ? 'Looking for stories…'
+                : 'Your saved scenes will appear here.'}
+          </p>
         )}
-      </div>
+      </section>
+      {branding.dashboardHtml && (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: DOMPurify.sanitize(branding.dashboardHtml),
+          }}
+        />
+      )}
     </div>
   );
 }

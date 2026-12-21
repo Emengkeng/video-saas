@@ -1,6 +1,7 @@
+import { label as refLabel, display } from './draft';
 import { Assembly, Exports } from './Assembly';
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -15,6 +16,8 @@ import { useTenant } from '../../contexts/TenantContext';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   client,
+  mediaName,
+  statusName,
   stamp,
   message,
   waiting,
@@ -54,7 +57,9 @@ function Preview({ studio, take }: { studio: Studio; take: Take }) {
   if (error) return <p role="alert">{error}</p>;
   if (!url) return <p role="status">Loading preview…</p>;
   if (take.request.kind === 'image')
-    return <img src={url} alt="Selected shot take" width="640" height="360" />;
+    return (
+      <img src={url} alt="Selected scene preview" width="640" height="360" />
+    );
   if (take.request.kind === 'voice') return <audio controls src={url} />;
   return <video controls playsInline src={url} />;
 }
@@ -79,7 +84,7 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
   async function approve() {
     if (
       !window.confirm(
-        'Approve this storyboard for generation? Future edits create a new revision.',
+        'Approve these scenes? You can still edit a copy later. This step is free.',
       )
     )
       return;
@@ -93,8 +98,9 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
       setBusy(false);
     }
   }
-  const label =
-    'Shot ' + (index + 1) + ' · revision ' + sh.revision.slice(0, 8);
+  const label = 'Scene ' + (index + 1);
+  const actor = (id: string) => refLabel(job.story.series.cast, id);
+  const place = (id: string) => refLabel(job.story.series.settings, id);
   return (
     <div className="stack wide">
       <div className="spread">
@@ -102,21 +108,21 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
           <h1>{job.story.series.title}</h1>
           <p>
             {job.approved ? 'Approved' : 'Awaiting approval'} · {shots.length}{' '}
-            shots · {stamp(board.seconds)} · {job.id.slice(-6)}
+            scenes · {stamp(board.seconds)}
           </p>
         </div>
         {job.approved && studio.owner && studio.index.environment !== 'off' && (
           <Link className="btn" to={'/studio?board=' + job.id + '&cut'}>
-            Assemble episode
+            Make movie
           </Link>
         )}
         <Link className="btn" to={'/studio?edit=' + job.id}>
-          Revise story
+          Edit story
         </Link>
       </div>
       <div className="sequence">
-        <nav className="rail stack" aria-label="Shots">
-          <h2>Sequence</h2>
+        <nav className="rail stack" aria-label="Scenes">
+          <h2>Scenes</h2>
           {shots.map((shot, i) => (
             <button
               key={i}
@@ -125,7 +131,7 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
             >
               <span>{String(i + 1).padStart(2, '0')}</span>
               <span>
-                <b>{shot.setting}</b>
+                <b>{place(shot.setting)}</b>
                 <small>
                   {shot.framing} · {shot.seconds}s
                 </small>
@@ -141,34 +147,34 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
               <div className="direction">
                 <Frame />
                 <p>
-                  {sh.framing} · {sh.setting}
+                  {sh.framing} · {place(sh.setting)}
                 </p>
                 <h2>{sh.action}</h2>
-                <small>Storyboard direction · No take selected</small>
+                <small>Your preview will appear here</small>
               </div>
             )}
           </div>
           <div className="row transport">
             <button
-              aria-label="Previous shot"
+              aria-label="Previous scene"
               disabled={index === 0}
               onClick={() => select(index - 1)}
             >
               <ChevronLeft />
             </button>
             <select
-              aria-label="Current shot"
+              aria-label="Current scene"
               value={index}
               onChange={(e) => select(+e.target.value)}
             >
               {shots.map((s, i) => (
                 <option value={i} key={i}>
-                  Shot {i + 1} · {stamp(s.start)}–{stamp(s.start + s.seconds)}
+                  Scene {i + 1} · {stamp(s.start)}–{stamp(s.start + s.seconds)}
                 </option>
               ))}
             </select>
             <button
-              aria-label="Next shot"
+              aria-label="Next scene"
               disabled={index === shots.length - 1}
               onClick={() => select(index + 1)}
             >
@@ -184,8 +190,7 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
               >
                 {outputs.map((t, i) => (
                   <option key={t._id} value={t._id}>
-                    {outputs.length - i} · {t.request.kind} ·{' '}
-                    {t.selected?.model}
+                    {outputs.length - i} · {mediaName(t.request.kind)}
                   </option>
                 ))}
               </select>
@@ -193,20 +198,21 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
           )}
           <h2>{sh.action}</h2>
           <p>
-            {sh.cast.join(', ') || 'No cast'} · {sh.framing} · {sh.seconds}s
+            {sh.cast.map(actor).join(', ') || 'No characters'} · {sh.framing} ·{' '}
+            {sh.seconds}s
           </p>
           {sh.speaker && (
             <blockquote>
-              {sh.speaker} — “{sh.line}”
+              {actor(sh.speaker)} — “{sh.line}”
             </blockquote>
           )}
           <details>
-            <summary>Read script and references</summary>
+            <summary>Story, characters and locations</summary>
             <p className="script">{job.story.script}</p>
             {[...job.story.series.cast, ...job.story.series.settings].map(
               (v, i) => (
                 <p key={i}>
-                  <strong>{v.id}</strong> · {v.description} {v.voice}
+                  <strong>{display(v)}</strong> · {v.description}
                 </p>
               ),
             )}
@@ -216,13 +222,13 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
           <p>{label}</p>
           {!job.approved ? (
             <>
-              <h2>Review storyboard</h2>
+              <h2>Review scenes</h2>
               <p>
-                Check the full sequence and dialogue before approving this
-                revision. Approval costs no credits.
+                Check the scenes and dialogue. Approving is free and lets you
+                start making clips.
               </p>
               <button className="primary" onClick={approve} disabled={busy}>
-                Approve storyboard
+                Approve scenes
               </button>
               {error && <p role="alert">{error}</p>}
             </>
@@ -238,7 +244,7 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
           )}
           {takes.length > 0 && (
             <section className="stack">
-              <h2>Take history</h2>
+              <h2>Earlier versions</h2>
               {takes.map((t) => (
                 <TakeRow key={t._id} studio={studio} t={t} />
               ))}
@@ -251,18 +257,33 @@ function Stage({ studio, job, n }: { studio: Studio; job: Board; n: number }) {
 }
 function Library({ studio }: { studio: Studio }) {
   const { jobs, series } = studio.index;
+  const [params] = useSearchParams();
+  if (params.has('movies'))
+    return (
+      <div className="stack wide">
+        <h1>My movies</h1>
+        {studio.owner && studio.index.environment !== 'off' ? (
+          <Exports studio={studio} />
+        ) : (
+          <p>
+            Finished movies are available to workspace owners when movie
+            creation is enabled.
+          </p>
+        )}
+        <Link className="btn" to="/studio">
+          Go to my stories
+        </Link>
+      </div>
+    );
   return (
     <div className="stack wide">
       <div className="spread">
-        <h1>Studio</h1>
+        <h1>My stories</h1>
         <Link className="btn primary" to="/studio?new">
           <Plus />
-          Quick Create
+          Start a story
         </Link>
       </div>
-      {studio.owner && studio.index.environment !== 'off' && (
-        <Exports studio={studio} />
-      )}
       {!jobs.length && !series.length && (
         <section className="creation panel">
           <figure>
@@ -272,34 +293,33 @@ function Library({ studio }: { studio: Studio }) {
               height="360"
               alt="A lantern handoff on a moonlit pass"
             />
-            <figcaption>Example storyboard · Borrowed Light</figcaption>
+            <figcaption>Example story · Borrowed Light</figcaption>
           </figure>
           <div className="stack">
-            <h2>Start with a script</h2>
+            <h2>Start with an idea</h2>
             <p>
-              Set the cast and locations, then review your story one shot at a
-              time. Write shots manually or check a generation quote before
-              spending credits.
+              Write a few lines or try the example. You can edit the scenes
+              before you make a movie.
             </p>
           </div>
         </section>
       )}
       {jobs.length > 0 && (
         <section className="stack">
-          <h2>Recent productions</h2>
+          <h2>Saved scenes</h2>
           {jobs.map((j) => (
             <div key={j._id} className="spread record">
               <div>
                 <strong>{j.story?.series.title ?? 'Assembly'}</strong>
                 <p>
-                  {j.approved ? 'Approved' : j.status} · {j._id.slice(-6)} ·{' '}
+                  {j.approved ? 'Approved' : statusName(j.status)} ·{' '}
                   {new Date(j.updated).toLocaleString()}
                   {j.board && ' · ' + stamp(j.board.seconds)}
                 </p>
               </div>
               {j.mode === 'storyboard' ? (
                 <Link className="btn" to={'/studio?board=' + j._id}>
-                  Open storyboard
+                  Open story
                   <ArrowRight />
                 </Link>
               ) : (
@@ -317,17 +337,15 @@ function Library({ studio }: { studio: Studio }) {
       )}
       {series.length > 0 && (
         <section className="stack">
-          <h2>Saved references</h2>
+          <h2>Characters and locations</h2>
           {series.map((s) => (
             <div key={s._id} className="spread record">
               <div>
                 {s.title}
-                <p>
-                  {s._id.slice(-6)} · {new Date(s.created).toLocaleString()}
-                </p>
+                <p>{new Date(s.created).toLocaleString()}</p>
               </div>
               <Link className="btn" to={'/studio?series=' + s._id}>
-                Open plans
+                Continue writing
                 <ArrowRight />
               </Link>
             </div>
@@ -348,6 +366,7 @@ function Workspace({
   owner: boolean;
 }) {
   const [http] = useState(() => client(tenant));
+  const { key } = useLocation();
   const [params] = useSearchParams();
   const board = params.get('board') || params.get('edit'),
     series = params.get('series');
@@ -405,13 +424,14 @@ function Workspace({
       <div className="spread">
         <Link to={home ? '/dashboard' : '/studio'}>
           <ArrowLeft />
-          {home ? 'Dashboard' : 'Studio'}
+          {home ? 'Home' : 'My stories'}
         </Link>
         <div className="wrap">
           {data && !denied && data.environment !== 'off' && (
             <span>
-              {data.environment === 'simulate' ? 'Simulation' : 'Live'} ·{' '}
-              {data.available} credits available
+              {data.environment === 'simulate' ? 'Practice mode' : 'Live'} ·{' '}
+              {data.available} {data.environment === 'simulate' ? 'test ' : ''}
+              credits available
             </span>
           )}
           <button
@@ -432,7 +452,7 @@ function Workspace({
         </p>
       )}
       {!valid ? (
-        <p role="alert">Invalid revision link.</p>
+        <p role="alert">This story link is invalid.</p>
       ) : denied ? null : !studio ||
         (board && !job.data) ||
         (series && !revision.data) ? (
@@ -442,10 +462,14 @@ function Workspace({
       ) : board && job.data && !job.data.board ? (
         <section>
           <h1>{job.data.story?.series.title}</h1>
-          <p role="status">Storyboard {job.data.status}</p>
+          <p role="status">
+            {job.data.status === 'failed'
+              ? 'We couldn’t save these scenes.'
+              : 'Preparing your scenes…'}
+          </p>
           {job.data.status === 'failed' && (
             <Link to={'/studio?series=' + job.data.story.series.id}>
-              Start another plan
+              Try again
             </Link>
           )}
         </section>
@@ -463,7 +487,7 @@ function Workspace({
         />
       ) : (
         <Create
-          key={id || 'new'}
+          key={id || key}
           studio={studio}
           original={revision.data}
           board={job.data}

@@ -33,3 +33,7 @@ Start on the lantern handoff. Opening scene details preserves the playhead. Chan
 For phones, replace the wide sequence with an accessible scene picker and previous/next controls when needed. Preserve playback position while inspecting details. Keep focused content clear of any sticky controls or virtual keyboard.
 
 When the user provides a new reference, record the surface, source, pattern, deliberate differences, usage rights and decision date. Replace only the relevant choice. If a link expires, use the local study and document the gap. Never send private projects to a design service or assume a preview grants reuse rights.
+
+## Creator revision · 20 December 2026
+
+Follow the owner's supplied dashboard study for Home and the studio shell. Borrow its quiet near-black surfaces, thin dividers, compact navigation and single violet action around a central writing space. Keep the reference private. Use original illustrated story prompts instead of a grid of technical tools. Provide a light palette, keyboard focus and a compact phone menu. The first task is turning an idea into editable scenes without prior production knowledge. Names, actions and costs take priority over identifiers, providers and scores. Preserve the existing review and payment boundaries. Check this path with a new account, a returning creator and a restricted member.

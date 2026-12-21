@@ -21,7 +21,7 @@ Use the same Bearer token and X-Tenant-ID as P02. All paths start with /api. POS
 }
 ```
 
-The 201 response includes the new id. GET /series/{id} reads the exact snapshot. For edits POST another full snapshot including parent set to the prior id. Each shot pins the complete series revision. IDs are local to each snapshot. Reuse that snapshot across episodes. Cast and settings each accept 1–50 unique entries. Voice is an opaque reference. Replace the example with a valid authorized ElevenLabs voice ID before using voice synthesis.
+The 201 response includes the new id. GET /series/{id} reads the exact snapshot. For edits POST another full snapshot including parent set to the prior id. Each shot pins the complete series revision. IDs are local to each snapshot. Reuse that snapshot across episodes. Cast and settings each accept 1–50 unique entries. Each reference may include a display name in the name field (up to 120 UTF-8 bytes, trimmed, no CR, LF or NUL). Older snapshots use the ID for display. Shot links continue to use IDs. Captions use the speaker name. Voice is a logical alias mapped by operators to an authorized voice for each service.
 
 ## Request a shot plan
 

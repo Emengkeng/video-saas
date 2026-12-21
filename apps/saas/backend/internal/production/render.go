@@ -247,9 +247,9 @@ func joinFilm(ctx context.Context, dir string, j film) error {
 		end := offset + sh.Seconds*1000
 		if sh.Speaker != "" {
 			cue++
-			line := strings.Join(strings.Fields(sh.Line), " ")
+			line := strings.Join(strings.Fields(sh.Speaker+": "+sh.Line), " ")
 			line = strings.NewReplacer("<", "‹", ">", "›", "{", "(", "}", ")").Replace(line)
-			fmt.Fprintf(&srt, "%d\n%s --> %s\n%s: %s\n\n", cue, clock(offset), clock(end), sh.Speaker, line)
+			fmt.Fprintf(&srt, "%d\n%s --> %s\n%s\n\n", cue, clock(offset), clock(end), line)
 		}
 		offset = end
 	}

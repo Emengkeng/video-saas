@@ -1,6 +1,6 @@
 # Frontend design workflow
 
-A director should recognize the current shot, see what will change and understand what it costs before committing.
+Start with the [creator walkthrough](CREATOR.md) for Home and Studio. A first-time creator should be able to draft scenes using everyday language. A director should recognize the current shot, see what will change and understand what it costs before committing.
 
 Apply this standard to every user-facing change, including account, admin, mobile, errors and copy. It adapts the **Unvibe** build and audit methods in Koladele Olaitan’s *AI Design Kit* (@publikphigor, revision 13 December 2026). Everything required is here. The PDF, chat history and marketplace accounts are optional.
 

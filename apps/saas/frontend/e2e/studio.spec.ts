@@ -217,19 +217,21 @@ test('create, revise, quote, track, download and retake only the selected shot',
   const { events, takes } = await setup(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/dashboard');
-  await page.getByRole('link', { name: /Studio Start/ }).click();
-  await page.getByText('Quick Create').click();
-  await page.getByText('Try an example').click();
+  await page.getByRole('button', { name: /Borrowed Light/ }).click();
+  await page.getByRole('button', { name: 'Start story' }).click();
+  await page.getByText(/Describe the characters/).click();
   await page.getByLabel('Appearance').first().fill('Mira wears a wool scarf.');
-  await page.getByText('I approve these').click();
+  await page.getByText(/Describe the characters/).click();
+  await page.getByText('Use these characters').click();
   await capture(page, 'quick1440');
-  await page.getByText('Save references and continue').click();
-  await page.getByText('Build storyboard').click();
+  await page.getByText('Continue to scenes').click();
+  await capture(page, 'scenes1440');
+  await page.getByText('Save scenes').click();
   page.on('dialog', (dialog) => dialog.accept());
-  await page.getByText('Approve storyboard').click();
-  await page.getByLabel('Next shot').click();
-  await expect(page.getByLabel('Current shot')).toHaveValue('1');
-  const review = page.getByRole('button', { name: 'Review quote' });
+  await page.getByText('Approve scenes').click();
+  await page.getByLabel('Next scene').click();
+  await expect(page.getByLabel('Current scene')).toHaveValue('1');
+  const review = page.getByRole('button', { name: 'Check price' });
   await review.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -239,8 +241,11 @@ test('create, revise, quote, track, download and retake only the selected shot',
   expect(events.confirmed).toBe(0);
   await review.click();
   await capture(page, 'quote1440');
-  await page.getByText('Approve image for up to 15 credits').click();
-  await expect(page.getByText('image · reserved')).toBeVisible();
+  await expect(page.locator('.studio')).not.toContainText(
+    /flux-schnell|provider|route|model/i,
+  );
+  await page.getByText('Approve picture for up to 15 credits').click();
+  await expect(page.getByText('Picture · Starting')).toBeVisible();
   Object.assign(takes[0], {
     state: 'settled',
     charged: 8,
@@ -248,20 +253,20 @@ test('create, revise, quote, track, download and retake only the selected shot',
     selected: { model: 'flux-schnell' },
     output: 'image.png',
   });
-  await expect(page.getByText('image · settled')).toBeVisible();
+  await expect(page.getByText('Picture · Ready')).toBeVisible();
   await expect(
-    page.getByRole('img', { name: 'Selected shot take' }),
+    page.getByRole('img', { name: 'Selected scene preview' }),
   ).toBeVisible();
   await capture(page, 'stage1440');
   const download = page.waitForEvent('download');
   await page.getByText('Download').click();
   expect((await download).suggestedFilename()).toBe('take1-image.png');
   await page.reload();
-  await page.getByText('Review new image quote').click();
-  await page.getByText('Approve image for up to 15 credits').click();
-  await expect(page.getByText('image · reserved')).toBeVisible();
+  await page.getByText('Check price').click();
+  await page.getByText('Approve picture for up to 15 credits').click();
+  await expect(page.getByText('Picture · Starting')).toBeVisible();
   expect(events.confirmed).toBe(2);
-  await page.getByText('Revise story').click();
+  await page.getByText('Edit story').click();
   await expect(page.getByLabel('Appearance').first()).toHaveValue(
     'Mira wears a wool scarf.',
   );
@@ -283,14 +288,14 @@ test('phone and intermediate widths, recovery and denied state', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(shotURL);
   await expect(
-    page.getByRole('img', { name: 'Selected shot take' }),
+    page.getByRole('img', { name: 'Selected scene preview' }),
   ).toBeVisible();
   for (const width of [390, 768, 960, 720, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await capture(page, 'stage' + width);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByText('Review new image quote').click();
+  await page.getByText('Check price').click();
   await capture(page, 'quote390');
   await page.getByText('Cancel').click();
   events.fail = true;
@@ -308,11 +313,11 @@ test('member can inspect without a price action', async ({ page }) => {
   const { events } = await setup(page, 'user');
   await page.goto(shotURL);
   await expect(page.getByText('Only an owner', { exact: false })).toBeVisible();
-  await expect(page.getByText('Review quote')).toHaveCount(0);
+  await expect(page.getByText('Check price')).toHaveCount(0);
   events.large = true;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/studio');
-  await expect(page.getByText('Open storyboard')).toHaveCount(200);
+  await expect(page.getByText('Open story')).toHaveCount(200);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -337,9 +342,61 @@ test('reopen an existing plan for manual review', async ({ page }) => {
   await page.goto('/studio?series=' + id);
   await page.getByText('Review generated plan').click();
   await expect(
-    page.getByRole('textbox', { name: 'Script', exact: true }),
+    page.getByRole('textbox', { name: 'Your story', exact: true }),
   ).toHaveValue(example.script);
-  await expect(page.getByLabel('Dialogue')).toHaveValue('Keep it burning.');
-  await page.getByText('Revise cast and settings').click();
+  await expect(page.getByRole('textbox', { name: 'Dialogue' })).toHaveValue(
+    'Keep it burning.',
+  );
+  await page.getByText('Edit characters and locations').click();
   await capture(page, 'quick390');
+});
+test('beginner can start from plain text on a phone without paying', async ({
+  page,
+}) => {
+  const { events } = await setup(page);
+  await page.goto('/dashboard');
+  for (const width of [1440, 320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(
+      page.getByRole('button', { name: 'Start story' }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: 'test-results/home' + width + '.png' });
+  }
+  await page.getByLabel('Open menu').click();
+  await expect(page.getByRole('dialog').getByText('My stories')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Script', exact: true }).click();
+  await page
+    .getByLabel('Your script')
+    .fill('Nia wakes up.\n\nShe sees the sea.');
+  await page.getByRole('button', { name: 'Start story' }).click();
+  await page.getByLabel('Character name').fill('Nía Belle');
+  await page.getByLabel('Location name').fill('La Côte');
+  await expect(page.locator('.studio')).not.toContainText(
+    /voice1| ID|model|provider|character_/,
+  );
+  await page.getByText('Use these characters').click();
+  await page.getByText('Continue to scenes').click();
+  await expect(page.getByLabel('What happens?').nth(1)).toHaveValue(
+    'She sees the sea.',
+  );
+  await page
+    .getByText(/Scene details/)
+    .first()
+    .click();
+  await expect(
+    page.getByText('Nía Belle', { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('combobox', { name: 'Location', exact: true })
+      .first()
+      .locator('option:checked'),
+  ).toHaveText('La Côte');
+  expect(events.quotes + events.confirmed).toBe(0);
 });

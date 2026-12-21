@@ -27,3 +27,7 @@ Added the Studio workspace index, Quick Create, storyboard review, per-shot gene
 ## 2026-12-20 · P06 and P07
 
 Added combined dialogue holds, a fal lip-sync adapter, explicit shot selection, resumable multi-chapter assembly, SRT downloads, export capacity reservations, cleanup and rollback controls. Added opt-in long-duration checks. Expanded the roadmap through launch and separated live pilot acceptance from simulation.
+
+## 2026-12-21 · Creator dashboard
+
+Replaced the dashboard shortcut grid with a story editor, illustrated starters and recent work. Simplified character setup, scene review, price confirmation and movie assembly. Added optional display names for existing reference types, automatic voice assignment and a free paragraph draft. See the [screens](../design/CREATOR.md).

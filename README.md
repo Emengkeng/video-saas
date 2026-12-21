@@ -4,9 +4,9 @@ A studio for recurring drama series and 10–60 minute films. Go coordinates pro
 
 **Current status** — the [authenticated production API](contracts/PRODUCTIONS.md) accepts approved revisions, tracks assembly in MongoDB and serves completed films to current tenant members. [Series and storyboard planning](contracts/STORYBOARDS.md) supports manual edits and [managed generation](contracts/GENERATION.md) with quotes, caps and credit settlement. Live calls are off by default. Long-form continuity, publishing rights and cost per usable minute remain open.
 
-Open [Quick Create and Studio](contracts/STUDIO.md) from the dashboard. See the [desktop and phone screenshots](docs/design/P05.md).
+[Start a story](contracts/STUDIO.md) with an idea, a script or an illustrated example. See [the desktop and phone walkthrough](docs/design/CREATOR.md).
 
-[Assemble episodes](contracts/EPISODES.md) with selected takes. View the [editor screenshots](docs/design/P06-P07.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. P08 covers real production quality and costs.
+[Assemble episodes](contracts/EPISODES.md) with selected takes. View the [movie editor](docs/design/CREATOR.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. P08 covers real production quality and costs.
 
 ## Run the local pipeline
 

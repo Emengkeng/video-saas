@@ -20,7 +20,15 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/writeconcern"
 )
 
+func (r ref) label() string {
+	if r.Name != "" {
+		return r.Name
+	}
+	return r.ID
+}
+
 type ref struct {
+	Name        string `json:"name,omitempty" bson:"name,omitempty"`
 	ID          string `json:"id" bson:"id"`
 	Description string `json:"description" bson:"description"`
 	Voice       string `json:"voice,omitempty" bson:"voice,omitempty"`
@@ -78,7 +86,7 @@ type story struct {
 func seriesStore(ctx context.Context, d *mongo.Database) (*mongo.Collection, error) {
 	const name = "seriesRevisions"
 	item := bson.M{"bsonType": "object", "required": bson.A{"id", "description"}, "properties": bson.M{
-		"id": bson.M{"bsonType": "string", "pattern": keyPattern.String()}, "description": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 2000}, "voice": bson.M{"bsonType": "string", "pattern": keyPattern.String()}}}
+		"name": bson.M{"bsonType": "string", "maxLength": 120}, "id": bson.M{"bsonType": "string", "pattern": keyPattern.String()}, "description": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 2000}, "voice": bson.M{"bsonType": "string", "pattern": keyPattern.String()}}}
 	refs := bson.M{"bsonType": "array", "minItems": 1, "maxItems": 50, "items": item}
 	oid := bson.M{"bsonType": "objectId"}
 	validator := bson.M{"$jsonSchema": bson.M{"bsonType": "object", "required": bson.A{"_id", "author", "tenantId", "approved", "cast", "settings", "title", "created"}, "properties": bson.M{"_id": oid, "tenantId": oid, "author": oid, "approved": bson.M{"enum": bson.A{true}}, "created": bson.M{"bsonType": "date"}, "cast": refs, "settings": refs, "title": bson.M{"bsonType": "string", "minLength": 1, "maxLength": 200}}}}
@@ -100,7 +108,7 @@ func seriesStore(ctx context.Context, d *mongo.Database) (*mongo.Collection, err
 func validRefs(refs []ref, cast bool) bool {
 	seen := map[string]bool{}
 	for _, a := range refs {
-		if seen[a.ID] || !keyPattern.MatchString(a.ID) || strings.TrimSpace(a.Description) == "" || len(a.Description) > 2000 {
+		if len(a.Name) > 120 || strings.TrimSpace(a.Name) != a.Name || strings.ContainsAny(a.Name, "\r\n\x00") || seen[a.ID] || !keyPattern.MatchString(a.ID) || strings.TrimSpace(a.Description) == "" || len(a.Description) > 2000 {
 			return false
 		}
 		if cast && (!keyPattern.MatchString(a.Voice) || len(a.Voice) > 80) || !cast && a.Voice != "" {

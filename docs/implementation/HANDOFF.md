@@ -31,3 +31,9 @@ Local tests exercised eight mocked adapters, MongoDB transactions, competing bud
 ## P06 and P07 · 20 December 2026
 
 Local engineering is complete for [episode exports](../../contracts/EPISODES.md). See [timing and recovery evidence](LONGFORM.md) and [UI review](../design/P06-P07.md). Studio uses the existing billing system for voices and lip-sync. FFmpeg assembly does not trigger provider calls. P08 owns live verification and cost measurement. No external generation, spending, cloud deployment or film publishing occurred.
+
+## 21 December 2026 · Creator workflow
+
+Use the [current walkthrough](../../contracts/STUDIO.md) and [screen evidence](../design/CREATOR.md). The changes preserve the P08 pilot gate and current payment controls. No live generation or deployment occurred.
+
+The Go suite, production vet, command builds and STUDIO_BROWSER_TEST=1 make production-test passed locally before the session restart. The integration used disposable services, FFmpeg and simulated generation. The opt-in long-form benchmark was skipped. After resuming, npm run build, three studio unit tests and all five Chromium studio.spec.ts cases passed. Frontend-wide npm test still reports two existing errors.test.ts expectation failures. npm run lint still reports the baseline 21 errors and three warnings outside the changed files. Use the browser and test commands from the frontend directory. The next pilot should check whether a new creator can make a draft and explain the maximum charge without assistance.

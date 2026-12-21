@@ -1,0 +1,441 @@
+.creator {
+  --bg: #060609;
+  --side: #09090e;
+  --card: #0e0e16;
+  --lift: #171724;
+  --line: #252531;
+  --fg: #f6f6fb;
+  --muted: #aaaabb;
+  --violet: #b0abff;
+  --glow: #4237ff24;
+  --accent: #594ce0;
+  --tint: #18172e;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 15px/1.5 var(--font-sans);
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+}
+[data-theme='light'] .creator {
+  --bg: #fafafe;
+  --side: white;
+  --card: #fff;
+  --lift: #f1effb;
+  --line: #dfdfed;
+  --fg: #17162b;
+  --muted: #54546a;
+  --violet: #4a38ae;
+  --tint: #eeecff;
+  --glow: #5840ff14;
+  color-scheme: light;
+}
+.creator .shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.creator :where(a, button) {
+  color: inherit;
+  cursor: pointer;
+}
+.creator :focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+.creator :is(.side, .compact, .home-content) :is(button, a) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+.creator :is(.side, .compact, .home-content) :is(button, a):hover {
+  color: var(--fg);
+  background: var(--lift);
+}
+.creator :is(.side, .compact, .home-content) .lucide {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 1.7;
+}
+.creator .side {
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  gap: 20px;
+  background: var(--side);
+  padding: 22px 16px 10px;
+  border-right: 1px solid var(--line);
+}
+.creator .side > * {
+  flex: none;
+}
+.creator .side :is(a, button, select) {
+  color: var(--muted);
+  padding: 0 14px;
+  border-radius: 10px;
+  width: 100%;
+  min-height: 44px;
+  gap: 13px;
+}
+.creator .side select {
+  background: var(--card);
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.creator .shell .wordmark {
+  color: var(--fg);
+  font-size: 20px;
+  letter-spacing: -0.8px;
+  gap: 9px;
+  font-weight: 650;
+  padding: 0 8px;
+  background: transparent;
+  line-height: 1.1;
+}
+.creator .wordmark svg {
+  flex: none;
+}
+.creator .side .new-story {
+  background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--violet) 32%, transparent);
+  color: var(--fg);
+  margin-top: 10px;
+}
+.creator .new-story svg,
+.creator [aria-current='page'] svg {
+  color: var(--violet);
+}
+.creator .side [aria-current='page'] {
+  background: var(--lift);
+  color: var(--fg);
+  font-weight: 550;
+}
+.creator .utilities {
+  margin-top: auto;
+}
+.creator .identity {
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0 5px 8px;
+  font-size: 14px;
+}
+.creator .identity span {
+  background: linear-gradient(140deg, #6552b2, #413574);
+  color: white;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.creator .identity small {
+  display: block;
+  color: var(--muted);
+}
+.creator .identity button,
+.creator .compact button,
+.creator .drawer button[aria-label] {
+  margin-left: auto;
+  width: 44px;
+  justify-content: center;
+  flex: none;
+}
+.creator .compact {
+  display: none;
+}
+.creator .drawer {
+  margin: 0;
+  width: min(295px, 100%);
+  max-width: 100%;
+  max-height: 100dvh;
+  background: var(--side);
+  color: var(--fg);
+}
+.creator .drawer::backdrop {
+  background: #000a;
+}
+.creator .drawer .side {
+  height: auto;
+  min-height: 100dvh;
+  padding-top: 8px;
+  gap: 10px;
+}
+.creator .drawer .wordmark {
+  margin-top: -54px;
+  width: calc(100% - 48px);
+}
+.creator .landing,
+.creator .workspace {
+  background: radial-gradient(
+    ellipse 52% 370px at 50% 230px,
+    var(--glow),
+    transparent
+  );
+  min-width: 0;
+}
+.creator .workspace {
+  padding: 28px clamp(16px, 3vw, 54px) 84px;
+}
+.creator .notice {
+  display: block;
+  text-align: center;
+  background: var(--lift);
+  padding: 12px;
+}
+.creator .home-content {
+  width: min(844px, 100% - 80px);
+  margin: auto;
+  padding: clamp(56px, 9vh, 128px) 0 64px;
+}
+.creator .intro {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.creator .welcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--violet);
+  margin-bottom: 16px;
+}
+.creator .intro h1 {
+  font-size: clamp(32px, 3.1vw, 46px);
+  letter-spacing: -0.055em;
+  line-height: 1.16;
+  font-weight: 600;
+}
+.creator .intro p {
+  color: var(--muted);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  margin-top: 9px;
+}
+.creator .composer {
+  background: var(--card);
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--violet) 29%, var(--card));
+  box-shadow: 0 8px 72px var(--glow);
+  padding: 18px;
+  margin: 0 auto;
+  max-width: 760px;
+}
+.creator .composer:focus-within {
+  border-color: var(--violet);
+}
+.creator .composer textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 95px;
+  background: none;
+  font-size: 16px;
+  padding: 5px 6px;
+  outline: none;
+}
+.creator .composer textarea::placeholder {
+  color: var(--muted);
+}
+.creator .compose-actions,
+.creator .compose-actions > div,
+.creator .shelf > div:first-child,
+.creator .posters button > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.creator .compose-actions {
+  margin-top: 10px;
+}
+.creator .compose-actions button {
+  border-radius: 10px;
+  padding: 0 14px;
+  color: var(--muted);
+}
+.creator .compose-actions button[aria-pressed='true'] {
+  background: var(--lift);
+  color: var(--fg);
+}
+.creator .compose-actions [aria-pressed='true'] svg {
+  color: var(--violet);
+}
+.creator .compose-actions .begin {
+  background: linear-gradient(135deg, #6656ed, #5245d9);
+  box-shadow:
+    0 4px 18px #564bff35,
+    inset 0 1px 1px #ffffff50;
+  color: white;
+  font-weight: 550;
+  padding: 0 19px;
+}
+.creator .compose-actions .begin:hover {
+  background: #5545db;
+  color: white;
+}
+.creator .begin:disabled {
+  cursor: not-allowed;
+}
+.creator .hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 15px;
+}
+.creator .shelf {
+  margin-top: 38px;
+}
+.creator .shelf h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.creator .shelf :is(button, a) {
+  color: var(--muted);
+  border-radius: 10px;
+}
+.creator .shelf > div:first-child {
+  margin-bottom: 12px;
+}
+.creator .shelf > div:first-child :is(button, a) {
+  padding: 0 8px;
+  font-size: 13px;
+}
+.creator .posters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.creator .posters button {
+  display: block;
+  overflow: hidden;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.creator .posters button:hover {
+  border-color: var(--violet);
+}
+.creator .posters svg:first-child {
+  width: 100%;
+  aspect-ratio: 2.55;
+}
+.creator .posters button > span {
+  padding: 14px 16px;
+}
+.creator .posters b {
+  color: var(--fg);
+  font-weight: 550;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.creator .posters small {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.creator .shelf .recent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  padding: 17px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+.creator .recent small {
+  margin-left: auto;
+}
+@media (max-width: 1000px) {
+  .creator .shell {
+    display: block;
+  }
+  .creator .shell > .side {
+    display: none;
+  }
+  .creator .compact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 14px;
+  }
+  .creator .home-content {
+    width: min(810px, 100% - 38px);
+    padding-top: 42px;
+  }
+}
+@media (max-width: 680px) {
+  .creator .intro {
+    margin-bottom: 24px;
+  }
+  .creator .intro p {
+    font-size: 16px;
+  }
+  .creator .composer {
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .creator .compose-actions button {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .creator .compose-actions .begin {
+    padding: 0 12px;
+  }
+  .creator .compose-actions > div {
+    gap: 0;
+  }
+  .creator .shelf {
+    margin-top: 26px;
+  }
+  .creator .shelf h2 {
+    font-size: 17px;
+  }
+  .creator .posters {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .creator .posters button {
+    display: flex;
+    gap: 0;
+  }
+  .creator .posters button > span {
+    flex: 1;
+    padding: 10px 12px;
+  }
+  .creator .posters svg:first-child {
+    width: 30%;
+    height: 80px;
+  }
+  .creator .hint {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .creator .compose-actions button svg {
+    display: none;
+  }
+  .creator .posters button > span {
+    padding: 8px;
+  }
+  .creator .shelf > div:first-child :is(button, a) {
+    padding: 0;
+    font-size: 12px;
+  }
+}

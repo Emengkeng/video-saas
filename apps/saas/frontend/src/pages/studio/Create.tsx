@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowRight, Plus, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   sample,
   example,
@@ -13,51 +13,39 @@ import {
   type Board,
 } from './studio';
 import { Render, TakeRow } from './Render';
-import lantern from './lantern.svg';
+import { addItem, display, label, fresh, size, splitScenes } from './draft';
 
 function References({
   items,
   change,
+  voices = [],
   cast = false,
 }: {
   items: RefItem[];
   change: (items: RefItem[]) => void;
+  voices?: string[];
   cast?: boolean;
 }) {
   function edit(i: number, values: Partial<RefItem>) {
     change(items.map((item, j) => (i === j ? { ...item, ...values } : item)));
   }
-  const noun = cast ? 'character' : 'setting';
+  const noun = cast ? 'character' : 'location';
   return (
-    <section className="stack">
-      <h2>{cast ? 'Cast' : 'Settings'}</h2>
+    <section className="stack refs">
+      <h2>{cast ? 'Characters' : 'Locations'}</h2>
       {items.map((item, i) => (
         <div className="stack" key={i}>
           <div className="row">
             <label>
-              {cast ? 'Character' : 'Setting'} ID
+              {cast ? 'Character name' : 'Location name'}
               <input
                 required
-                maxLength={128}
-                pattern="[A-Za-z0-9_\x2D]+"
-                value={item.id}
-                placeholder={cast ? 'Mira' : 'Pass'}
-                onChange={(e) => edit(i, { id: e.target.value })}
+                maxLength={120}
+                value={display(item)}
+                placeholder={cast ? 'Mira' : 'Mountain pass'}
+                onChange={(e) => edit(i, { name: e.target.value })}
               />
             </label>
-            {cast && (
-              <label>
-                Voice ID
-                <input
-                  required
-                  maxLength={80}
-                  pattern="[A-Za-z0-9_\x2D]+"
-                  placeholder="voice1"
-                  value={item.voice ?? ''}
-                  onChange={(e) => edit(i, { voice: e.target.value })}
-                />
-              </label>
-            )}
             {items.length > 1 && (
               <button
                 type="button"
@@ -73,22 +61,34 @@ function References({
               </button>
             )}
           </div>
-          <label>
-            {cast ? 'Appearance' : 'Location and style'}
-            <textarea
-              required
-              rows={2}
-              maxLength={2000}
-              value={item.description}
-              onChange={(e) => edit(i, { description: e.target.value })}
-            />
-          </label>
         </div>
       ))}
+      <details>
+        <summary>
+          {cast ? 'Describe the characters' : 'Describe the locations'} ·
+          Optional
+        </summary>
+        <div className="stack">
+          {items.map((item, i) => (
+            <label key={item.id}>
+              {display(item)} {cast ? 'appearance' : 'location and style'}
+              <textarea
+                placeholder={
+                  cast ? 'How do they look?' : 'What does this place look like?'
+                }
+                rows={2}
+                maxLength={2000}
+                value={item.description}
+                onChange={(e) => edit(i, { description: e.target.value })}
+              />
+            </label>
+          ))}
+        </div>
+      </details>
       {items.length < 50 && (
         <button
           type="button"
-          onClick={() => change([...items, { id: '', description: '' }])}
+          onClick={() => change([...items, addItem(items, cast, voices)])}
         >
           <Plus />
           Add {noun}
@@ -110,22 +110,31 @@ export function Create({
   seed?: Draft;
 }) {
   const nav = useNavigate();
+  const { state } = useLocation();
+  const text =
+    state?.scope === studio.scope &&
+    typeof state.text === 'string' &&
+    !original &&
+    !board
+      ? state.text
+      : '';
+  const voices = studio.index.voices ?? [];
   const initial = original ?? board?.story.series;
   const [series, setSeries] = useState<Series>(
-    initial ?? {
-      id: '',
-      title: '',
-      cast: [{ id: '', description: '', voice: 'voice1' }],
-      settings: [{ id: '', description: '' }],
-    },
+    () =>
+      initial ??
+      (text === example.script
+        ? sample
+        : fresh(text, voices, text ? state.title : undefined)),
   );
   const [saved, setSaved] = useState(!!original);
   const [script, setScript] = useState(
-    seed?.script ?? board?.story.script ?? '',
+    seed?.script ?? board?.story.script ?? text,
   );
   const [shots, setShots] = useState<Draft['shots']>(
     () =>
       seed?.shots ??
+      (text === example.script ? example.shots : undefined) ??
       (original ? [blankShot(original.settings[0].id)] : undefined) ??
       board?.board?.shots.map(
         ({ setting, cast, speaker, line, action, framing, seconds }) => ({
@@ -142,9 +151,18 @@ export function Create({
   );
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const [manual, setManual] = useState(
-    !!shots.length || studio.index.environment === 'off',
-  );
+  const [manual, setManual] = useState(true);
+  function prepare() {
+    const next = splitScenes(script, series);
+    if (next.length > 75) {
+      setError(
+        'Use up to 75 scenes at a time. Split this script into shorter chapters.',
+      );
+      return;
+    }
+    setShots(next);
+    setError('');
+  }
   const submission = useRef({ body: '', key: '' });
   const plans = studio.index.takes.filter(
     (t) => t.request.series === series.id,
@@ -156,12 +174,45 @@ export function Create({
     setBusy(true);
     setError('');
     try {
+      if (!script.trim() || size(script) > 60000) {
+        setError('Enter a story or split a long script into shorter chapters.');
+        return;
+      }
       if (!saved) {
-        for (const group of [series.cast, series.settings])
-          if (new Set(group.map((r) => r.id)).size !== group.length) {
-            setError('Use distinct IDs within the cast and within settings.');
+        if (!series.title.trim() || size(series.title) > 200) {
+          setError('Please enter a shorter title.');
+          return;
+        }
+        for (const group of [series.cast, series.settings]) {
+          const names = group.map((x) => display(x).trim().toLowerCase());
+          if (
+            new Set(names).size !== names.length ||
+            names.some((n) => !n || size(n) > 120)
+          ) {
+            setError(
+              'Give each character and location a short, distinct name.',
+            );
             return;
           }
+          if (group.some((x) => size(x.description) > 2000)) {
+            setError('Please shorten the character or location description.');
+            return;
+          }
+        }
+        const draft = shots.length ? shots : splitScenes(script, series);
+        if (draft.length > 75) {
+          setError(
+            'Use up to 75 scenes at a time. Split this script into shorter chapters.',
+          );
+          return;
+        }
+        function clean(items: RefItem[]) {
+          return items.map((item) => ({
+            ...item,
+            name: display(item).trim(),
+            description: item.description.trim() || display(item).trim(),
+          }));
+        }
         if (
           shots.some(
             (sh) =>
@@ -169,14 +220,18 @@ export function Create({
               sh.cast.some((id) => !series.cast.some((c) => c.id === id)),
           ) &&
           !window.confirm(
-            'Some shot references changed. Missing settings will use the first setting. Removed characters and their lines will be cleared. Continue?',
+            'Scenes with missing locations will use the first location. Removed characters and their lines will be cleared. Continue?',
           )
         )
           return;
         const next = await studio.http.post<Series>('/series', {
           title: series.title,
-          cast: series.cast,
-          settings: series.settings,
+          cast: clean(series.cast).map((x, i) => ({
+            ...x,
+            voice:
+              !initial && voices.length ? voices[i % voices.length] : x.voice,
+          })),
+          settings: clean(series.settings),
           parent: series.id || undefined,
           approved: true,
         });
@@ -184,8 +239,8 @@ export function Create({
         setSaved(true);
         const ids = next.cast.map((r) => r.id);
         setShots(
-          shots.length
-            ? shots.map((sh) => ({
+          draft.length
+            ? draft.map((sh) => ({
                 ...sh,
                 setting: next.settings.some((s) => s.id === sh.setting)
                   ? sh.setting
@@ -199,6 +254,14 @@ export function Create({
         await studio.refresh();
         window.scrollTo(0, 0);
       } else {
+        if (
+          shots.some((sh) =>
+            [sh.action, sh.framing, sh.line].some((v) => size(v) > 2000),
+          )
+        ) {
+          setError('Please shorten long scenes or split them into two.');
+          return;
+        }
         const body = { provider: 'manual', parent: board?.id, script, shots };
         const raw = JSON.stringify(body);
         if (raw !== submission.current.body)
@@ -220,9 +283,7 @@ export function Create({
   async function loadPlan(id: string) {
     if (
       (script || shots.some((s) => s.action)) &&
-      !window.confirm(
-        'Replace the current script and shot list with this plan?',
-      )
+      !window.confirm('Replace the current story and scenes with this plan?')
     )
       return;
     setBusy(true);
@@ -242,16 +303,14 @@ export function Create({
   }
   return (
     <form
-      className="stack wide"
+      className="stack wide editor"
       onSubmit={(e) => {
         e.preventDefault();
         if (!saved || manual) void submit();
       }}
     >
       <div className="spread">
-        <h1>
-          {saved ? series.title : initial ? 'Revise story' : 'Quick Create'}
-        </h1>
+        <h1>{saved ? series.title : initial ? 'Edit story' : 'New story'}</h1>
         {!initial && !saved && !series.title && !script && (
           <button
             type="button"
@@ -283,10 +342,10 @@ export function Create({
             </label>
           )}
           <label>
-            Script
+            Your story
             <textarea
               required
-              rows={9}
+              rows={7}
               maxLength={60000}
               placeholder="Open with a scene. What happens, and who speaks?"
               value={script}
@@ -294,38 +353,52 @@ export function Create({
             />
           </label>
           {!saved && (
-            <figure>
-              <img
-                src={lantern}
-                alt="Two travelers exchanging a lantern under the moon"
-                width="640"
-                height="360"
-              />
-              <figcaption>Example storyboard · Borrowed Light</figcaption>
-            </figure>
+            <p>
+              Start with an idea or paste a script. Leave a blank line between
+              scenes. You can edit each scene next.
+            </p>
           )}
           {saved && (
             <>
               <p>
-                Cast · {series.cast.map((x) => x.id).join(', ')}
+                Characters · {series.cast.map(display).join(', ')}
                 <br />
-                Settings · {series.settings.map((x) => x.id).join(', ')}
+                Locations · {series.settings.map(display).join(', ')}
               </p>
               <button type="button" onClick={() => setSaved(false)}>
-                Revise cast and settings
+                Edit characters and locations
               </button>
-              <label>
-                Planning method
-                <select
-                  value={manual ? 'manual' : 'plan'}
-                  onChange={(e) => setManual(e.target.value === 'manual')}
+              {studio.index.environment !== 'off' && (
+                <label>
+                  How would you like to plan your scenes?
+                  <select
+                    value={manual ? 'manual' : 'plan'}
+                    onChange={(e) => setManual(e.target.value === 'manual')}
+                  >
+                    <option value="manual">Edit scenes myself · Free</option>
+                    <option value="plan">
+                      Let AI plan the scenes · Check price first
+                    </option>
+                  </select>
+                </label>
+              )}
+              {manual && (
+                <button
+                  type="button"
+                  disabled={!script.trim()}
+                  onClick={() => {
+                    if (
+                      !shots.some((s) => s.action) ||
+                      window.confirm(
+                        'Replace your scenes with the paragraphs in your story?',
+                      )
+                    )
+                      prepare();
+                  }}
                 >
-                  <option value="manual">Write shots manually</option>
-                  {studio.index.environment !== 'off' && (
-                    <option value="plan">Generate a shot plan</option>
-                  )}
-                </select>
-              </label>
+                  Use one scene per paragraph
+                </button>
+              )}
               {plans.map((t) => (
                 <div key={t._id}>
                   <TakeRow studio={studio} t={t} />
@@ -343,11 +416,12 @@ export function Create({
           {!saved ? (
             <>
               <p>
-                Use letters, numbers, hyphens or underscores for IDs. Voice IDs
-                match your configured voices.
+                Keep these names or change them. Voices are assigned
+                automatically.
               </p>
               <References
                 cast
+                voices={voices}
                 items={series.cast}
                 change={(cast) => setSeries({ ...series, cast })}
               />
@@ -356,37 +430,44 @@ export function Create({
                 change={(settings) => setSeries({ ...series, settings })}
               />
               <label className="check">
-                <input required type="checkbox" />I approve these cast and
-                setting references.
+                <input required type="checkbox" />
+                Use these characters and locations in my story.
               </label>
               <button className="primary">
-                {busy ? 'Saving…' : 'Save references and continue'}
+                {busy ? 'Saving…' : 'Continue to scenes'}
                 <ArrowRight />
               </button>
-              <p>The script is saved with your storyboard or plan request.</p>
+              <p>
+                This saves your characters and locations. Save your scenes next
+                to keep the story.
+              </p>
             </>
           ) : !manual ? (
             <Render
               studio={studio}
               target={{ series: series.id, script }}
-              label={series.title + ' · ' + series.id.slice(-6)}
+              label={series.title}
               takes={plans}
             />
           ) : (
             <>
-              <h2>Shot list</h2>
+              <h2>Your scenes</h2>
+              <p>
+                Edit the action and choose who speaks. Open scene details to
+                change the timing, location or characters.
+              </p>
               {(shots.length ? shots : [blankShot(series.settings[0].id)]).map(
                 (sh, i) => (
                   <section className="stack" key={i}>
                     <div className="spread">
-                      <h3>Shot {i + 1}</h3>
+                      <h3>Scene {i + 1}</h3>
                       {shots.length > 1 && (
                         <button
-                          aria-label={'Remove shot ' + (i + 1)}
+                          aria-label={'Remove scene ' + (i + 1)}
                           type="button"
                           onClick={() =>
                             window.confirm(
-                              'Remove this shot from the draft?',
+                              'Remove this scene from the draft?',
                             ) && setShots(shots.filter((_, j) => i !== j))
                           }
                         >
@@ -394,36 +475,8 @@ export function Create({
                         </button>
                       )}
                     </div>
-                    <div className="pair">
-                      <label>
-                        Setting
-                        <select
-                          value={sh.setting}
-                          onChange={(e) =>
-                            update(i, { setting: e.target.value })
-                          }
-                        >
-                          {series.settings.map((x) => (
-                            <option key={x.id}>{x.id}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Seconds
-                        <select
-                          value={sh.seconds}
-                          onChange={(e) =>
-                            update(i, { seconds: +e.target.value })
-                          }
-                        >
-                          {[4, 6, 8].map((n) => (
-                            <option key={n}>{n}</option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
                     <label>
-                      Action
+                      What happens?
                       <textarea
                         required
                         rows={2}
@@ -432,39 +485,80 @@ export function Create({
                         onChange={(e) => update(i, { action: e.target.value })}
                       />
                     </label>
-                    <label>
-                      Framing
-                      <input
-                        required
-                        maxLength={2000}
-                        value={sh.framing}
-                        onChange={(e) => update(i, { framing: e.target.value })}
-                      />
-                    </label>
-                    <div className="wrap">
-                      In frame{' '}
-                      {series.cast.map(({ id }) => (
-                        <label key={id} className="check">
+                    <details>
+                      <summary>
+                        Scene details · {label(series.settings, sh.setting)} ·{' '}
+                        {sh.seconds}s
+                      </summary>
+                      <div className="stack">
+                        {' '}
+                        <div className="pair">
+                          <label>
+                            Location
+                            <select
+                              value={sh.setting}
+                              onChange={(e) =>
+                                update(i, { setting: e.target.value })
+                              }
+                            >
+                              {series.settings.map((x) => (
+                                <option key={x.id} value={x.id}>
+                                  {display(x)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Seconds
+                            <select
+                              value={sh.seconds}
+                              onChange={(e) =>
+                                update(i, { seconds: +e.target.value })
+                              }
+                            >
+                              {[4, 6, 8].map((n) => (
+                                <option key={n}>{n}</option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                        <label>
+                          Camera view
                           <input
-                            type="checkbox"
-                            checked={sh.cast.includes(id)}
+                            required
+                            maxLength={2000}
+                            value={sh.framing}
                             onChange={(e) =>
-                              update(i, {
-                                cast: e.target.checked
-                                  ? [...sh.cast, id]
-                                  : sh.cast.filter((x) => x !== id),
-                                ...(sh.speaker === id
-                                  ? { speaker: '', line: '' }
-                                  : {}),
-                              })
+                              update(i, { framing: e.target.value })
                             }
                           />
-                          {id}
                         </label>
-                      ))}
-                    </div>
+                        <div className="wrap">
+                          Who is here?{' '}
+                          {series.cast.map(({ id }) => (
+                            <label key={id} className="check">
+                              <input
+                                type="checkbox"
+                                checked={sh.cast.includes(id)}
+                                onChange={(e) =>
+                                  update(i, {
+                                    cast: e.target.checked
+                                      ? [...sh.cast, id]
+                                      : sh.cast.filter((x) => x !== id),
+                                    ...(sh.speaker === id
+                                      ? { speaker: '', line: '' }
+                                      : {}),
+                                  })
+                                }
+                              />
+                              {label(series.cast, id)}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    </details>{' '}
                     <label>
-                      Speaker
+                      Who speaks?
                       <select
                         value={sh.speaker}
                         onChange={(e) =>
@@ -474,9 +568,11 @@ export function Create({
                           })
                         }
                       >
-                        <option value="">Silent</option>
+                        <option value="">No dialogue</option>
                         {sh.cast.map((id) => (
-                          <option key={id}>{id}</option>
+                          <option key={id} value={id}>
+                            {label(series.cast, id)}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -502,11 +598,11 @@ export function Create({
                   }
                 >
                   <Plus />
-                  Add shot
+                  Add scene
                 </button>
               )}
               <button className="primary">
-                {busy ? 'Saving…' : 'Build storyboard'}
+                {busy ? 'Saving…' : 'Save scenes'}
                 <ArrowRight />
               </button>
             </>

@@ -1,3 +1,4 @@
+import { Shell } from '../pages/studio/Shell';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Clapperboard, LayoutDashboard, Users, Settings, LogOut, Shield, ChevronDown, Bell, CreditCard, Zap,
@@ -114,6 +115,32 @@ export default function Layout() {
   const logoUrl = branding.logoUrl;
 
   const isImpersonating = localStorage.getItem('lastsaas_impersonating') === 'true';
+  const announcement = latestAnnouncement && latestAnnouncement.id !== dismissedAnnouncement && (
+        <div className="bg-primary-500/10 border-b border-primary-500/20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm">
+              <Megaphone className="w-4 h-4 text-primary-400 flex-shrink-0" />
+              <span className="text-primary-300">{latestAnnouncement.title}</span>
+            </div>
+            <button
+              onClick={() => {
+                setDismissedAnnouncement(latestAnnouncement.id);
+                localStorage.setItem('dismissed_announcement', latestAnnouncement.id);
+              }}
+              className="text-xs text-dark-400 hover:text-white transition-colors ml-4"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      );
+  if (isAuthenticated && (isActive('/dashboard') || isActive('/studio'))) {
+    const items = showCredits
+      ? [...navItems, { path: hasBundles ? '/buy-credits' : '/plan', label: tenantCredits.toLocaleString() + ' credits', icon: Zap }]
+      : navItems;
+    return <Shell showTeam={showTeam} items={items} exit={handleLogout}
+      unread={unreadCount} notice={announcement} />;
+  }
 
   return (
     <div className="min-h-screen bg-dark-950">
@@ -262,26 +289,7 @@ export default function Layout() {
         </div>
       </header>
 
-      {/* Announcement Banner */}
-      {latestAnnouncement && latestAnnouncement.id !== dismissedAnnouncement && (
-        <div className="bg-primary-500/10 border-b border-primary-500/20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm">
-              <Megaphone className="w-4 h-4 text-primary-400 flex-shrink-0" />
-              <span className="text-primary-300">{latestAnnouncement.title}</span>
-            </div>
-            <button
-              onClick={() => {
-                setDismissedAnnouncement(latestAnnouncement.id);
-                localStorage.setItem('dismissed_announcement', latestAnnouncement.id);
-              }}
-              className="text-xs text-dark-400 hover:text-white transition-colors ml-4"
-            >
-              Dismiss
-            </button>
-          </div>
-        </div>
-      )}
+      {announcement}
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

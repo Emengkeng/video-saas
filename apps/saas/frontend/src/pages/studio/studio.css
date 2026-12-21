@@ -337,3 +337,165 @@
     grid-template-columns: 1fr;
   }
 }
+.creator .studio {
+  --sheet: var(--card);
+  --base: var(--bg);
+  --raised: var(--lift);
+  --ink: var(--fg);
+  --secondary: var(--muted);
+  --edge: #77778e;
+  --action: #5b4bd8;
+  --on-action: white;
+  max-width: 1360px;
+  margin: auto;
+  font-size: 15px;
+}
+[data-theme='light'] .creator .studio {
+  --edge: #7f7e91;
+}
+.creator .studio :is(.panel, .record, .stage) {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.creator .studio :is(h1, h2, h3) {
+  letter-spacing: -0.035em;
+}
+.creator .studio h2 {
+  font-size: 20px;
+}
+.creator .studio h3 {
+  font-size: 18px;
+}
+.creator .studio :is(a, button) svg {
+  width: 18px;
+  height: 18px;
+}
+.creator .studio :is(.btn, button, select, input, textarea) {
+  border-radius: 10px;
+  font-size: 15px;
+}
+.creator .studio :is(.btn, button) {
+  background: var(--lift);
+  border-color: transparent;
+  font-size: 14px;
+  font-weight: 550;
+}
+.creator .studio :is(.btn, button):hover {
+  background: var(--tint);
+  text-decoration: none;
+}
+.creator .studio :is(a, button).primary {
+  background: var(--action);
+  color: white;
+  border-color: transparent;
+}
+.creator .studio :is(a, button).primary:hover {
+  background: #493abb;
+}
+.creator .studio button.primary:disabled {
+  background: var(--raised);
+  color: var(--muted);
+}
+.creator .studio :is(.rail button[aria-current], .rail button:hover) {
+  background: var(--tint);
+  border-color: var(--violet);
+}
+.creator .studio :is(.rail button:not([aria-current])) {
+  background: transparent;
+}
+.creator .studio .editor {
+  width: min(100%, 994px);
+  margin: auto;
+}
+.creator .studio .editor > .creation {
+  gap: 32px;
+}
+.creator .studio .editor .panel section + section {
+  border-color: var(--line);
+  padding-top: 24px;
+}
+.creator .studio .editor .panel {
+  gap: 22px;
+}
+.creator .studio .editor textarea {
+  line-height: 1.6;
+}
+.creator .studio .stage {
+  background: radial-gradient(ellipse at center, var(--tint), var(--sheet));
+}
+.creator .studio .stage svg {
+  color: var(--violet);
+}
+.creator .studio .direction h2 {
+  overflow: auto;
+}
+.creator .studio > .spread:first-child {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (min-width: 1001px) and (max-width: 1230px) {
+  .studio .sequence {
+    grid-template-columns: 1fr 300px;
+  }
+  .studio .rail {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .creator .studio :is(select, input, textarea) {
+    font-size: 16px;
+  }
+  .creator .studio .editor > .creation {
+    gap: 16px;
+  }
+  .creator .studio .transport {
+    gap: 5px;
+  }
+  .creator .studio .transport select {
+    padding: 6px;
+  }
+}
+
+.creator .studio .refs {
+  gap: 9px;
+}
+.creator .studio .refs summary,
+.creator .studio .editor details summary {
+  font-size: 14px;
+  color: var(--violet);
+  padding-block: 12px;
+}
+.creator .studio .editor label {
+  gap: 5px;
+}
+.creator .studio .editor .panel {
+  gap: 16px;
+}
+.creator .studio .editor .panel p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.creator .studio .editor .panel section + section {
+  padding-top: 16px;
+}
+.creator .studio .editor .refs > .row {
+  gap: 6px;
+}
+.creator .studio .editor .refs .row > label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.creator .studio .editor .refs button {
+  min-width: 46px;
+}
+@media (min-width: 768px) {
+  .creator .studio .editor .creation > .stack:first-child {
+    position: sticky;
+    top: 16px;
+  }
+}
+.creator .studio label.check {
+  display: flex;
+  min-width: 44px;
+  gap: 10px;
+}
