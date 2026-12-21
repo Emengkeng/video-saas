@@ -69,3 +69,7 @@ P17–P18 complete locally. See [guided setup and simulation](../design/GUIDED.m
 Go 1.25.5 passed go test ./..., go vet ./internal/production and `go build ./cmd/...`. Both make production-test and STUDIO_BROWSER_TEST=1 make production-test passed on isolated MongoDB and Redis with the actual storyboard worker, FFmpeg and simulated generation. Exercised guided review, reload, approval, price changes, repeated confirmations and a resumed two-chapter export. The optional long benchmark was skipped. No paid calls, worker changes or deployment.
 
 Frontend build passed with the bundle warning. Scoped ESLint, 16 Studio unit tests and 10 studio.spec.ts Chromium tests passed. Full npm test had 19 passes and two existing src/utils/errors.test.ts failures. Full lint reported the same 21 errors and three warnings outside Studio.
+
+## 21 December 2026 · P19 preparation
+
+Start with the [free preflight](PILOT.md) or copy the [Codex prompt](PILOT_PROMPT.md). The proposed $10 ceiling has no approval. No keys, balances or live access verified. Begin with fal video only. Review before adding voice, sync or alternatives. Subscription work comes after accepted quality and costs, then infrastructure. Documentation only. No application tests, live generation, charges or deployment in this update.

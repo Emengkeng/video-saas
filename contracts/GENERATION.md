@@ -74,6 +74,8 @@ Use poll to query an existing remote ID again, unbilled to release a verified un
 
 ## Live pilot gate
 
+Follow the [P19 checklist and route names](../docs/implementation/PILOT.md). Key presence does not enable routes or authorize purchases. Start with one silent video route. The [Codex handoff prompt](../docs/implementation/PILOT_PROMPT.md) defaults to a free preflight.
+
 Use simulate until a paid pilot is approved. Live mode requires GENERATION_MODE=live, separately configured live routes and environment secrets named GENERATION_KEY_<route ID> on the Go service. Do not send credentials in route requests. Keep legacy worker credentials unset. Disable new routes and drain or reconcile outstanding jobs before disabling the service, switching environments or rolling back. Back up MongoDB and private media together.
 
 Run make production-test for disposable integration checks and mocked provider responses. No live model availability, media hosts, rates, account permissions or output quality have been verified. Validate these with a small authorized pilot before rollout.

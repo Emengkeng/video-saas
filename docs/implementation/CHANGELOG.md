@@ -55,3 +55,7 @@ Added [Story Bible snapshots](../architecture/BIBLE.md), editable cast and dialo
 - P17 adds an editable free outline, screenplay locations and story days, dialogue timing suggestions and a return path to the full editor.
 - P18 replaces the copied chapter fixture with a queued storyboard. Tests cover approval, an expired quote, a higher replacement price, repeated confirmation and resuming an episode export.
 - P19 awaits live provider access and a spending decision.
+
+## 21 December 2026 · Pilot guide
+
+Added the fal-first test sequence, route-specific environment variable map, spending and review log, comparison milestones and a reusable Codex prompt. P19 remains open.

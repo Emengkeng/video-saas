@@ -10,7 +10,7 @@ Review [automatic casting and character profiles](contracts/CASTING.md). See the
 
 Start with the [guided review](docs/design/GUIDED.md). Set up the [story world, family and props](contracts/WORLD.md). See [desktop and phone examples](docs/design/WORLD.md).
 
-[Assemble episodes](contracts/EPISODES.md) with selected takes. View the [movie editor](docs/design/CREATOR.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. P19 covers real production quality and costs.
+[Assemble episodes](contracts/EPISODES.md) with selected takes. View the [movie editor](docs/design/CREATOR.md) and [10/30/60-minute test results](docs/implementation/LONGFORM.md). Tests used synthetic media. For P19, follow the [single-provider pilot](docs/implementation/PILOT.md) or copy the [new Codex session prompt](docs/implementation/PILOT_PROMPT.md).
 
 ## Run the local pipeline
 

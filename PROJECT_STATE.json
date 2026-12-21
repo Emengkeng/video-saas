@@ -27,6 +27,9 @@
     "P18"
   ],
   "selected_task": "P19",
+  "pilot_guide": "docs/implementation/PILOT.md",
+  "resume_prompt": "docs/implementation/PILOT_PROMPT.md",
+  "pilot_checkpoint": "Free preflight pending. Test fal.ai video alone first. No spending approved.",
   "roadmap": "docs/implementation/ROADMAP.md",
   "evidence": "docs/implementation/HANDOFF.md",
   "frontend_workflow": "docs/design/README.md",

@@ -47,4 +47,13 @@ Batch 1 covers P08–P10. Batch 2 covers P11–P13. Batch 3 covers P14–P16. Ba
 
 ## P19 acceptance
 
-Start with 30 seconds to verify each provider contract. Review voice, acting and lip movement at one minute. Check cross-scene identity at five minutes. Review an original 10-minute story, then 30 and 60 minutes and multiple episodes. Measure retries and cost per usable minute at each stage. Keep commercial distribution and production deployment blocked until rights, operating limits and release evidence have been reviewed. Obtain approval before incurring charges.
+Use the [step-by-step pilot](PILOT.md) and [new Codex session prompt](PILOT_PROMPT.md).
+
+1. **P19A · Free preflight.** Rehearse locally, check credentials privately and approve a specific spending ceiling. The proposed $10 is unapproved.
+2. **P19B · fal.ai only.** Start with one four-second silent shot. Review each stage before completing the 30-second cut.
+3. **P19C · Controlled comparisons.** Add one voice route, then lip-sync. Test alternatives individually against the same material. Compare actual charges, retries and usable footage.
+4. **P19D · Longer stories.** Review one minute, five minutes, then original 10, 30 and 60-minute stories and multiple episodes. Approve each expansion separately. Record quality, rights, cost per usable minute and a decision before moving on.
+
+## P20 sequence
+
+First validate subscriptions, allowances, margins, regional billing and refunds using P19 measurements. Then size production infrastructure, test security, quotas, monitoring, backups, staging recovery and rollback. Deployment, commercial distribution and launch require separate approval.
